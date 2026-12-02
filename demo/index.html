@@ -110,7 +110,7 @@ const low=s=>String(s).trim().toLowerCase();
 
 /* ---------- sample data (all fictional) ---------- */
 function sample(){
-  const g1={id:'g1',name:'Saturday Adult Club',type:'season'},g2={id:'g2',name:'Sunday Teen Team',type:'season'},g3={id:'g3',name:'Drop-in lessons',type:'dropin'};
+  const g1={id:'g1',name:'Saturday Custom Club',type:'season'},g2={id:'g2',name:'Sunday Custom Club',type:'season'},g3={id:'g3',name:'Regular Club',type:'dropin'};
   const R=['Breckenridge','Vail','Keystone','Beaver Creek'];
   const P=(goal,list)=>list.map(d=>({id:uid(),goal,drill:d}));
   const st=[
@@ -231,24 +231,24 @@ function rToday(){
 /* ---------- Groups ---------- */
 function rGroups(){
   head('Groups',plural(S.groups.length,'group')+' · '+plural(S.students.length,'season student'));
-  app.innerHTML=warn()+S.groups.map(g=>{const sub=g.type==='season'?plural(inGroup(g.id).length,'student')+' · season':plural(S.drop.filter(d=>d.gid===g.id&&d.skiers.length).length,'day')+' · '+plural(dropNames(g.id).length,'skier')+' · drop-in';
+  app.innerHTML=warn()+S.groups.map(g=>{const sub=g.type==='season'?plural(inGroup(g.id).length,'student')+' · custom club':plural(S.drop.filter(d=>d.gid===g.id&&d.skiers.length).length,'day')+' · '+plural(dropNames(g.id).length,'skier')+' · regular club';
     return `<button class="card open" data-grp="${g.id}"><div class="row between"><h3>${esc(g.name)}</h3><span class="meta">${sub}</span></div>
     ${g.type==='season'?'<div class="goals">'+inGroup(g.id).map(s=>esc(s.name.split(' ')[0])).join(', ')+'</div>':'<div class="goals">Names added per day. Short goals and comments.</div>'}</button>`}).join('')+
-  `<details class="card"><summary>Add a group</summary><label for="ng-name">Name</label><input id="ng-name" placeholder="e.g. Tuesday Kids Club">
-   <label>Type</label><div class="chips"><button class="chip on" data-ngt="season">Season group (same students)</button><button class="chip" data-ngt="dropin">Drop-in (new names each day)</button></div>
+  `<details class="card"><summary>Add a group</summary><label for="ng-name">Name</label><input id="ng-name" placeholder="e.g. Tuesday Custom Club">
+   <label>Type</label><div class="chips"><button class="chip on" data-ngt="season">Custom club (same students all season)</button><button class="chip" data-ngt="dropin">Regular club (names added each day)</button></div>
    <div class="row" style="margin-top:10px"><button class="primary" data-act="add-group">Add group</button></div></details>`+flashEl();
 }
 function rGroup(){
   const g=grp(gcur);if(!g){view='groups';return render()}
   if(g.type==='season'){
-    head(g.name,'Season group · '+plural(inGroup(g.id).length,'student'),['groups','Groups']);
+    head(g.name,'Custom club · '+plural(inGroup(g.id).length,'student'),['groups','Groups']);
     app.innerHTML=warn()+inGroup(g.id).map(s=>{const L=logsFor(s.id);return `<button class="card open" data-open="${s.id}">
       <div class="row between"><h3>${esc(s.name)}</h3><span class="meta">${plural(new Set(L.map(l=>l.date)).size,'day')} · ${plural(s.plan.length,'drill')}</span></div>
       <div class="goals">${s.goals.length?s.goals.map(esc).join(' · '):'No goals yet. Tap to add.'}</div>${strip(s.id)}</button>`}).join('')+
     `<details class="card"><summary>Add a student</summary><div class="row" style="margin-top:8px"><input id="new-name" placeholder="Full name" style="flex:1 1 200px"><button class="primary" data-act="add-stu">Add</button></div></details>`;
   }else{
     const ds=S.drop.filter(d=>d.gid===g.id&&(d.skiers.length||d.comment)).sort((a,b)=>b.date.localeCompare(a.date));
-    head(g.name,'Drop-in · '+plural(ds.length,'day')+' · '+plural(dropNames(g.id).length,'skier'),['groups','Groups']);
+    head(g.name,'Regular club · '+plural(ds.length,'day')+' · '+plural(dropNames(g.id).length,'skier'),['groups','Groups']);
     app.innerHTML=warn()+(ds.map(d=>`<div class="card"><div class="row between"><h3>${esc(fmt(d.date))}</h3><span class="meta">${esc(condTxt(d))}</span></div>
      ${d.comment?`<p style="margin:6px 0">${esc(d.comment)}</p>`:''}
      ${d.skiers.map(s=>`<div class="log"><button class="linkish" data-person="${esc(s.name)}">${esc(s.name)}</button>${s.goals?` <span class="meta">· ${esc(s.goals)}</span>`:''}${s.comment?`<div>${esc(s.comment)}</div>`:''}</div>`).join('')}
@@ -336,7 +336,7 @@ function rMore(){
    <label for="pf-res">Resorts you teach at (comma separated)</label><input id="pf-res" value="${esc(S.profile.resorts.join(', '))}">
    <div class="row" style="margin-top:10px"><button class="primary" data-act="save-profile">Save</button></div></div>
   <div class="card price"><h3>Season Pass</h3><p style="margin:6px 0">One payment covers the whole ski season (6 months).</p>
-   <ul class="ticks"><li>Unlimited groups and students</li><li>Season and drop-in groups</li><li>Goals, PSIA activity plans, progress ratings</li><li>Your own cues for every activity</li><li>Share progress reports with students</li><li>Works offline on the hill</li><li>Coming: sign-in and sync across phone, tablet and laptop</li></ul>
+   <ul class="ticks"><li>Unlimited groups and students</li><li>Custom club and regular club groups</li><li>Goals, PSIA activity plans, progress ratings</li><li>Your own cues for every activity</li><li>Share progress reports with students</li><li>Works offline on the hill</li><li>Coming: sign-in and sync across phone, tablet and laptop</li></ul>
    <div class="row" style="margin-top:12px"><button class="primary" data-act="buy">Get the Season Pass</button></div><div class="saved" id="buy-msg"></div></div>
   <div class="card"><h3>Backup</h3><p class="meta">In this demo, data lives only on this phone.</p>
    <div class="row"><button data-act="copy-json">Copy full backup</button><button data-act="copy-csv">Copy as spreadsheet (CSV)</button></div><div class="saved" id="bk-msg"></div>
