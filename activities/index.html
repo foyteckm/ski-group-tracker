@@ -1,0 +1,115 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>PSIA Activities</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PSIA Drills">
+<meta name="theme-color" content="#0d1b2a">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#0d1b2a;--mut:#5a6878;--line:#dbe2ea;--card:#f4f7fb;--blue:#0b4f9c;--green:#1d8a3e;--red:#d7263d;--sign:#0d1b2a}
+:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.sign{background:var(--sign);color:#fff;padding-top:calc(env(safe-area-inset-top,0px) + 16px);padding-bottom:14px;position:sticky;top:0;z-index:5}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:32px}h2{font-size:26px;margin:22px 0 8px}
+.sub{font-size:14px;opacity:.8}
+.back{color:#fff;background:none;border:0;font:600 15px Inter,system-ui,sans-serif;padding:0 0 6px;min-height:0;cursor:pointer}
+button,.btn{font:600 15px Inter,system-ui,sans-serif;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px;padding:0 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+input{font:16px Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chip{min-height:36px;padding:0 12px;border-radius:18px;font-weight:500;font-size:14px}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.lv{font:700 13px Inter,system-ui,sans-serif;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin:22px 0 6px}
+.item{display:block;width:100%;text-align:left;padding:12px 14px;height:auto;margin:6px 0;border-radius:12px}
+.item .nm{font-weight:600;font-size:16px}
+.item .meta{font:400 13px/1.35 Inter,system-ui,sans-serif;color:var(--mut);margin-top:2px}
+.tag{display:inline-block;font:600 11px Inter,system-ui,sans-serif;border-radius:6px;padding:2px 6px;margin-right:4px;vertical-align:1px;color:#fff}
+.t1{background:var(--green)}.t2{background:var(--blue)}.t3{background:var(--ink)}
+.cat{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.sec{margin:16px 0}
+.sec b{display:block;font:700 12px Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin-bottom:3px}
+.sec p{margin:0}
+.vid{width:100%;margin:14px 0 4px}
+.soon{color:var(--mut);font-size:14px;margin:14px 0}
+.nav{display:flex;gap:8px;margin-top:22px}.nav button{flex:1}
+.msg{font-size:14px;color:var(--red);margin-top:8px;min-height:20px}
+.empty{color:var(--mut);margin:24px 0}
+.foot{font-size:12px;color:var(--mut);margin-top:30px}
+</style></head><body>
+<div class="sign"><div class="wrap" id="hd"></div></div>
+<div class="wrap" id="app"></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let A=[],F={lv:get('psia-lv')||'all',cat:'all',q:''};
+const CATS=['Integrated','Individual','Versatility'];
+
+async function unlock(code){
+  const r=await fetch('activities.enc.json',{cache:'no-cache'}).catch(()=>caches.match('activities.enc.json'));
+  const j=await r.json();const u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));const enc=new TextEncoder();
+  const base=await crypto.subtle.importKey('raw',enc.encode(code.trim().toLowerCase()),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:u(j.salt),iterations:200000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:u(j.iv)},key,u(j.ct));
+  A=JSON.parse(new TextDecoder().decode(pt)).activities;
+}
+function lock(){
+  $('#hd').innerHTML='<h1>PSIA Activities</h1><div class="sub">National Alpine Activities List</div>';
+  $('#app').innerHTML=`<h2>Enter code</h2><p>Type your group code once. After that the app opens straight to the list, even with no signal.</p>
+  <form id="f"><input id="c" autocomplete="off" autocapitalize="none" placeholder="Code"><div class="msg" id="m"></div><button class="primary" style="width:100%">Unlock</button></form>`;
+  $('#f').onsubmit=async e=>{e.preventDefault();const c=$('#c').value;$('#m').textContent='Unlocking…';
+    try{await unlock(c);set('psia-code',c.trim().toLowerCase());route()}catch(err){$('#m').textContent='Wrong code, or no signal. Check the code and try again.'}};
+}
+function match(a){
+  if(F.lv!=='all'&&String(a.level)!==F.lv)return false;
+  if(F.cat!=='all'&&a.category!==F.cat)return false;
+  if(F.q){const q=F.q.toLowerCase();return [a.name,a.terrain,a.description,a.focus].join(' ').toLowerCase().includes(q)}
+  return true;
+}
+function list(){
+  $('#hd').innerHTML=`<h1>PSIA Activities</h1><div class="sub">${A.length} activities · Levels 1–3 · v1.2a</div>`;
+  const chip=(k,v,t)=>`<button class="chip ${F[k]===v?'on':''}" data-k="${k}" data-v="${v}">${t}</button>`;
+  $('#app').innerHTML=`<div style="margin-top:14px"><input id="q" type="search" placeholder="Search name, terrain, focus…" value="${esc(F.q)}"></div>
+  <div class="chips">${chip('lv','all','All levels')}${chip('lv','1','Level 1')}${chip('lv','2','Level 2')}${chip('lv','3','Level 3')}</div>
+  <div class="chips">${chip('cat','all','All types')}${CATS.map(c=>chip('cat',c,c)).join('')}</div><div id="res"></div>`;
+  $('#q').oninput=e=>{F.q=e.target.value;results()};
+  $('#app').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{F[b.dataset.k]=b.dataset.v;if(b.dataset.k==='lv')set('psia-lv',b.dataset.v);list()});
+  results();
+}
+function results(){
+  const r=A.filter(match);let h='';
+  [1,2,3].forEach(lv=>{const g=r.filter(a=>a.level===lv);if(!g.length)return;h+=`<div class="lv">Level ${lv}</div>`;
+    g.forEach(a=>{h+=`<button class="item" data-id="${a.id}"><div class="nm">${esc(a.name)}</div><div class="meta"><span class="tag cat">${a.category}</span>${a.video?'▶ Video · ':''}${esc(a.terrain)}</div></button>`})});
+  $('#res').innerHTML=h||'<p class="empty">No activities match.</p>';
+  $('#res').querySelectorAll('.item').forEach(b=>b.onclick=()=>{sessionStorage.setItem('psia-y',scrollY);location.hash='a/'+b.dataset.id});
+}
+function detail(id){
+  const i=A.findIndex(a=>a.id===id),a=A[i];if(!a){location.hash='';return}
+  $('#hd').innerHTML=`<button class="back" id="bk">← All activities</button><h1>${esc(a.name)}</h1><div class="sub">Level ${a.level} · ${a.category} · #${a.num}</div>`;
+  $('#bk').onclick=()=>history.length>1?history.back():(location.hash='');
+  const sec=(t,v)=>v?`<div class="sec"><b>${t}</b><p>${esc(v)}</p></div>`:'';
+  const same=A.filter(x=>x.level===a.level),j=same.indexOf(a),prev=same[j-1],next=same[j+1];
+  $('#app').innerHTML=(a.video?`<a class="btn primary vid" href="${esc(a.video)}" target="_blank" rel="noopener">▶ Watch demo video</a>`:'<p class="soon">Video coming soon (per PSIA).</p>')
+   +sec('Terrain / conditions',a.terrain)+sec('Activity description',a.description)+sec('Ski performance',a.ski)+sec('Body performance',a.body)+sec('Fundamental focus',a.focus)+sec('Speed',a.speed)
+   +`<div class="nav"><button ${prev?`data-id="${prev.id}"`:'disabled'}>← Previous</button><button ${next?`data-id="${next.id}"`:'disabled'}>Next →</button></div>
+   <p class="foot">Source: PSIA-AASI National Alpine Activities List v1.2a. Videos need signal.</p>`;
+  $('#app').querySelectorAll('.nav button[data-id]').forEach(b=>b.onclick=()=>location.replace('#a/'+b.dataset.id));
+  scrollTo(0,0);
+}
+function route(){
+  if(!A.length)return;
+  const m=location.hash.match(/^#a\/(.+)$/);
+  if(m)detail(m[1]);else{list();const y=sessionStorage.getItem('psia-y');if(y){scrollTo(0,+y);sessionStorage.removeItem('psia-y')}}
+}
+addEventListener('hashchange',route);
+(async()=>{const c=get('psia-code');if(c){try{await unlock(c);return route()}catch(e){}}lock()})();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
