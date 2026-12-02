@@ -248,7 +248,7 @@ document.addEventListener('click',e=>{
     case 'copy-json':copy(JSON.stringify(S),document.getElementById('bk-msg'));break;
     case 'copy-csv':copy(csv(),document.getElementById('bk-msg'));break;
     case 'dl-json':{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='ski-group-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();document.getElementById('bk-msg').textContent='If nothing downloaded, use Copy instead.'}catch(e){}break}
-    case 'restore':{const t=document.getElementById('bk-in').value.trim();const m=document.getElementById('rs-msg');if(!t){m.textContent='Paste a backup first.';break}if(prevArmed!=='restore'){armed='restore';render();document.getElementById('bk-in').value=t}else restore(t,m);break}
+    case 'restore':{const t=document.getElementById('bk-in').value.trim();const m=document.getElementById('rs-msg');if(!t){m.textContent='Paste a backup first.';break}if(prevArmed!=='restore'&&(S.students.length||S.logs.length)){armed='restore';render();document.getElementById('bk-in').value=t}else restore(t,m);break}
   }
 });
 let tmr;
@@ -262,7 +262,13 @@ document.addEventListener('change',e=>{
   if(t.id==='bk-file'&&t.files[0]){const r=new FileReader();r.onload=()=>{document.getElementById('bk-in').value=r.result;armed='restore';const m=document.getElementById('rs-msg');m.textContent='Loaded. Tap the restore button twice to replace all data.'};r.readAsText(t.files[0])}
 });
 if(S.day.date!==today()){S.day={date:today(),conds:[]};save('')}
+let pending=null;
+try{if(location.hash.startsWith('#import=')){const b=location.hash.slice(8).replace(/-/g,'+').replace(/_/g,'/');pending=JSON.parse(decodeURIComponent(escape(atob(b))));history.replaceState(null,'',location.pathname);if(!pending||!Array.isArray(pending.students))pending=null}}catch(e){pending=null;flash='That import link is broken. Ask for a new one.'}
+if(pending&&!S.students.length&&!S.logs.length){S=Object.assign({logs:[],day:{date:today(),conds:[]}},pending);S.day={date:today(),conds:[]};pending=null;save('Loaded '+S.students.length+' students');view='students'}
 render();
+if(pending){app.insertAdjacentHTML('afterbegin','<div class="card quick" id="imp"><h3>Load '+pending.students.length+' students?</h3><p>This replaces the students and notes already on this phone.</p><div class="row"><button class="primary" id="imp-yes">Replace</button><button id="imp-no">Cancel</button></div></div>');
+document.getElementById('imp-yes').onclick=()=>{S=Object.assign({logs:[]},pending);S.day={date:today(),conds:[]};pending=null;save('Loaded');view='students';render()};
+document.getElementById('imp-no').onclick=()=>{pending=null;document.getElementById('imp').remove()}}
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 }
