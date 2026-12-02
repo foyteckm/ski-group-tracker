@@ -1,0 +1,270 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Ski Group Tracker</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ski Group">
+<meta name="theme-color" content="#0b4f9c">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, a working tool used with gloves half off on a chairlift
+   IDEA trail signage: blue-square field, white condensed lettering, green/blue/black marks
+   PICTURE each student's season strip, one square per ski day, shaded by progress
+   COLOUR snow white ground, ink #0d1b2a, trail blue #0b4f9c, green #1d8a3e, accent red #d7263d
+   TYPE Barlow Condensed (signage) + Inter
+   LAYOUT top blue sign band with title + date, content list, fixed bottom tab bar; same on laptop, max 720px wide */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1320);--ink:light-dark(#0d1b2a,#e8eef6);--mut:light-dark(#5a6878,#9aa8b8);--line:light-dark(#dbe2ea,#25324a);--card:light-dark(#f4f7fb,#131d2e);--blue:light-dark(#0b4f9c,#3d8ae0);--sign:#0b4f9c;--green:light-dark(#1d8a3e,#3fbf68);--red:light-dark(#d7263d,#ff5a6e);--r1:light-dark(#d9e4f2,#1f2f48);--r2:light-dark(#a9c3e6,#2c4a78);--r3:light-dark(#6f9bd6,#3f6eb0);--r4:light-dark(#2f6fc0,#5b94e0);--r5:light-dark(#0b3f80,#a9cdff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.sign{background:var(--sign);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:16px}
+.sign .wrap{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;letter-spacing:-.01em;line-height:1.05;margin:0}
+h1{font-size:36px}
+h2{font-size:28px;margin:22px 0 10px}
+h3{font-size:21px}
+.sub{font-size:14px;opacity:.85}
+.back{color:#fff;background:none;border:0;font:600 15px Inter,system-ui,sans-serif;padding:0 0 6px;cursor:pointer}
+button,.btn{font:600 15px Inter,system-ui,sans-serif;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px;padding:0 14px;cursor:pointer}
+button:active{transform:scale(.97)}
+.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.danger{color:var(--red)}
+input,textarea,select{font:16px Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+textarea{min-height:64px;resize:vertical}
+label{font-size:14px;color:var(--mut);display:block;margin:10px 0 4px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.stu{display:block;width:100%;text-align:left;padding:14px;height:auto}
+.stu .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.goals{font:400 14px/1.4 Inter,system-ui,sans-serif;color:var(--mut);margin-top:4px}
+.strip{display:flex;gap:3px;margin-top:10px;flex-wrap:wrap}
+.strip i{width:16px;height:16px;border-radius:3px;background:var(--r0,transparent);border:1px solid var(--line)}
+.strip .empty{font-size:13px;color:var(--mut)}
+.c1{background:var(--r1)!important}.c2{background:var(--r2)!important}.c3{background:var(--r3)!important}.c4{background:var(--r4)!important}.c5{background:var(--r5)!important}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{min-height:38px;padding:0 12px;border-radius:19px;font-weight:500;font-size:14px}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.rate{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.rate button{padding:0;font-size:17px}
+.rate button.on{color:#fff;border-color:transparent}
+.legend{font-size:13px;color:var(--mut);margin-top:4px}
+.log{border-top:1px solid var(--line);padding:10px 0}
+.log:first-child{border-top:0}
+.meta{font-size:13px;color:var(--mut)}
+.pip{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+.tabs{display:flex;gap:6px;margin:14px 0 4px}
+.tabs button{flex:1}
+.tabs .on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.plan .head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.ref{font-size:12px;font-weight:600;color:var(--blue);white-space:nowrap}
+.status{display:flex;gap:6px;margin-top:8px}
+.status button{flex:1;min-height:38px;font-size:13px;padding:0 6px}
+.status .on.s0{background:var(--r1)}.status .on.s1{background:var(--blue);color:#fff}.status .on.s2{background:var(--green);color:#fff;border-color:var(--green)}
+.done{color:var(--green);font-weight:600}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:8px max(16px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
+.nav .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.nav button.on{background:var(--sign);color:#fff;border-color:var(--sign)}
+.warn{background:var(--red);color:#fff;padding:8px 12px;border-radius:10px;font-size:14px;margin-top:12px}
+.saved{font-size:13px;color:var(--green);min-height:20px}
+details summary{cursor:pointer;font-weight:600;padding:6px 0}
+.quick{border-left:4px solid var(--blue)}
+</style>
+</head><body>
+
+<header class="sign"><div class="wrap" id="hdr"></div></header>
+<main class="wrap" id="app"><p>Loading…</p></main>
+<nav class="nav"><div class="in">
+<button id="nav-today" data-v="today">Ski day</button>
+<button id="nav-students" data-v="students">Students</button>
+<button id="nav-backup" data-v="backup">Backup</button>
+</div></nav>
+
+<script>
+{
+const KEY='skiGroupTracker.v1';
+const CONDS=['Groomed','Powder','Crud','Ice','Moguls','Slush','Spring','Flat light','Cold','Windy'];
+const RATES=['','Struggled','Working on it','Steady','Improving','Breakthrough'];
+const STATUS=['Not started','Working','Got it'];
+const uid=()=>Math.random().toString(36).slice(2,9);
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=d=>{try{return new Date(d+'T12:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}catch(e){return d}};
+const P=(goal,drill,ref,terrain,focus)=>({id:uid(),goal,drill,ref,terrain,focus,status:0});
+function seed(){return {v:1,students:[],logs:[],day:{date:today(),conds:[]}}}
+let S,storeOk=true;
+try{const raw=localStorage.getItem(KEY);S=raw?JSON.parse(raw):null}catch(e){storeOk=false}
+if(!S||!Array.isArray(S.students))S=seed();
+S.day=S.day||{date:today(),conds:[]};
+let flash='';
+function save(msg){try{localStorage.setItem(KEY,JSON.stringify(S));storeOk=true;flash=msg||'Saved on this phone'}catch(e){storeOk=false;flash=''}}
+save('');
+let view='today',cur=null,tab='log',armed='';
+const app=document.getElementById('app'),hdr=document.getElementById('hdr');
+const stu=id=>S.students.find(s=>s.id===id);
+const logsFor=id=>S.logs.filter(l=>l.sid===id).sort((a,b)=>b.date.localeCompare(a.date));
+function strip(id){
+  const L=logsFor(id).slice().reverse();
+  if(!L.length)return '<div class="strip"><span class="empty">No ski days logged yet</span></div>';
+  return '<div class="strip" aria-label="Progress by day">'+L.map(l=>`<i class="c${+l.rating||0}" title="${esc(fmt(l.date)+' · '+(RATES[l.rating]||'no rating'))}"></i>`).join('')+'</div>';
+}
+function rateBtns(sel,attr,pre=''){return '<div class="rate">'+[1,2,3,4,5].map(n=>`<button type="button" ${attr}="${pre}${n}" class="${sel==n?'on c'+n:''}" aria-label="${RATES[n]}">${n}</button>`).join('')+'</div>'}
+function head(title,sub,back){hdr.innerHTML=(back?'<div style="width:100%"><button class="back" data-act="back">‹ Students</button></div>':'')+`<div><h1>${esc(title)}</h1><div class="sub">${esc(sub)}</div></div>`}
+function warn(){return storeOk?'':'<div class="warn">This browser is not saving data (private mode or storage blocked). Copy a backup before closing.</div>'}
+
+function render(){
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===view||(view==='student'&&b.dataset.v==='students')));
+  if(view==='today')renderToday();else if(view==='students')renderStudents();else if(view==='student')renderStudent();else renderBackup();
+}
+function renderToday(){
+  const d=S.day;
+  if(!S.students.length){head('Ski day','No students yet');app.innerHTML=warn()+'<div class="card quick"><h3>Get started</h3><p>Moving from the old link? Open it, go to Backup, tap Copy full backup. Then come here: Backup tab, paste, Restore.</p><p class="meta">Or add students on the Students tab.</p><button class="primary" data-v="backup">Go to Backup</button></div>';return}
+  head('Ski day',fmt(d.date)+' · '+S.students.length+' students');
+  const done=S.students.filter(s=>S.logs.some(l=>l.sid===s.id&&l.date===d.date)).length;
+  app.innerHTML=warn()+`<div class="card quick">
+  <div class="row" style="justify-content:space-between"><label for="day-date" style="margin:0">Date</label><span class="meta">${done}/${S.students.length} logged</span></div>
+  <input type="date" id="day-date" value="${esc(d.date)}" style="margin-top:4px">
+  <label>Conditions (applies to everyone)</label>
+  <div class="chips">${CONDS.map(c=>`<button type="button" class="chip ${d.conds.includes(c)?'on':''}" data-cond="${esc(c)}">${c}</button>`).join('')}</div>
+  </div>
+  <p class="legend">Rate each student 1–5: ${[1,2,3,4,5].map(n=>`<span class="pip c${n}"></span>${n} ${RATES[n]}`).join(' &nbsp;')}</p>
+  ${S.students.map(s=>{const l=S.logs.find(x=>x.sid===s.id&&x.date===d.date)||{};return `<div class="card">
+    <div class="row" style="justify-content:space-between"><h3>${esc(s.name)}</h3>${l.id?'<span class="done">✓ logged</span>':''}</div>
+    ${s.goals.length?`<div class="goals">${s.goals.map(esc).join(' · ')}</div>`:''}
+    <div style="margin-top:10px">${rateBtns(l.rating,'data-qr',s.id+':')}</div>
+    <textarea id="qn-${s.id}" data-qn="${s.id}" placeholder="What did you see today? What to work on next?" style="margin-top:8px">${esc(l.note)}</textarea>
+  </div>`}).join('')}
+  <div class="saved" id="flash">${esc(flash)}</div>`;
+  flash='';
+}
+function upsertQuick(sid,patch){
+  const d=S.day;let l=S.logs.find(x=>x.sid===sid&&x.date===d.date);
+  if(!l){l={id:uid(),sid,date:d.date,conds:[...d.conds],rating:0,note:''};S.logs.push(l)}
+  Object.assign(l,patch);l.conds=[...d.conds];
+  if(!l.rating&&!l.note.trim())S.logs=S.logs.filter(x=>x!==l);
+  save();
+}
+function renderStudents(){
+  head('My group','Tap a student for goals, plan and history');
+  app.innerHTML=warn()+S.students.map(s=>{const L=logsFor(s.id),done=s.plan.filter(p=>p.status==2).length;return `<button class="card stu" data-open="${s.id}">
+    <div class="top"><h3>${esc(s.name)}</h3><span class="meta">${L.length} day${L.length==1?'':'s'}${s.plan.length?` · plan ${done}/${s.plan.length}`:''}</span></div>
+    <div class="goals">${s.goals.length?s.goals.map(esc).join(' · '):'No goals yet. Tap to add.'}</div>${strip(s.id)}</button>`}).join('')+
+  `<details class="card"><summary>Add a student</summary><div class="row" style="margin-top:8px"><input id="new-name" placeholder="Full name" style="flex:1 1 200px"><button class="primary" data-act="add-stu">Add</button></div></details>`;
+}
+function renderStudent(){
+  const s=stu(cur);if(!s){view='students';return render()}
+  const L=logsFor(s.id);
+  head(s.name,s.goals.length?s.goals.join(' · '):'No goals yet',true);
+  let body='';
+  if(tab==='log'){
+    body=`<div class="card quick"><h3>Add a day</h3>
+    <label for="ln-date">Date</label><input type="date" id="ln-date" value="${esc(S.day.date)}">
+    <label>Conditions</label><div class="chips" id="ln-conds">${CONDS.map(c=>`<button type="button" class="chip ${S.day.conds.includes(c)?'on':''}" data-lc="${esc(c)}">${c}</button>`).join('')}</div>
+    <label>Progress</label>${rateBtns(0,'data-lr')}
+    <label for="ln-note">Note</label><textarea id="ln-note" placeholder="What changed, what's next"></textarea>
+    <div class="row" style="margin-top:10px"><button class="primary" data-act="add-log">Save day</button></div></div>
+    <h2>History</h2>${strip(s.id)}
+    <div class="card">${L.length?L.map(l=>`<div class="log"><div class="row" style="justify-content:space-between"><strong><span class="pip c${+l.rating||0}"></span>${esc(fmt(l.date))}</strong>
+      <button class="danger" style="min-height:34px;font-size:13px" data-del="${l.id}">${armed===l.id?'Tap again to delete':'Delete'}</button></div>
+      <div class="meta">${esc([RATES[l.rating],...(l.conds||[])].filter(Boolean).join(' · '))}</div>${l.note?`<div>${esc(l.note)}</div>`:''}</div>`).join(''):'<p class="meta">Nothing logged yet. Use the Ski day tab to log the whole group fast.</p>'}</div>`;
+  }else if(tab==='goals'){
+    body=`<div class="card"><label for="goals-ta" style="margin-top:0">Season goals, one per line</label>
+    <textarea id="goals-ta" style="min-height:140px">${esc(s.goals.join('\n'))}</textarea>
+    <div class="row" style="margin-top:10px"><button class="primary" data-act="save-goals">Save goals</button></div>
+    <label for="name-in">Name</label><div class="row"><input id="name-in" value="${esc(s.name)}" style="flex:1 1 200px"><button data-act="save-name">Rename</button></div></div>
+    <div class="card"><button class="danger" data-act="del-stu">${armed==='stu'?'Tap again: remove student and all notes':'Remove student'}</button></div>`;
+  }else{
+    const groups=[...new Set(s.plan.map(p=>p.goal))];
+    body=(s.plan.length?groups.map(g=>`<h2>${esc(g||'General')}</h2>`+s.plan.filter(p=>p.goal===g).map(p=>`<div class="card plan">
+      <div class="head"><h3>${esc(p.drill)}</h3><span class="ref">${esc(p.ref)}</span></div>
+      <div class="meta">${esc(p.terrain)}</div><div style="margin-top:4px">${esc(p.focus)}</div>
+      <div class="status">${STATUS.map((t,i)=>`<button class="s${i} ${p.status==i?'on':''}" data-st="${p.id}:${i}">${t}</button>`).join('')}</div>
+      <div class="row" style="margin-top:6px;justify-content:flex-end"><button class="danger" style="min-height:34px;font-size:13px" data-pdel="${p.id}">${armed===p.id?'Tap again to remove':'Remove'}</button></div>
+    </div>`).join('')).join(''):'<p class="meta" style="margin-top:16px">No plan yet. Add drills below, one per focus. The PSIA activity list is a good source.</p>')+
+    `<details class="card" ${s.plan.length?'':'open'}><summary>Add a drill</summary>
+    <label for="pd-goal">For goal</label><input id="pd-goal" list="goal-list" value="${esc(s.goals[0]||'')}"><datalist id="goal-list">${[...new Set([...s.goals,...groups])].map(g=>`<option value="${esc(g)}">`).join('')}</datalist>
+    <label for="pd-drill">Drill</label><input id="pd-drill" placeholder="e.g. Railroad track turns">
+    <label for="pd-ref">PSIA reference</label><input id="pd-ref" placeholder="e.g. L2 Individual">
+    <label for="pd-terrain">Terrain</label><input id="pd-terrain" placeholder="e.g. Green, groomed">
+    <label for="pd-focus">Focus / cue</label><textarea id="pd-focus"></textarea>
+    <div class="row" style="margin-top:10px"><button class="primary" data-act="add-plan">Add to plan</button></div></details>`;
+  }
+  app.innerHTML=warn()+`<div class="tabs">${[['log','Progress'],['goals','Goals'],['plan','Plan']].map(([k,t])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${t}</button>`).join('')}</div>`+body+`<div class="saved">${esc(flash)}</div>`;
+  flash='';
+}
+function csv(){
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const rows=[['Date','Student','Rating','Rating label','Conditions','Note']];
+  S.logs.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(l=>{const s=stu(l.sid);rows.push([l.date,s?s.name:'?',l.rating||'',RATES[l.rating]||'',(l.conds||[]).join('; '),l.note])});
+  return rows.map(r=>r.map(q).join(',')).join('\n');
+}
+function renderBackup(){
+  head('Backup','Data lives only on this phone, in this browser');
+  app.innerHTML=warn()+`<div class="card"><h3>Save a copy</h3>
+  <p class="meta">Do this every few ski days. Copy, then paste into a note, email or text to yourself.</p>
+  <div class="row"><button class="primary" data-act="copy-json">Copy full backup</button><button data-act="copy-csv">Copy notes as CSV</button><button data-act="dl-json">Download file</button></div>
+  <div class="saved" id="bk-msg"></div>
+  <textarea id="bk-out" readonly style="min-height:100px;font-size:13px">${esc(JSON.stringify(S))}</textarea></div>
+  <div class="card"><h3>Restore</h3><p class="meta">Paste a full backup, or pick a backup file. This replaces everything on this phone.</p>
+  <textarea id="bk-in" placeholder="Paste backup here"></textarea>
+  <div class="row" style="margin-top:8px"><button data-act="restore">${armed==='restore'?'Tap again to replace all data':'Restore from paste'}</button><input type="file" id="bk-file" accept=".json,application/json,text/plain" style="flex:1 1 200px"></div>
+  <div class="saved" id="rs-msg"></div></div>
+  <p class="meta">${S.students.length} students · ${S.logs.length} notes · ${S.students.reduce((a,s)=>a+s.plan.length,0)} plan drills</p>`;
+}
+function restore(txt,msgEl){
+  try{const d=JSON.parse(txt);if(!d||!Array.isArray(d.students)||!Array.isArray(d.logs))throw 0;S=d;S.day=S.day||{date:today(),conds:[]};save('Restored');armed='';render()}
+  catch(e){msgEl.textContent='That is not a valid backup.';msgEl.style.color='var(--red)'}
+}
+async function copy(txt,el){try{await navigator.clipboard.writeText(txt);el.textContent='Copied. Paste it somewhere safe.'}catch(e){const t=document.getElementById('bk-out');t.value=txt;t.select();el.textContent='Copy blocked here. Text is selected below: copy it by hand.'}}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const d=b.dataset,prevArmed=armed;
+  if(!d.del&&!d.pdel&&d.act!=='del-stu'&&d.act!=='restore')armed='';
+  if(d.v){view=d.v;render();scrollTo(0,0);return}
+  if(d.cond){const c=S.day.conds,i=c.indexOf(d.cond);i<0?c.push(d.cond):c.splice(i,1);S.logs.filter(l=>l.date===S.day.date).forEach(l=>l.conds=[...c]);save();render();return}
+  if(d.qr){const[id,n]=d.qr.split(':');const ta=document.getElementById('qn-'+id);upsertQuick(id,{rating:+n,note:ta?ta.value:''});const y=scrollY;render();scrollTo(0,y);return}
+  if(d.open){cur=d.open;tab='log';view='student';render();scrollTo(0,0);return}
+  if(d.tab){tab=d.tab;render();return}
+  if(d.lc){b.classList.toggle('on');return}
+  if(d.lr){b.parentNode.querySelectorAll('button').forEach(x=>x.className='');b.className='on c'+d.lr;b.parentNode.dataset.val=d.lr;return}
+  if(d.del){if(prevArmed!==d.del){armed=d.del}else{S.logs=S.logs.filter(l=>l.id!==d.del);armed='';save('Deleted')}render();return}
+  if(d.pdel){const s=stu(cur);if(prevArmed!==d.pdel){armed=d.pdel}else{s.plan=s.plan.filter(p=>p.id!==d.pdel);armed='';save('Removed')}const y=scrollY;render();scrollTo(0,y);return}
+  if(d.st){const[pid,i]=d.st.split(':');const p=stu(cur).plan.find(p=>p.id===pid);if(p){p.status=+i;save()}const y=scrollY;render();scrollTo(0,y);return}
+  const s=stu(cur);
+  switch(d.act){
+    case 'back':view='students';render();break;
+    case 'add-stu':{const n=document.getElementById('new-name').value.trim();if(n){S.students.push({id:uid(),name:n,goals:[],plan:[]});save('Added '+n);render()}break}
+    case 'add-log':{const date=document.getElementById('ln-date').value||today();const conds=[...document.querySelectorAll('#ln-conds .on')].map(x=>x.dataset.lc);const r=+(app.querySelector('.rate').dataset.val||0);const note=document.getElementById('ln-note').value.trim();if(!r&&!note){flash='Add a rating or a note first';render();break}
+      const ex=S.logs.find(l=>l.sid===s.id&&l.date===date);if(ex)Object.assign(ex,{conds,rating:r||ex.rating,note:note||ex.note});else S.logs.push({id:uid(),sid:s.id,date,conds,rating:r,note});save('Day saved');render();break}
+    case 'save-goals':s.goals=document.getElementById('goals-ta').value.split('\n').map(x=>x.trim()).filter(Boolean);save('Goals saved');render();break;
+    case 'save-name':{const n=document.getElementById('name-in').value.trim();if(n){s.name=n;save('Renamed');render()}break}
+    case 'del-stu':if(prevArmed!=='stu'){armed='stu';render()}else{S.logs=S.logs.filter(l=>l.sid!==s.id);S.students=S.students.filter(x=>x!==s);armed='';save('Removed');view='students';render()}break;
+    case 'add-plan':{const v=id=>document.getElementById(id).value.trim();if(!v('pd-drill')){break}s.plan.push(P(v('pd-goal'),v('pd-drill'),v('pd-ref'),v('pd-terrain'),v('pd-focus')));save('Drill added');render();break}
+    case 'copy-json':copy(JSON.stringify(S),document.getElementById('bk-msg'));break;
+    case 'copy-csv':copy(csv(),document.getElementById('bk-msg'));break;
+    case 'dl-json':{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='ski-group-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();document.getElementById('bk-msg').textContent='If nothing downloaded, use Copy instead.'}catch(e){}break}
+    case 'restore':{const t=document.getElementById('bk-in').value.trim();const m=document.getElementById('rs-msg');if(!t){m.textContent='Paste a backup first.';break}if(prevArmed!=='restore'){armed='restore';render();document.getElementById('bk-in').value=t}else restore(t,m);break}
+  }
+});
+let tmr;
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.qn){clearTimeout(tmr);const sid=t.dataset.qn;tmr=setTimeout(()=>{const l=S.logs.find(x=>x.sid===sid&&x.date===S.day.date);upsertQuick(sid,{rating:l?l.rating:0,note:t.value});const f=document.getElementById('flash');if(f)f.textContent='Saved on this phone'},500)}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='day-date'){S.day.date=t.value||today();save('');render()}
+  if(t.id==='bk-file'&&t.files[0]){const r=new FileReader();r.onload=()=>{document.getElementById('bk-in').value=r.result;armed='restore';const m=document.getElementById('rs-msg');m.textContent='Loaded. Tap the restore button twice to replace all data.'};r.readAsText(t.files[0])}
+});
+if(S.day.date!==today()){S.day={date:today(),conds:[]};save('')}
+render();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+}
+</script>
+</body></html>
