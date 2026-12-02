@@ -251,7 +251,7 @@ document.addEventListener('click',e=>{
   const d=b.dataset,prevArmed=armed;
   if(!d.del&&!d.pdel&&d.act!=='del-stu'&&d.act!=='restore')armed='';
   if(d.v){view=d.v;render();scrollTo(0,0);return}
-  if(d.resort){S.day.resort=d.resort;save();const y=scrollY;render();scrollTo(0,y);return}
+  if(d.resort){S.day.resort=d.resort;S.logs.filter(l=>l.date===S.day.date).forEach(l=>l.resort=d.resort);save();const y=scrollY;render();scrollTo(0,y);return}
   if(d.cond){const c=S.day.conds,i=c.indexOf(d.cond);i<0?c.push(d.cond):c.splice(i,1);Object.values(DR).forEach(x=>delete x.conds);save();const y=scrollY;render();scrollTo(0,y);return}
   if(d.sc){const k=d.sc.indexOf(':'),id=d.sc.slice(0,k),c=d.sc.slice(k+1);const dr=draft(id);const cur=[...(dr.conds||S.day.conds)];const i=cur.indexOf(c);i<0?cur.push(c):cur.splice(i,1);dr.conds=cur;const y=scrollY;render();scrollTo(0,y);return}
   if(d.qr){const[id,n]=d.qr.split(':');const dr=draft(id);dr.rating=dr.rating==n?0:+n;const y=scrollY;render();scrollTo(0,y);return}
