@@ -189,17 +189,12 @@ function renderStudent(){
   }else{
     const groups=[...new Set(s.plan.map(p=>p.goal))];
     body=(s.plan.length?groups.map(g=>`<h2>${esc(g||'General')}</h2>`+s.plan.filter(p=>p.goal===g).map(p=>`<div class="card plan">
-      <div class="head"><h3>${esc(p.drill)}</h3><span class="ref">${esc(p.ref)}</span></div>
-      <div class="meta">${esc(p.terrain)}</div><div style="margin-top:4px">${esc(p.focus)}</div>
+      <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3>${esc(p.drill)}</h3><button class="danger" style="min-height:32px;font-size:13px;flex:none;padding:0 10px" data-pdel="${p.id}">${armed===p.id?'Tap again':'Remove'}</button></div>
       <div class="status">${STATUS.map((t,i)=>`<button class="s${i} ${p.status==i?'on':''}" data-st="${p.id}:${i}">${t}</button>`).join('')}</div>
-      <div class="row" style="margin-top:6px;justify-content:flex-end"><button class="danger" style="min-height:34px;font-size:13px" data-pdel="${p.id}">${armed===p.id?'Tap again to remove':'Remove'}</button></div>
     </div>`).join('')).join(''):'<p class="meta" style="margin-top:16px">No plan yet. Add drills below, one per focus. The PSIA activity list is a good source.</p>')+
     `<details class="card" ${s.plan.length?'':'open'}><summary>Add a drill</summary>
     <label for="pd-goal">For goal</label><input id="pd-goal" list="goal-list" value="${esc(s.goals[0]||'')}"><datalist id="goal-list">${[...new Set([...s.goals,...groups])].map(g=>`<option value="${esc(g)}">`).join('')}</datalist>
     <label for="pd-drill">Drill</label><input id="pd-drill" placeholder="e.g. Railroad track turns">
-    <label for="pd-ref">PSIA reference</label><input id="pd-ref" placeholder="e.g. L2 Individual">
-    <label for="pd-terrain">Terrain</label><input id="pd-terrain" placeholder="e.g. Green, groomed">
-    <label for="pd-focus">Focus / cue</label><textarea id="pd-focus"></textarea>
     <div class="row" style="margin-top:10px"><button class="primary" data-act="add-plan">Add to plan</button></div></details>`;
   }
   app.innerHTML=warn()+`<div class="tabs">${[['log','Progress'],['goals','Goals'],['plan','Plan']].map(([k,t])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${t}</button>`).join('')}</div>`+body+`<div class="saved">${esc(flash)}</div>`;
@@ -255,7 +250,7 @@ document.addEventListener('click',e=>{
     case 'save-goals':s.goals=document.getElementById('goals-ta').value.split('\n').map(x=>x.trim()).filter(Boolean);save('Goals saved');render();break;
     case 'save-name':{const n=document.getElementById('name-in').value.trim();if(n){s.name=n;save('Renamed');render()}break}
     case 'del-stu':if(prevArmed!=='stu'){armed='stu';render()}else{S.logs=S.logs.filter(l=>l.sid!==s.id);S.students=S.students.filter(x=>x!==s);armed='';save('Removed');view='students';render()}break;
-    case 'add-plan':{const v=id=>document.getElementById(id).value.trim();if(!v('pd-drill')){break}s.plan.push(P(v('pd-goal'),v('pd-drill'),v('pd-ref'),v('pd-terrain'),v('pd-focus')));save('Drill added');render();break}
+    case 'add-plan':{const v=id=>document.getElementById(id).value.trim();if(!v('pd-drill')){break}s.plan.push(P(v('pd-goal'),v('pd-drill'),'','',''));save('Drill added');render();break}
     case 'copy-json':copy(JSON.stringify(S),document.getElementById('bk-msg'));break;
     case 'copy-csv':copy(csv(),document.getElementById('bk-msg'));break;
     case 'dl-json':{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='ski-group-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();document.getElementById('bk-msg').textContent='If nothing downloaded, use Copy instead.'}catch(e){}break}
