@@ -92,6 +92,7 @@ details summary{cursor:pointer;font-weight:600;padding:6px 0}
 <script>
 {
 const KEY='skiGroupTracker.v1';
+const DRILLS=[["Level 1", ["Wedge Turns", "Wedge Christie Turns", "Basic Parallel Turns", "Sideslip w/ Edge Set", "Skating - Flat terrain", "Carved uphill arc", "Wedge Change-up", "Guided uphill arc", "Straight run leaper", "Outside ski J-turn", "One-ski Straight Run", "Step into Fall Line", "Large Radius Parallel Turns", "Short Radius Parallel Turns", "Variable Speed Turns", "Large Radius Parallel Turn in Ungroomed Snow", "Short Radius Parallel Turns in Ungroomed Snow", "Variable Speed Turns in Ungroomed Snow"]], ["Level 2", ["Railroad Track Turns", "Skating - Down the Hill", "Crab Wedge Turn", "Diagonal Sideslip", "Hockey Stop", "1000 Steps", "Stork Turns", "Falling Leaf", "Wedge Wiggles", "Short Radius Turn", "Short-Medium-Short Radius Turns", "Short Radius Turns with a Lane Change", "Funnel", "Short Radius Turns in Moguls or Ungroomed Snow", "Short-Medium-Short Radius Turns in Ungroomed Snow", "Short Radius Turns with a Lane Change in Ungroomed Snow", "Funnel in Ungroomed Snow"]], ["Level 3", ["Dynamic Parallel Turns", "Whitepass", "Stem Christie", "Outside ski turn", "Hop Turns", "Javelin", "Reverse Javelin", "Pivot Slips", "Short turn Leapers", "Falling Leaf w/ edge change", "Dynamic Short Radius Turns", "Short Swing Turns", "Medium-Short-Medium Radius Turns", "Dynamic Large Radius Turns", "Dynamic Short Radius Turns in Moguls", "Short Swing Turns in Moguls", "Medium-Short-Medium Radius Turns in Ungroomed Snow", "Large Radius Turns in Ungroomed Snow"]]];
 const SNOW=['Groomed','Variable','Powder','Crud','Moguls'],TERR=['Green','Blue','Black','Expert'],CONDS=[...SNOW,...TERR];
 const MARK={Green:'<b style="color:#1d8a3e">●</b> ',Blue:'<b style="color:#0b5cad">■</b> ',Black:'<b>◆</b> ',Expert:'<b>◆◆</b> '};
 function chipRow(list,sel,attr,pre,sm){return '<div class="chips">'+list.map(c=>`<button type="button" class="chip${sm?' sm':''} ${sel.includes(c)?'on':''}" ${attr}="${esc(pre+c)}">${MARK[c]||''}${c}</button>`).join('')+'</div>'}
@@ -109,7 +110,9 @@ try{const raw=localStorage.getItem(KEY);S=raw?JSON.parse(raw):null}catch(e){stor
 if(!S||!Array.isArray(S.students))S=seed();
 S.day=S.day||{date:today(),conds:[]};
 let flash='';
-function save(msg){try{localStorage.setItem(KEY,JSON.stringify(S));storeOk=true;flash=msg||'Saved on this phone'}catch(e){storeOk=false;flash=''}}
+function migrate(){if(!S.mig1){const M={'Sideslip w/ edge set':'Sideslip w/ Edge Set','Railroad track turns':'Railroad Track Turns','Dynamic parallel turns':'Dynamic Parallel Turns','Large radius parallel turns in ungroomed':'Large Radius Parallel Turn in Ungroomed Snow','Variable speed turns in ungroomed':'Variable Speed Turns in Ungroomed Snow','Short radius parallel turns in ungroomed':'Short Radius Parallel Turns in Ungroomed Snow','Short radius turns in moguls or ungroomed':'Short Radius Turns in Moguls or Ungroomed Snow'};
+  S.students.forEach(s=>{const out=[];s.plan.forEach(p=>{if(p.drill==='Outside ski turn / Javelin'){out.push(Object.assign({},p,{drill:'Outside ski turn'}),Object.assign({},p,{id:uid(),drill:'Javelin'}))}else{if(M[p.drill])p.drill=M[p.drill];out.push(p)}});s.plan=out});S.mig1=1}}
+function save(msg){migrate();try{localStorage.setItem(KEY,JSON.stringify(S));storeOk=true;flash=msg||'Saved on this phone'}catch(e){storeOk=false;flash=''}}
 save('');
 let view='today',cur=null,tab='log',armed='';
 const app=document.getElementById('app'),hdr=document.getElementById('hdr');
@@ -194,7 +197,7 @@ function renderStudent(){
     </div>`).join('')).join(''):'<p class="meta" style="margin-top:16px">No plan yet. Add drills below, one per focus. The PSIA activity list is a good source.</p>')+
     `<details class="card" ${s.plan.length?'':'open'}><summary>Add a drill</summary>
     <label for="pd-goal">For goal</label><input id="pd-goal" list="goal-list" value="${esc(s.goals[0]||'')}"><datalist id="goal-list">${[...new Set([...s.goals,...groups])].map(g=>`<option value="${esc(g)}">`).join('')}</datalist>
-    <label for="pd-drill">Drill</label><input id="pd-drill" placeholder="e.g. Railroad track turns">
+    <label for="pd-drill">Drill (PSIA-AASI National Alpine Activities List)</label><select id="pd-drill"><option value="">Choose a drill</option>${DRILLS.map(([lv,ds])=>`<optgroup label="${lv}">${ds.map(x=>`<option>${esc(x)}</option>`).join('')}</optgroup>`).join('')}</select>
     <div class="row" style="margin-top:10px"><button class="primary" data-act="add-plan">Add to plan</button></div></details>`;
   }
   app.innerHTML=warn()+`<div class="tabs">${[['log','Progress'],['goals','Goals'],['plan','Plan']].map(([k,t])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${t}</button>`).join('')}</div>`+body+`<div class="saved">${esc(flash)}</div>`;
