@@ -49,6 +49,10 @@ label{font-size:14px;color:var(--mut);display:block;margin:10px 0 4px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chip{min-height:38px;padding:0 12px;border-radius:19px;font-weight:500;font-size:14px}
 .chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.chip.on b{color:#fff!important}
+.chip.sm{min-height:34px;padding:0 10px;font-size:13px;border-radius:17px}
+.cp{display:flex;gap:8px;align-items:center;margin-top:6px}
+.cp .cl{font-size:12px;color:var(--mut);width:52px;flex:none}
 .rate{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .rate button{padding:0;font-size:17px}
 .rate button.on{color:#fff;border-color:transparent}
@@ -87,7 +91,10 @@ details summary{cursor:pointer;font-weight:600;padding:6px 0}
 <script>
 {
 const KEY='skiGroupTracker.v1';
-const CONDS=['Groomed','Powder','Crud','Ice','Moguls','Slush','Spring','Flat light','Cold','Windy'];
+const SNOW=['Groomed','Variable','Powder','Crud','Moguls'],TERR=['Green','Blue','Black','Expert'],CONDS=[...SNOW,...TERR];
+const MARK={Green:'<b style="color:#1d8a3e">●</b> ',Blue:'<b style="color:#0b5cad">■</b> ',Black:'<b>◆</b> ',Expert:'<b>◆◆</b> '};
+function chipRow(list,sel,attr,pre,sm){return '<div class="chips">'+list.map(c=>`<button type="button" class="chip${sm?' sm':''} ${sel.includes(c)?'on':''}" ${attr}="${esc(pre+c)}">${MARK[c]||''}${c}</button>`).join('')+'</div>'}
+function condPick(sel,attr,pre,sm){return `<div class="cp"><span class="cl">Snow</span>${chipRow(SNOW,sel,attr,pre,sm)}</div><div class="cp"><span class="cl">Terrain</span>${chipRow(TERR,sel,attr,pre,sm)}</div>`}
 const RATES=['','Struggled','Working on it','Steady','Improving','Breakthrough'];
 const STATUS=['Not started','Working','Got it'];
 const uid=()=>Math.random().toString(36).slice(2,9);
@@ -128,13 +135,14 @@ function renderToday(){
   app.innerHTML=warn()+`<div class="card quick">
   <div class="row" style="justify-content:space-between"><label for="day-date" style="margin:0">Date</label><span class="meta">${done}/${S.students.length} logged</span></div>
   <input type="date" id="day-date" value="${esc(d.date)}" style="margin-top:4px">
-  <label>Conditions (applies to everyone)</label>
-  <div class="chips">${CONDS.map(c=>`<button type="button" class="chip ${d.conds.includes(c)?'on':''}" data-cond="${esc(c)}">${c}</button>`).join('')}</div>
+  <label>Starting conditions (pre-fills each student; change per student below)</label>
+  ${condPick(d.conds,'data-cond','',false)}
   </div>
   <p class="legend">Rate each student 1–5: ${[1,2,3,4,5].map(n=>`<span class="pip c${n}"></span>${n} ${RATES[n]}`).join(' &nbsp;')}</p>
   ${S.students.map(s=>{const l=S.logs.find(x=>x.sid===s.id&&x.date===d.date)||{};return `<div class="card">
     <div class="row" style="justify-content:space-between"><h3>${esc(s.name)}</h3>${l.id?'<span class="done">✓ logged</span>':''}</div>
     ${s.goals.length?`<div class="goals">${s.goals.map(esc).join(' · ')}</div>`:''}
+    <div style="margin-top:8px">${condPick(l.id?(l.conds||[]):d.conds,'data-sc',s.id+':',true)}</div>
     <div style="margin-top:10px">${rateBtns(l.rating,'data-qr',s.id+':')}</div>
     <textarea id="qn-${s.id}" data-qn="${s.id}" placeholder="What did you see today? What to work on next?" style="margin-top:8px">${esc(l.note)}</textarea>
   </div>`}).join('')}
@@ -144,8 +152,8 @@ function renderToday(){
 function upsertQuick(sid,patch){
   const d=S.day;let l=S.logs.find(x=>x.sid===sid&&x.date===d.date);
   if(!l){l={id:uid(),sid,date:d.date,conds:[...d.conds],rating:0,note:''};S.logs.push(l)}
-  Object.assign(l,patch);l.conds=[...d.conds];
-  if(!l.rating&&!l.note.trim())S.logs=S.logs.filter(x=>x!==l);
+  Object.assign(l,patch);
+  if(!l.rating&&!l.note.trim()&&!(l.conds||[]).length)S.logs=S.logs.filter(x=>x!==l);
   save();
 }
 function renderStudents(){
@@ -163,7 +171,7 @@ function renderStudent(){
   if(tab==='log'){
     body=`<div class="card quick"><h3>Add a day</h3>
     <label for="ln-date">Date</label><input type="date" id="ln-date" value="${esc(S.day.date)}">
-    <label>Conditions</label><div class="chips" id="ln-conds">${CONDS.map(c=>`<button type="button" class="chip ${S.day.conds.includes(c)?'on':''}" data-lc="${esc(c)}">${c}</button>`).join('')}</div>
+    <div id="ln-conds" style="margin-top:8px">${condPick(S.day.conds,'data-lc','',false)}</div>
     <label>Progress</label>${rateBtns(0,'data-lr')}
     <label for="ln-note">Note</label><textarea id="ln-note" placeholder="What changed, what's next"></textarea>
     <div class="row" style="margin-top:10px"><button class="primary" data-act="add-log">Save day</button></div></div>
@@ -226,7 +234,8 @@ document.addEventListener('click',e=>{
   const d=b.dataset,prevArmed=armed;
   if(!d.del&&!d.pdel&&d.act!=='del-stu'&&d.act!=='restore')armed='';
   if(d.v){view=d.v;render();scrollTo(0,0);return}
-  if(d.cond){const c=S.day.conds,i=c.indexOf(d.cond);i<0?c.push(d.cond):c.splice(i,1);S.logs.filter(l=>l.date===S.day.date).forEach(l=>l.conds=[...c]);save();render();return}
+  if(d.cond){const c=S.day.conds,i=c.indexOf(d.cond);i<0?c.push(d.cond):c.splice(i,1);save();const y=scrollY;render();scrollTo(0,y);return}
+  if(d.sc){const k=d.sc.indexOf(':'),id=d.sc.slice(0,k),c=d.sc.slice(k+1);const l=S.logs.find(x=>x.sid===id&&x.date===S.day.date);const cur=l?[...(l.conds||[])]:[...S.day.conds];const i=cur.indexOf(c);i<0?cur.push(c):cur.splice(i,1);const ta=document.getElementById('qn-'+id);upsertQuick(id,{conds:cur,note:ta?ta.value:(l?l.note:'')});const y=scrollY;render();scrollTo(0,y);return}
   if(d.qr){const[id,n]=d.qr.split(':');const ta=document.getElementById('qn-'+id);upsertQuick(id,{rating:+n,note:ta?ta.value:''});const y=scrollY;render();scrollTo(0,y);return}
   if(d.open){cur=d.open;tab='log';view='student';render();scrollTo(0,0);return}
   if(d.tab){tab=d.tab;render();return}
