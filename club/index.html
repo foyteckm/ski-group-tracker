@@ -1,0 +1,201 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Club Group Tracker</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Club Group">
+<meta name="theme-color" content="#1d6b3a">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, a working tool used with gloves half off on a chairlift
+   IDEA trail signage: blue-square field, white condensed lettering, green/blue/black marks
+   PICTURE each student's season strip, one square per ski day, shaded by progress
+   COLOUR snow white ground, ink #0d1b2a, trail blue #0b4f9c, green #1d8a3e, accent red #d7263d
+   TYPE Barlow Condensed (signage) + Inter
+   LAYOUT top blue sign band with title + date, content list, fixed bottom tab bar; same on laptop, max 720px wide */
+:root{color-scheme:light;--bg:#ffffff;--ink:#0d1b2a;--mut:#5a6878;--line:#dbe2ea;--card:#f4f7fb;--blue:#0b4f9c;--sign:#1d6b3a;--green:#1d8a3e;--red:#d7263d;--r1:#d9e4f2;--r2:#a9c3e6;--r3:#6f9bd6;--r4:#2f6fc0;--r5:#0b3f80}
+:root,:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.sign{background:var(--sign);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:16px}
+.sign .wrap{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;letter-spacing:-.01em;line-height:1.05;margin:0}
+h1{font-size:36px}
+h2{font-size:28px;margin:22px 0 10px}
+h3{font-size:21px}
+.sub{font-size:14px;opacity:.85}
+.back{color:#fff;background:none;border:0;font:600 15px Inter,system-ui,sans-serif;padding:0 0 6px;cursor:pointer}
+button,.btn{font:600 15px Inter,system-ui,sans-serif;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px;padding:0 14px;cursor:pointer}
+button:active{transform:scale(.97)}
+.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.danger{color:var(--red)}
+input,textarea,select{font:16px Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+textarea{min-height:64px;resize:vertical}
+label{font-size:14px;color:var(--mut);display:block;margin:10px 0 4px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.stu{display:block;width:100%;text-align:left;padding:14px;height:auto}
+.stu .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.goals{font:400 14px/1.4 Inter,system-ui,sans-serif;color:var(--mut);margin-top:4px}
+.strip{display:flex;gap:3px;margin-top:10px;flex-wrap:wrap}
+.strip i{width:16px;height:16px;border-radius:3px;background:var(--r0,transparent);border:1px solid var(--line)}
+.strip .empty{font-size:13px;color:var(--mut)}
+.c1{background:var(--r1)!important}.c2{background:var(--r2)!important}.c3{background:var(--r3)!important}.c4{background:var(--r4)!important}.c5{background:var(--r5)!important}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{min-height:38px;padding:0 12px;border-radius:19px;font-weight:500;font-size:14px}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.chip.on b{color:#fff!important}
+.chip.sm{min-height:34px;padding:0 10px;font-size:13px;border-radius:17px}
+.cp{display:flex;gap:8px;align-items:center;margin-top:6px}
+.cp .cl{font-size:12px;color:var(--mut);width:68px;flex:none}
+.rate{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.rate button{padding:0;font-size:17px}
+.rate button.on{color:#fff;border-color:transparent}
+.legend{font-size:13px;color:var(--mut);margin-top:4px}
+.log{border-top:1px solid var(--line);padding:10px 0}
+.log:first-child{border-top:0}
+.meta{font-size:13px;color:var(--mut)}
+.pip{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+.tabs{display:flex;gap:6px;margin:14px 0 4px}
+.tabs button{flex:1}
+.tabs .on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.plan .head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.ref{font-size:12px;font-weight:600;color:var(--blue);white-space:nowrap}
+.status{display:flex;gap:6px;margin-top:8px}
+.status button{flex:1;min-height:38px;font-size:13px;padding:0 6px}
+.status .on.s0{background:var(--r1)}.status .on.s1{background:var(--blue);color:#fff}.status .on.s2{background:var(--green);color:#fff;border-color:var(--green)}
+.done{color:var(--green);font-weight:600}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:8px max(16px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
+.nav .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.nav button.on{background:var(--sign);color:#fff;border-color:var(--sign)}
+.warn{background:var(--red);color:#fff;padding:8px 12px;border-radius:10px;font-size:14px;margin-top:12px}
+.saved{font-size:13px;color:var(--green);min-height:20px}
+details summary{cursor:pointer;font-weight:600;padding:6px 0}
+.quick{border-left:4px solid var(--blue)}
+.drills{margin:0;padding-left:22px;font-size:18px;line-height:1.9}
+.newe{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+</style>
+</head><body>
+<style>
+.skier h3{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.gin{font-size:15px;padding:8px 10px}
+.day{border-left:4px solid var(--sign)}
+.small{min-height:34px;font-size:13px;padding:0 10px;flex:none}
+.who{font-weight:600}
+</style>
+<header class="sign"><div class="wrap" id="hdr"></div></header>
+<main class="wrap" id="app"><p>Loading…</p></main>
+<nav class="nav"><div class="in">
+<button id="nav-today" data-v="today">Today</button>
+<button id="nav-history" data-v="history">History</button>
+<button id="nav-backup" data-v="backup">Backup</button>
+</div></nav>
+<script>
+{
+const KEY='clubGroupTracker.v1';
+const COND=['Groomed','Variable','Powder','Crud','Moguls'],TERR=['Green','Blue','Black','Expert'];
+const MARK={Green:'<b style="color:#1d8a3e">●</b> ',Blue:'<b style="color:#0b5cad">■</b> ',Black:'<b>◆</b> ',Expert:'<b>◆◆</b> '};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=d=>{try{return new Date(d+'T12:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}catch(e){return d}};
+let S,storeOk=true;
+try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){storeOk=false}
+if(!S||!Array.isArray(S.days))S={v:1,days:[],cur:today()};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));storeOk=true}catch(e){storeOk=false}}
+let view='today',person=null,armed='',flash='';
+const app=document.getElementById('app'),hdr=document.getElementById('hdr');
+const dayOf=dt=>{let d=S.days.find(x=>x.date===dt);if(!d){d={date:dt,conds:[],comment:'',skiers:[]};S.days.push(d)}return d};
+const findDay=dt=>S.days.find(x=>x.date===dt);
+const lastGoals=name=>{const n=name.trim().toLowerCase();const ds=S.days.slice().sort((a,b)=>b.date.localeCompare(a.date));for(const d of ds){const s=d.skiers.find(x=>x.name.trim().toLowerCase()===n);if(s&&s.goals)return s.goals}return ''};
+const allNames=()=>[...new Set(S.days.flatMap(d=>d.skiers.map(s=>s.name)))].sort();
+function head(t,sub,back){hdr.innerHTML=(back?'<div style="width:100%"><button class="back" data-act="back">‹ History</button></div>':'')+`<div><h1>${esc(t)}</h1><div class="sub">${esc(sub)}</div></div>`}
+function warn(){return storeOk?'':'<div class="warn">This browser is not saving data. Copy a backup before closing.</div>'}
+function chips(list,sel,attr){return '<div class="chips">'+list.map(c=>`<button type="button" class="chip ${sel.includes(c)?'on':''}" ${attr}="${esc(c)}">${MARK[c]||''}${c}</button>`).join('')+'</div>'}
+function render(){document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===view||(view==='person'&&b.dataset.v==='history')));({today:renderToday,history:renderHistory,person:renderPerson,backup:renderBackup})[view]()}
+function renderToday(){
+  const d=dayOf(S.cur);
+  head('Club day',fmt(d.date)+' · '+d.skiers.length+' skier'+(d.skiers.length==1?'':'s'));
+  app.innerHTML=warn()+`<div class="card day">
+   <label for="cur-date" style="margin-top:0">Date</label><input type="date" id="cur-date" value="${esc(d.date)}">
+   <label>Conditions</label>${chips(COND,d.conds,'data-cond')}
+   <label>Terrain</label>${chips(TERR,d.conds,'data-cond')}
+   <label for="day-note">Day comments (whole group)</label><textarea id="day-note" data-daynote="1" placeholder="How the day went, plan for next time">${esc(d.comment)}</textarea>
+  </div>
+  <div class="card"><h3>Add a skier</h3>
+   <div class="row" style="margin-top:8px"><input id="new-name" list="names" placeholder="Name" autocomplete="off" style="flex:1 1 180px"><datalist id="names">${allNames().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+   <button class="primary" data-act="add">Add</button></div>
+   <div class="meta" style="margin-top:6px">Returning skiers bring their last goals with them.</div></div>
+  ${d.skiers.map(s=>`<div class="card skier">
+    <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3>${esc(s.name)}</h3><button class="danger small" data-rm="${s.id}">${armed===s.id?'Tap again to remove':'Remove'}</button></div>
+    <label for="g-${s.id}">Goals</label><input class="gin" id="g-${s.id}" data-goal="${s.id}" value="${esc(s.goals)}" placeholder="e.g. parallel turns, bumps">
+    <label for="c-${s.id}">Comments</label><textarea id="c-${s.id}" data-com="${s.id}" placeholder="What you saw today">${esc(s.comment)}</textarea>
+  </div>`).join('')}
+  <div class="saved" id="flash">${esc(flash)}</div>`;flash='';
+}
+function renderHistory(){
+  const ds=S.days.filter(d=>d.skiers.length||d.comment).sort((a,b)=>b.date.localeCompare(a.date));
+  head('History',ds.length+' day'+(ds.length==1?'':'s')+' · '+allNames().length+' skiers');
+  app.innerHTML=warn()+(ds.length?ds.map(d=>`<div class="card"><div class="row" style="justify-content:space-between"><h3>${esc(fmt(d.date))}</h3><span class="meta">${esc(d.conds.join(' · '))}</span></div>
+   ${d.comment?`<p style="margin:6px 0">${esc(d.comment)}</p>`:''}
+   ${d.skiers.map(s=>`<div class="log"><button class="who" style="background:none;border:0;padding:0;min-height:0;color:var(--blue)" data-person="${esc(s.name)}">${esc(s.name)}</button>${s.goals?` <span class="meta">· ${esc(s.goals)}</span>`:''}${s.comment?`<div>${esc(s.comment)}</div>`:''}</div>`).join('')}
+   <div class="row" style="margin-top:8px"><button class="small" data-edit="${d.date}">Open this day</button></div></div>`).join(''):'<p class="meta" style="margin-top:16px">Nothing yet. Add skiers on the Today tab.</p>');
+}
+function renderPerson(){
+  const n=person.trim().toLowerCase();const rows=S.days.filter(d=>d.skiers.some(s=>s.name.trim().toLowerCase()===n)).sort((a,b)=>b.date.localeCompare(a.date));
+  head(person,rows.length+' day'+(rows.length==1?'':'s')+' with you',true);
+  app.innerHTML=rows.map(d=>{const s=d.skiers.find(x=>x.name.trim().toLowerCase()===n);return `<div class="card"><div class="row" style="justify-content:space-between"><h3>${esc(fmt(d.date))}</h3><span class="meta">${esc(d.conds.join(' · '))}</span></div>${s.goals?`<div class="meta">Goals: ${esc(s.goals)}</div>`:''}${s.comment?`<div>${esc(s.comment)}</div>`:''}</div>`}).join('');
+}
+function csv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const r=[['Date','Conditions','Skier','Goals','Comments','Day comments']];
+  S.days.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(d=>{(d.skiers.length?d.skiers:[{}]).forEach(s=>r.push([d.date,d.conds.join('; '),s.name||'',s.goals||'',s.comment||'',d.comment]))});return r.map(x=>x.map(q).join(',')).join('\n')}
+function renderBackup(){
+  head('Backup','Data lives only on this phone');
+  app.innerHTML=warn()+`<div class="card"><h3>Save a copy</h3><p class="meta">Copy, then paste into a note or email to yourself.</p>
+  <div class="row"><button class="primary" data-act="copy-json">Copy full backup</button><button data-act="copy-csv">Copy as CSV</button></div><div class="saved" id="bk-msg"></div>
+  <textarea id="bk-out" readonly style="min-height:90px;font-size:13px">${esc(JSON.stringify(S))}</textarea></div>
+  <div class="card"><h3>Restore</h3><p class="meta">Replaces everything in this app on this phone.</p><textarea id="bk-in" placeholder="Paste backup here"></textarea>
+  <div class="row" style="margin-top:8px"><button data-act="restore">${armed==='restore'?'Tap again to replace all data':'Restore'}</button></div><div class="saved" id="rs-msg"></div></div>
+  <p class="meta">${S.days.length} days · ${allNames().length} skiers</p>`;
+}
+async function copy(txt){const el=document.getElementById('bk-msg');try{await navigator.clipboard.writeText(txt);el.textContent='Copied.'}catch(e){const t=document.getElementById('bk-out');t.value=txt;t.select();el.textContent='Copy blocked. Text is selected: copy it by hand.'}}
+const keep=fn=>{const y=scrollY;fn();render();scrollTo(0,y)};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset,prev=armed;
+  if(!d.rm&&d.act!=='restore')armed='';
+  if(d.v){view=d.v;if(d.v==='today'&&!S.cur)S.cur=today();render();scrollTo(0,0);return}
+  const day=dayOf(S.cur);
+  if(d.cond){keep(()=>{const i=day.conds.indexOf(d.cond);i<0?day.conds.push(d.cond):day.conds.splice(i,1);save()});return}
+  if(d.rm){keep(()=>{if(prev!==d.rm)armed=d.rm;else{day.skiers=day.skiers.filter(s=>s.id!==d.rm);armed='';save()}});return}
+  if(d.person){person=d.person;view='person';render();scrollTo(0,0);return}
+  if(d.edit){S.cur=d.edit;view='today';save();render();scrollTo(0,0);return}
+  switch(d.act){
+    case 'back':view='history';render();break;
+    case 'add':{const n=document.getElementById('new-name').value.trim();if(!n)break;if(day.skiers.some(s=>s.name.trim().toLowerCase()===n.toLowerCase())){flash=n+' is already on today\'s list';render();break}
+      day.skiers.push({id:uid(),name:n,goals:lastGoals(n),comment:''});save();render();const g=document.getElementById('g-'+day.skiers[day.skiers.length-1].id);if(g){g.scrollIntoView({block:'center'})}break}
+    case 'copy-json':copy(JSON.stringify(S));break;
+    case 'copy-csv':copy(csv());break;
+    case 'restore':{const t=document.getElementById('bk-in').value.trim(),m=document.getElementById('rs-msg');if(!t){m.textContent='Paste a backup first.';break}
+      if(prev!=='restore'&&S.days.length){armed='restore';render();document.getElementById('bk-in').value=t;break}
+      try{const x=JSON.parse(t);if(!Array.isArray(x.days))throw 0;S=x;S.cur=today();save();armed='';view='history';render()}catch(e){m.textContent='That is not a valid backup.'}break}
+  }
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='new-name'){e.preventDefault();document.querySelector('[data-act=add]').click()}});
+document.addEventListener('input',e=>{const t=e.target,day=dayOf(S.cur);
+  if(t.dataset.goal){const s=day.skiers.find(x=>x.id===t.dataset.goal);if(s){s.goals=t.value;save()}}
+  if(t.dataset.com){const s=day.skiers.find(x=>x.id===t.dataset.com);if(s){s.comment=t.value;save()}}
+  if(t.dataset.daynote){day.comment=t.value;save()}});
+document.addEventListener('change',e=>{if(e.target.id==='cur-date'){S.cur=e.target.value||today();save();render()}});
+if(S.cur!==today()){S.cur=today()}
+S.days=S.days.filter(d=>d.skiers.length||d.comment||d.date===S.cur);save();
+render();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!rl&&navigator.serviceWorker.controller){rl=true;location.reload()}})}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+}
+</script>
+</body></html>
