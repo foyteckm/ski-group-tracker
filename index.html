@@ -126,7 +126,9 @@ function strip(id){
   return '<div class="strip" aria-label="Progress by day">'+days.map(dt=>{const r=dayAvg(id,dt);return `<i class="c${r}" title="${esc(fmt(dt)+' · '+(RATES[r]||'no rating'))}"></i>`}).join('')+'</div>';
 }
 function dayAvg(id,dt){const rs=S.logs.filter(l=>l.sid===id&&l.date===dt&&l.rating).map(l=>l.rating);return rs.length?Math.round(rs.reduce((a,b)=>a+b,0)/rs.length):0}
-const condTxt=l=>(l.conds||[]).join(' · ');
+const RESORTS=['Breckenridge','Vail','Keystone','Beaver Creek'];
+const condTxt=l=>[l.resort,...(l.conds||[])].filter(Boolean).join(' · ');
+const resortPick=(sel,attr)=>'<div class="chips">'+RESORTS.map(r=>`<button type="button" class="chip ${sel===r?'on':''}" ${attr}="${esc(r)}">${r}</button>`).join('')+'</div>';
 function entryRow(l,showDate){return `<div class="log"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><strong><span class="pip c${+l.rating||0}"></span>${esc(showDate?fmt(l.date):(RATES[l.rating]||'No rating'))}</strong>${l.time?` <span class="meta">${esc(l.time)}</span>`:''}</div>
   <button class="danger" style="min-height:34px;font-size:13px;flex:none" data-del="${l.id}">${armed===l.id?'Tap again to delete':'Delete'}</button></div>
   <div class="meta">${esc([showDate?RATES[l.rating]:'',condTxt(l)].filter(Boolean).join(' · '))}</div>${l.note?`<div>${esc(l.note)}</div>`:''}</div>`}
@@ -146,6 +148,7 @@ function renderToday(){
   app.innerHTML=warn()+`<div class="card quick">
   <div class="row" style="justify-content:space-between"><label for="day-date" style="margin:0">Date</label><span class="meta">${done}/${S.students.length} with notes today</span></div>
   <input type="date" id="day-date" value="${esc(d.date)}" style="margin-top:4px">
+  <label>Resort</label>${resortPick(d.resort||'Breckenridge','data-resort')}
   <label>Snow and terrain for the next entries (pre-fills each student)</label>
   ${condPick(d.conds,'data-cond','',false)}
   </div>
@@ -178,6 +181,7 @@ function renderStudent(){
   if(tab==='log'){
     body=`<div class="card quick"><h3>Add an entry</h3>
     <label for="ln-date">Date</label><input type="date" id="ln-date" value="${esc(S.day.date)}">
+    <label>Resort</label><div id="ln-resort">${resortPick(S.day.resort||'Breckenridge','data-lres')}</div>
     <div id="ln-conds" style="margin-top:8px">${condPick(S.day.conds,'data-lc','',false)}</div>
     <label>Progress</label>${rateBtns(0,'data-lr')}
     <label for="ln-note">Note</label><textarea id="ln-note" placeholder="What changed, what's next"></textarea>
@@ -217,8 +221,8 @@ async function loadGroup(code,msg){
 }
 function csv(){
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  const rows=[['Date','Student','Rating','Rating label','Conditions','Note']];
-  S.logs.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(l=>{const s=stu(l.sid);rows.push([l.date,s?s.name:'?',l.rating||'',RATES[l.rating]||'',(l.conds||[]).join('; '),l.note])});
+  const rows=[['Date','Resort','Student','Rating','Rating label','Conditions','Note']];
+  S.logs.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(l=>{const s=stu(l.sid);rows.push([l.date,l.resort||'',s?s.name:'?',l.rating||'',RATES[l.rating]||'',(l.conds||[]).join('; '),l.note])});
   return rows.map(r=>r.map(q).join(',')).join('\n');
 }
 function renderBackup(){
@@ -247,13 +251,15 @@ document.addEventListener('click',e=>{
   const d=b.dataset,prevArmed=armed;
   if(!d.del&&!d.pdel&&d.act!=='del-stu'&&d.act!=='restore')armed='';
   if(d.v){view=d.v;render();scrollTo(0,0);return}
+  if(d.resort){S.day.resort=d.resort;save();const y=scrollY;render();scrollTo(0,y);return}
   if(d.cond){const c=S.day.conds,i=c.indexOf(d.cond);i<0?c.push(d.cond):c.splice(i,1);Object.values(DR).forEach(x=>delete x.conds);save();const y=scrollY;render();scrollTo(0,y);return}
   if(d.sc){const k=d.sc.indexOf(':'),id=d.sc.slice(0,k),c=d.sc.slice(k+1);const dr=draft(id);const cur=[...(dr.conds||S.day.conds)];const i=cur.indexOf(c);i<0?cur.push(c):cur.splice(i,1);dr.conds=cur;const y=scrollY;render();scrollTo(0,y);return}
   if(d.qr){const[id,n]=d.qr.split(':');const dr=draft(id);dr.rating=dr.rating==n?0:+n;const y=scrollY;render();scrollTo(0,y);return}
-  if(d.save){const id=d.save,dr=draft(id);const note=(document.getElementById('qn-'+id)||{}).value||'';if(!dr.rating&&!note.trim()){flash='Pick a rating or write a note first';}else{const now=new Date();S.logs.push({id:uid(),sid:id,date:S.day.date,ts:+now,time:now.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}),conds:[...(dr.conds||S.day.conds)],rating:dr.rating,note:note.trim()});delete DR[id];save('Entry saved for '+stu(id).name)}const y=scrollY;render();scrollTo(0,y);return}
+  if(d.save){const id=d.save,dr=draft(id);const note=(document.getElementById('qn-'+id)||{}).value||'';if(!dr.rating&&!note.trim()){flash='Pick a rating or write a note first';}else{const now=new Date();S.logs.push({id:uid(),sid:id,date:S.day.date,resort:S.day.resort||'Breckenridge',ts:+now,time:now.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}),conds:[...(dr.conds||S.day.conds)],rating:dr.rating,note:note.trim()});delete DR[id];save('Entry saved for '+stu(id).name)}const y=scrollY;render();scrollTo(0,y);return}
   if(d.open){cur=d.open;tab='log';view='student';render();scrollTo(0,0);return}
   if(d.tab){tab=d.tab;render();return}
   if(d.lc){b.classList.toggle('on');return}
+  if(d.lres){b.parentNode.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');return}
   if(d.lr){b.parentNode.querySelectorAll('button').forEach(x=>x.className='');b.className='on c'+d.lr;b.parentNode.dataset.val=d.lr;return}
   if(d.del){if(prevArmed!==d.del){armed=d.del}else{S.logs=S.logs.filter(l=>l.id!==d.del);armed='';save('Deleted')}render();return}
   if(d.pdel){const s=stu(cur);if(prevArmed!==d.pdel){armed=d.pdel}else{s.plan=s.plan.filter(p=>p.id!==d.pdel);armed='';save('Removed')}const y=scrollY;render();scrollTo(0,y);return}
@@ -263,7 +269,7 @@ document.addEventListener('click',e=>{
     case 'back':view='students';render();break;
     case 'add-stu':{const n=document.getElementById('new-name').value.trim();if(n){S.students.push({id:uid(),name:n,goals:[],plan:[]});save('Added '+n);render()}break}
     case 'add-log':{const date=document.getElementById('ln-date').value||today();const conds=[...document.querySelectorAll('#ln-conds .on')].map(x=>x.dataset.lc);const r=+(app.querySelector('.rate').dataset.val||0);const note=document.getElementById('ln-note').value.trim();if(!r&&!note){flash='Add a rating or a note first';render();break}
-      S.logs.push({id:uid(),sid:s.id,date,ts:Date.now(),conds,rating:r,note});save('Entry saved');render();break}
+      S.logs.push({id:uid(),sid:s.id,date,resort:(app.querySelector('#ln-resort .on')||{}).dataset?.lres||'Breckenridge',ts:Date.now(),conds,rating:r,note});save('Entry saved');render();break}
     case 'save-goals':s.goals=document.getElementById('goals-ta').value.split('\n').map(x=>x.trim()).filter(Boolean);save('Goals saved');render();break;
     case 'save-name':{const n=document.getElementById('name-in').value.trim();if(n){s.name=n;save('Renamed');render()}break}
     case 'del-stu':if(prevArmed!=='stu'){armed='stu';render()}else{S.logs=S.logs.filter(l=>l.sid!==s.id);S.students=S.students.filter(x=>x!==s);armed='';save('Removed');view='students';render()}break;
@@ -281,7 +287,7 @@ document.addEventListener('change',e=>{
   if(t.id==='day-date'){S.day.date=t.value||today();save('');render()}
   if(t.id==='bk-file'&&t.files[0]){const r=new FileReader();r.onload=()=>{document.getElementById('bk-in').value=r.result;armed='restore';const m=document.getElementById('rs-msg');m.textContent='Loaded. Tap the restore button twice to replace all data.'};r.readAsText(t.files[0])}
 });
-if(S.day.date!==today()){S.day={date:today(),conds:[]};save('')}
+if(S.day.date!==today()){S.day={date:today(),conds:[],resort:'Breckenridge'};save('')}
 let pending=null;
 try{if(location.hash.startsWith('#merge=')){const b=location.hash.slice(7).replace(/-/g,'+').replace(/_/g,'/');const m=JSON.parse(decodeURIComponent(escape(atob(b))));history.replaceState(null,'',location.pathname);const n=mergeGroup(m);
   save('Updated goals and plans for '+n+' student'+(n==1?'':'s'));view='students'}}catch(e){flash='That update link is broken. Ask for a new one.'}
