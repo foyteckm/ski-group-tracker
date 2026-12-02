@@ -298,7 +298,7 @@ render();
 if(pending){app.insertAdjacentHTML('afterbegin','<div class="card quick" id="imp"><h3>Load '+pending.students.length+' students?</h3><p>This replaces the students and notes already on this phone.</p><div class="row"><button class="primary" id="imp-yes">Replace</button><button id="imp-no">Cancel</button></div></div>');
 document.getElementById('imp-yes').onclick=()=>{S=Object.assign({logs:[]},pending);S.day={date:today(),conds:[]};pending=null;save('Loaded');view='students';render()};
 document.getElementById('imp-no').onclick=()=>{pending=null;document.getElementById('imp').remove()}}
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!rl&&navigator.serviceWorker.controller){rl=true;location.reload()}})}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 }
 </script>
