@@ -52,7 +52,7 @@ label{font-size:14px;color:var(--mut);display:block;margin:10px 0 4px}
 .chip.on b{color:#fff!important}
 .chip.sm{min-height:34px;padding:0 10px;font-size:13px;border-radius:17px}
 .cp{display:flex;gap:8px;align-items:center;margin-top:6px}
-.cp .cl{font-size:12px;color:var(--mut);width:52px;flex:none}
+.cp .cl{font-size:12px;color:var(--mut);width:68px;flex:none}
 .rate{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .rate button{padding:0;font-size:17px}
 .rate button.on{color:#fff;border-color:transparent}
@@ -97,7 +97,7 @@ const DRILLS=[["Level 1", ["Wedge Turns", "Wedge Christie Turns", "Basic Paralle
 const SNOW=['Groomed','Variable','Powder','Crud','Moguls'],TERR=['Green','Blue','Black','Expert'],CONDS=[...SNOW,...TERR];
 const MARK={Green:'<b style="color:#1d8a3e">●</b> ',Blue:'<b style="color:#0b5cad">■</b> ',Black:'<b>◆</b> ',Expert:'<b>◆◆</b> '};
 function chipRow(list,sel,attr,pre,sm){return '<div class="chips">'+list.map(c=>`<button type="button" class="chip${sm?' sm':''} ${sel.includes(c)?'on':''}" ${attr}="${esc(pre+c)}">${MARK[c]||''}${c}</button>`).join('')+'</div>'}
-function condPick(sel,attr,pre,sm){return `<div class="cp"><span class="cl">Snow</span>${chipRow(SNOW,sel,attr,pre,sm)}</div><div class="cp"><span class="cl">Terrain</span>${chipRow(TERR,sel,attr,pre,sm)}</div>`}
+function condPick(sel,attr,pre,sm){return `<div class="cp"><span class="cl">Conditions</span>${chipRow(SNOW,sel,attr,pre,sm)}</div><div class="cp"><span class="cl">Terrain</span>${chipRow(TERR,sel,attr,pre,sm)}</div>`}
 const RATES=['','Struggled','Working on it','Steady','Improving','Breakthrough'];
 const STATUS=['Not started','Working','Got it'];
 const uid=()=>Math.random().toString(36).slice(2,9);
@@ -149,7 +149,7 @@ function renderToday(){
   <div class="row" style="justify-content:space-between"><label for="day-date" style="margin:0">Date</label><span class="meta">${done}/${S.students.length} with notes today</span></div>
   <input type="date" id="day-date" value="${esc(d.date)}" style="margin-top:4px">
   <label>Resort</label>${resortPick(d.resort||'Breckenridge','data-resort')}
-  <label>Snow and terrain for the next entries (pre-fills each student)</label>
+  <label>Conditions and terrain for the next entries (pick as many as apply)</label>
   ${condPick(d.conds,'data-cond','',false)}
   </div>
   <p class="legend">Add as many entries per student as you like. Rate 1–5: ${[1,2,3,4,5].map(n=>`<span class="pip c${n}"></span>${n} ${RATES[n]}`).join(' &nbsp;')}</p>
