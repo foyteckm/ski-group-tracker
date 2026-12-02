@@ -142,7 +142,7 @@ function renderToday(){
   app.innerHTML=warn()+`<div class="card quick">
   <div class="row" style="justify-content:space-between"><label for="day-date" style="margin:0">Date</label><span class="meta">${done}/${S.students.length} with notes today</span></div>
   <input type="date" id="day-date" value="${esc(d.date)}" style="margin-top:4px">
-  <label>Where we are now (change as you move around the mountain)</label>
+  <label>Snow and terrain for the next entries (pre-fills each student)</label>
   ${condPick(d.conds,'data-cond','',false)}
   </div>
   <p class="legend">Add as many entries per student as you like. Rate 1–5: ${[1,2,3,4,5].map(n=>`<span class="pip c${n}"></span>${n} ${RATES[n]}`).join(' &nbsp;')}</p>
