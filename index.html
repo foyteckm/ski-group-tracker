@@ -77,6 +77,7 @@ label{font-size:14px;color:var(--mut);display:block;margin:10px 0 4px}
 .saved{font-size:13px;color:var(--green);min-height:20px}
 details summary{cursor:pointer;font-weight:600;padding:6px 0}
 .quick{border-left:4px solid var(--blue)}
+.newe{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
 </style>
 </head><body>
 
@@ -113,12 +114,18 @@ save('');
 let view='today',cur=null,tab='log',armed='';
 const app=document.getElementById('app'),hdr=document.getElementById('hdr');
 const stu=id=>S.students.find(s=>s.id===id);
-const logsFor=id=>S.logs.filter(l=>l.sid===id).sort((a,b)=>b.date.localeCompare(a.date));
+const logsFor=id=>S.logs.filter(l=>l.sid===id).sort((a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0));
+const DR={};const draft=id=>DR[id]||(DR[id]={rating:0,note:''});
 function strip(id){
-  const L=logsFor(id).slice().reverse();
-  if(!L.length)return '<div class="strip"><span class="empty">No ski days logged yet</span></div>';
-  return '<div class="strip" aria-label="Progress by day">'+L.map(l=>`<i class="c${+l.rating||0}" title="${esc(fmt(l.date)+' · '+(RATES[l.rating]||'no rating'))}"></i>`).join('')+'</div>';
+  const L=logsFor(id);const days=[...new Set(L.map(l=>l.date))].sort();
+  if(!days.length)return '<div class="strip"><span class="empty">No ski days logged yet</span></div>';
+  return '<div class="strip" aria-label="Progress by day">'+days.map(dt=>{const r=dayAvg(id,dt);return `<i class="c${r}" title="${esc(fmt(dt)+' · '+(RATES[r]||'no rating'))}"></i>`}).join('')+'</div>';
 }
+function dayAvg(id,dt){const rs=S.logs.filter(l=>l.sid===id&&l.date===dt&&l.rating).map(l=>l.rating);return rs.length?Math.round(rs.reduce((a,b)=>a+b,0)/rs.length):0}
+const condTxt=l=>(l.conds||[]).join(' · ');
+function entryRow(l,showDate){return `<div class="log"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><strong><span class="pip c${+l.rating||0}"></span>${esc(showDate?fmt(l.date):(RATES[l.rating]||'No rating'))}</strong>${l.time?` <span class="meta">${esc(l.time)}</span>`:''}</div>
+  <button class="danger" style="min-height:34px;font-size:13px;flex:none" data-del="${l.id}">${armed===l.id?'Tap again to delete':'Delete'}</button></div>
+  <div class="meta">${esc([showDate?RATES[l.rating]:'',condTxt(l)].filter(Boolean).join(' · '))}</div>${l.note?`<div>${esc(l.note)}</div>`:''}</div>`}
 function rateBtns(sel,attr,pre=''){return '<div class="rate">'+[1,2,3,4,5].map(n=>`<button type="button" ${attr}="${pre}${n}" class="${sel==n?'on c'+n:''}" aria-label="${RATES[n]}">${n}</button>`).join('')+'</div>'}
 function head(title,sub,back){hdr.innerHTML=(back?'<div style="width:100%"><button class="back" data-act="back">‹ Students</button></div>':'')+`<div><h1>${esc(title)}</h1><div class="sub">${esc(sub)}</div></div>`}
 function warn(){return storeOk?'':'<div class="warn">This browser is not saving data (private mode or storage blocked). Copy a backup before closing.</div>'}
@@ -133,33 +140,29 @@ function renderToday(){
   head('Ski day',fmt(d.date)+' · '+S.students.length+' students');
   const done=S.students.filter(s=>S.logs.some(l=>l.sid===s.id&&l.date===d.date)).length;
   app.innerHTML=warn()+`<div class="card quick">
-  <div class="row" style="justify-content:space-between"><label for="day-date" style="margin:0">Date</label><span class="meta">${done}/${S.students.length} logged</span></div>
+  <div class="row" style="justify-content:space-between"><label for="day-date" style="margin:0">Date</label><span class="meta">${done}/${S.students.length} with notes today</span></div>
   <input type="date" id="day-date" value="${esc(d.date)}" style="margin-top:4px">
-  <label>Starting conditions (pre-fills each student; change per student below)</label>
+  <label>Where we are now (change as you move around the mountain)</label>
   ${condPick(d.conds,'data-cond','',false)}
   </div>
-  <p class="legend">Rate each student 1–5: ${[1,2,3,4,5].map(n=>`<span class="pip c${n}"></span>${n} ${RATES[n]}`).join(' &nbsp;')}</p>
-  ${S.students.map(s=>{const l=S.logs.find(x=>x.sid===s.id&&x.date===d.date)||{};return `<div class="card">
-    <div class="row" style="justify-content:space-between"><h3>${esc(s.name)}</h3>${l.id?'<span class="done">✓ logged</span>':''}</div>
+  <p class="legend">Add as many entries per student as you like. Rate 1–5: ${[1,2,3,4,5].map(n=>`<span class="pip c${n}"></span>${n} ${RATES[n]}`).join(' &nbsp;')}</p>
+  ${S.students.map(s=>{const dr=draft(s.id),E=S.logs.filter(l=>l.sid===s.id&&l.date===d.date).sort((a,b)=>(a.ts||0)-(b.ts||0));return `<div class="card">
+    <div class="row" style="justify-content:space-between"><h3>${esc(s.name)}</h3>${E.length?`<span class="done">✓ ${E.length} today</span>`:''}</div>
     ${s.goals.length?`<div class="goals">${s.goals.map(esc).join(' · ')}</div>`:''}
-    <div style="margin-top:8px">${condPick(l.id?(l.conds||[]):d.conds,'data-sc',s.id+':',true)}</div>
-    <div style="margin-top:10px">${rateBtns(l.rating,'data-qr',s.id+':')}</div>
-    <textarea id="qn-${s.id}" data-qn="${s.id}" placeholder="What did you see today? What to work on next?" style="margin-top:8px">${esc(l.note)}</textarea>
+    ${E.length?`<div style="margin-top:6px">${E.map(l=>entryRow(l,false)).join('')}</div>`:''}
+    <div class="newe"><div class="meta" style="font-weight:600">New entry</div>
+    ${condPick(dr.conds||d.conds,'data-sc',s.id+':',true)}
+    <div style="margin-top:10px">${rateBtns(dr.rating,'data-qr',s.id+':')}</div>
+    <textarea id="qn-${s.id}" data-qn="${s.id}" placeholder="What did you see? What to work on next?" style="margin-top:8px">${esc(dr.note)}</textarea>
+    <div class="row" style="margin-top:8px"><button class="primary" data-save="${s.id}">Save entry</button></div></div>
   </div>`}).join('')}
   <div class="saved" id="flash">${esc(flash)}</div>`;
   flash='';
 }
-function upsertQuick(sid,patch){
-  const d=S.day;let l=S.logs.find(x=>x.sid===sid&&x.date===d.date);
-  if(!l){l={id:uid(),sid,date:d.date,conds:[...d.conds],rating:0,note:''};S.logs.push(l)}
-  Object.assign(l,patch);
-  if(!l.rating&&!l.note.trim()&&!(l.conds||[]).length)S.logs=S.logs.filter(x=>x!==l);
-  save();
-}
 function renderStudents(){
   head('My group','Tap a student for goals, plan and history');
   app.innerHTML=warn()+S.students.map(s=>{const L=logsFor(s.id),done=s.plan.filter(p=>p.status==2).length;return `<button class="card stu" data-open="${s.id}">
-    <div class="top"><h3>${esc(s.name)}</h3><span class="meta">${L.length} day${L.length==1?'':'s'}${s.plan.length?` · plan ${done}/${s.plan.length}`:''}</span></div>
+    <div class="top"><h3>${esc(s.name)}</h3><span class="meta">${(n=>n+' day'+(n==1?'':'s'))(new Set(L.map(l=>l.date)).size)}${s.plan.length?` · plan ${done}/${s.plan.length}`:''}</span></div>
     <div class="goals">${s.goals.length?s.goals.map(esc).join(' · '):'No goals yet. Tap to add.'}</div>${strip(s.id)}</button>`}).join('')+
   `<details class="card"><summary>Add a student</summary><div class="row" style="margin-top:8px"><input id="new-name" placeholder="Full name" style="flex:1 1 200px"><button class="primary" data-act="add-stu">Add</button></div></details>`;
 }
@@ -169,16 +172,14 @@ function renderStudent(){
   head(s.name,s.goals.length?s.goals.join(' · '):'No goals yet',true);
   let body='';
   if(tab==='log'){
-    body=`<div class="card quick"><h3>Add a day</h3>
+    body=`<div class="card quick"><h3>Add an entry</h3>
     <label for="ln-date">Date</label><input type="date" id="ln-date" value="${esc(S.day.date)}">
     <div id="ln-conds" style="margin-top:8px">${condPick(S.day.conds,'data-lc','',false)}</div>
     <label>Progress</label>${rateBtns(0,'data-lr')}
     <label for="ln-note">Note</label><textarea id="ln-note" placeholder="What changed, what's next"></textarea>
-    <div class="row" style="margin-top:10px"><button class="primary" data-act="add-log">Save day</button></div></div>
+    <div class="row" style="margin-top:10px"><button class="primary" data-act="add-log">Save entry</button></div></div>
     <h2>History</h2>${strip(s.id)}
-    <div class="card">${L.length?L.map(l=>`<div class="log"><div class="row" style="justify-content:space-between"><strong><span class="pip c${+l.rating||0}"></span>${esc(fmt(l.date))}</strong>
-      <button class="danger" style="min-height:34px;font-size:13px" data-del="${l.id}">${armed===l.id?'Tap again to delete':'Delete'}</button></div>
-      <div class="meta">${esc([RATES[l.rating],...(l.conds||[])].filter(Boolean).join(' · '))}</div>${l.note?`<div>${esc(l.note)}</div>`:''}</div>`).join(''):'<p class="meta">Nothing logged yet. Use the Ski day tab to log the whole group fast.</p>'}</div>`;
+    ${L.length?[...new Set(L.map(l=>l.date))].map(dt=>`<h3 style="margin-top:16px">${esc(fmt(dt))}</h3><div class="card">${L.filter(l=>l.date===dt).reverse().map(l=>entryRow(l,false)).join('')}</div>`).join(''):'<div class="card"><p class="meta">Nothing logged yet. Use the Ski day tab to log the whole group fast.</p></div>'}`;
   }else if(tab==='goals'){
     body=`<div class="card"><label for="goals-ta" style="margin-top:0">Season goals, one per line</label>
     <textarea id="goals-ta" style="min-height:140px">${esc(s.goals.join('\n'))}</textarea>
@@ -234,9 +235,10 @@ document.addEventListener('click',e=>{
   const d=b.dataset,prevArmed=armed;
   if(!d.del&&!d.pdel&&d.act!=='del-stu'&&d.act!=='restore')armed='';
   if(d.v){view=d.v;render();scrollTo(0,0);return}
-  if(d.cond){const c=S.day.conds,i=c.indexOf(d.cond);i<0?c.push(d.cond):c.splice(i,1);save();const y=scrollY;render();scrollTo(0,y);return}
-  if(d.sc){const k=d.sc.indexOf(':'),id=d.sc.slice(0,k),c=d.sc.slice(k+1);const l=S.logs.find(x=>x.sid===id&&x.date===S.day.date);const cur=l?[...(l.conds||[])]:[...S.day.conds];const i=cur.indexOf(c);i<0?cur.push(c):cur.splice(i,1);const ta=document.getElementById('qn-'+id);upsertQuick(id,{conds:cur,note:ta?ta.value:(l?l.note:'')});const y=scrollY;render();scrollTo(0,y);return}
-  if(d.qr){const[id,n]=d.qr.split(':');const ta=document.getElementById('qn-'+id);upsertQuick(id,{rating:+n,note:ta?ta.value:''});const y=scrollY;render();scrollTo(0,y);return}
+  if(d.cond){const c=S.day.conds,i=c.indexOf(d.cond);i<0?c.push(d.cond):c.splice(i,1);Object.values(DR).forEach(x=>delete x.conds);save();const y=scrollY;render();scrollTo(0,y);return}
+  if(d.sc){const k=d.sc.indexOf(':'),id=d.sc.slice(0,k),c=d.sc.slice(k+1);const dr=draft(id);const cur=[...(dr.conds||S.day.conds)];const i=cur.indexOf(c);i<0?cur.push(c):cur.splice(i,1);dr.conds=cur;const y=scrollY;render();scrollTo(0,y);return}
+  if(d.qr){const[id,n]=d.qr.split(':');const dr=draft(id);dr.rating=dr.rating==n?0:+n;const y=scrollY;render();scrollTo(0,y);return}
+  if(d.save){const id=d.save,dr=draft(id);const note=(document.getElementById('qn-'+id)||{}).value||'';if(!dr.rating&&!note.trim()){flash='Pick a rating or write a note first';}else{const now=new Date();S.logs.push({id:uid(),sid:id,date:S.day.date,ts:+now,time:now.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}),conds:[...(dr.conds||S.day.conds)],rating:dr.rating,note:note.trim()});delete DR[id];save('Entry saved for '+stu(id).name)}const y=scrollY;render();scrollTo(0,y);return}
   if(d.open){cur=d.open;tab='log';view='student';render();scrollTo(0,0);return}
   if(d.tab){tab=d.tab;render();return}
   if(d.lc){b.classList.toggle('on');return}
@@ -249,7 +251,7 @@ document.addEventListener('click',e=>{
     case 'back':view='students';render();break;
     case 'add-stu':{const n=document.getElementById('new-name').value.trim();if(n){S.students.push({id:uid(),name:n,goals:[],plan:[]});save('Added '+n);render()}break}
     case 'add-log':{const date=document.getElementById('ln-date').value||today();const conds=[...document.querySelectorAll('#ln-conds .on')].map(x=>x.dataset.lc);const r=+(app.querySelector('.rate').dataset.val||0);const note=document.getElementById('ln-note').value.trim();if(!r&&!note){flash='Add a rating or a note first';render();break}
-      const ex=S.logs.find(l=>l.sid===s.id&&l.date===date);if(ex)Object.assign(ex,{conds,rating:r||ex.rating,note:note||ex.note});else S.logs.push({id:uid(),sid:s.id,date,conds,rating:r,note});save('Day saved');render();break}
+      S.logs.push({id:uid(),sid:s.id,date,ts:Date.now(),conds,rating:r,note});save('Entry saved');render();break}
     case 'save-goals':s.goals=document.getElementById('goals-ta').value.split('\n').map(x=>x.trim()).filter(Boolean);save('Goals saved');render();break;
     case 'save-name':{const n=document.getElementById('name-in').value.trim();if(n){s.name=n;save('Renamed');render()}break}
     case 'del-stu':if(prevArmed!=='stu'){armed='stu';render()}else{S.logs=S.logs.filter(l=>l.sid!==s.id);S.students=S.students.filter(x=>x!==s);armed='';save('Removed');view='students';render()}break;
@@ -260,11 +262,7 @@ document.addEventListener('click',e=>{
     case 'restore':{const t=document.getElementById('bk-in').value.trim();const m=document.getElementById('rs-msg');if(!t){m.textContent='Paste a backup first.';break}if(prevArmed!=='restore'&&(S.students.length||S.logs.length)){armed='restore';render();document.getElementById('bk-in').value=t}else restore(t,m);break}
   }
 });
-let tmr;
-document.addEventListener('input',e=>{
-  const t=e.target;
-  if(t.dataset.qn){clearTimeout(tmr);const sid=t.dataset.qn;tmr=setTimeout(()=>{const l=S.logs.find(x=>x.sid===sid&&x.date===S.day.date);upsertQuick(sid,{rating:l?l.rating:0,note:t.value});const f=document.getElementById('flash');if(f)f.textContent='Saved on this phone'},500)}
-});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.qn)draft(t.dataset.qn).note=t.value});
 document.addEventListener('change',e=>{
   const t=e.target;
   if(t.id==='day-date'){S.day.date=t.value||today();save('');render()}
