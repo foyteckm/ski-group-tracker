@@ -140,7 +140,7 @@ function render(){
 }
 function renderToday(){
   const d=S.day;
-  if(!S.students.length){head('Ski day','No students yet');app.innerHTML=warn()+'<div class="card quick"><h3>Get started</h3><p>Moving from the old link? Open it, go to Backup, tap Copy full backup. Then come here: Backup tab, paste, Restore.</p><p class="meta">Or add students on the Students tab.</p><button class="primary" data-v="backup">Go to Backup</button></div>';return}
+  if(!S.students.length){head('Ski day','No students yet');app.innerHTML=warn()+'<div class="card quick"><h3>Load my group</h3><p>Type your group code and tap Load. Needs signal, one time only.</p><div class="row"><input id="grp-code" autocapitalize="none" autocorrect="off" placeholder="Group code" style="flex:1 1 160px"><button class="primary" data-act="load-group">Load</button></div><div class="saved" id="grp-msg"></div></div><p class="meta">Or add students one by one on the Students tab.</p>';return}
   head('Ski day',fmt(d.date)+' · '+S.students.length+' students');
   const done=S.students.filter(s=>S.logs.some(l=>l.sid===s.id&&l.date===d.date)).length;
   app.innerHTML=warn()+`<div class="card quick">
@@ -203,6 +203,18 @@ function renderStudent(){
   app.innerHTML=warn()+`<div class="tabs">${[['log','Progress'],['goals','Goals'],['plan','Plan']].map(([k,t])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${t}</button>`).join('')}</div>`+body+`<div class="saved">${esc(flash)}</div>`;
   flash='';
 }
+function mergeGroup(m){let n=0;(m.students||[]).forEach(x=>{let s=S.students.find(y=>y.name.trim().toLowerCase()===String(x.name).trim().toLowerCase());if(!s){s={id:uid(),name:x.name,goals:[],plan:[]};S.students.push(s)}
+  if(x.goals&&x.goals.length)s.goals=x.goals.slice();(x.plan||[]).forEach(p=>{if(!s.plan.some(q=>q.drill===p.drill&&q.goal===p.goal))s.plan.push({id:uid(),goal:p.goal,drill:p.drill,ref:'',terrain:'',focus:'',status:0})});n++});return n}
+async function loadGroup(code,msg){
+  const out=t=>{const el=document.getElementById(msg);if(el)el.textContent=t};
+  try{out('Loading…');const r=await fetch('roster.enc.json',{cache:'no-store'}).catch(()=>caches.match('roster.enc.json'));const j=await r.json();
+    const u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));const enc=new TextEncoder();
+    const base=await crypto.subtle.importKey('raw',enc.encode(code.trim().toLowerCase()),'PBKDF2',false,['deriveKey']);
+    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:u(j.salt),iterations:200000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+    const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:u(j.iv)},key,u(j.ct));
+    const n=mergeGroup(JSON.parse(new TextDecoder().decode(pt)));save('Loaded '+n+' students. Your notes were kept.');view='students';render();scrollTo(0,0)}
+  catch(e){out('Wrong code, or no signal. Check the code and try again with signal.')}
+}
 function csv(){
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
   const rows=[['Date','Student','Rating','Rating label','Conditions','Note']];
@@ -220,6 +232,7 @@ function renderBackup(){
   <textarea id="bk-in" placeholder="Paste backup here"></textarea>
   <div class="row" style="margin-top:8px"><button data-act="restore">${armed==='restore'?'Tap again to replace all data':'Restore from paste'}</button><input type="file" id="bk-file" accept=".json,application/json,text/plain" style="flex:1 1 200px"></div>
   <div class="saved" id="rs-msg"></div></div>
+  <div class="card"><h3>Load group from code</h3><p class="meta">Adds goals and drills I've set up for you. Keeps your notes.</p><div class="row"><input id="grp-code" autocapitalize="none" autocorrect="off" placeholder="Group code" style="flex:1 1 160px"><button data-act="load-group">Load</button></div><div class="saved" id="grp-msg"></div></div>
   <p class="meta">${S.students.length} students · ${S.logs.length} notes · ${S.students.reduce((a,s)=>a+s.plan.length,0)} plan drills</p>`;
 }
 function restore(txt,msgEl){
@@ -255,6 +268,7 @@ document.addEventListener('click',e=>{
     case 'save-name':{const n=document.getElementById('name-in').value.trim();if(n){s.name=n;save('Renamed');render()}break}
     case 'del-stu':if(prevArmed!=='stu'){armed='stu';render()}else{S.logs=S.logs.filter(l=>l.sid!==s.id);S.students=S.students.filter(x=>x!==s);armed='';save('Removed');view='students';render()}break;
     case 'add-plan':{const v=id=>document.getElementById(id).value.trim();if(!v('pd-drill')){break}s.plan.push(P(v('pd-goal'),v('pd-drill'),'','',''));save('Drill added');render();break}
+    case 'load-group':{const c=document.getElementById('grp-code').value;if(c.trim())loadGroup(c,'grp-msg');break}
     case 'copy-json':copy(JSON.stringify(S),document.getElementById('bk-msg'));break;
     case 'copy-csv':copy(csv(),document.getElementById('bk-msg'));break;
     case 'dl-json':{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='ski-group-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();document.getElementById('bk-msg').textContent='If nothing downloaded, use Copy instead.'}catch(e){}break}
@@ -269,9 +283,7 @@ document.addEventListener('change',e=>{
 });
 if(S.day.date!==today()){S.day={date:today(),conds:[]};save('')}
 let pending=null;
-try{if(location.hash.startsWith('#merge=')){const b=location.hash.slice(7).replace(/-/g,'+').replace(/_/g,'/');const m=JSON.parse(decodeURIComponent(escape(atob(b))));history.replaceState(null,'',location.pathname);let n=0;
-  (m.students||[]).forEach(x=>{let s=S.students.find(y=>y.name.trim().toLowerCase()===String(x.name).trim().toLowerCase());if(!s){s={id:uid(),name:x.name,goals:[],plan:[]};S.students.push(s)}
-    if(x.goals&&x.goals.length)s.goals=x.goals.slice();(x.plan||[]).forEach(p=>{if(!s.plan.some(q=>q.drill===p.drill&&q.goal===p.goal))s.plan.push({id:uid(),goal:p.goal,drill:p.drill,ref:'',terrain:'',focus:'',status:0})});n++});
+try{if(location.hash.startsWith('#merge=')){const b=location.hash.slice(7).replace(/-/g,'+').replace(/_/g,'/');const m=JSON.parse(decodeURIComponent(escape(atob(b))));history.replaceState(null,'',location.pathname);const n=mergeGroup(m);
   save('Updated goals and plans for '+n+' student'+(n==1?'':'s'));view='students'}}catch(e){flash='That update link is broken. Ask for a new one.'}
 try{if(location.hash.startsWith('#import=')){const b=location.hash.slice(8).replace(/-/g,'+').replace(/_/g,'/');pending=JSON.parse(decodeURIComponent(escape(atob(b))));history.replaceState(null,'',location.pathname);if(!pending||!Array.isArray(pending.students))pending=null}}catch(e){pending=null;flash='That import link is broken. Ask for a new one.'}
 if(pending&&!S.students.length&&!S.logs.length){S=Object.assign({logs:[],day:{date:today(),conds:[]}},pending);S.day={date:today(),conds:[]};pending=null;save('Loaded '+S.students.length+' students');view='students'}
