@@ -269,6 +269,10 @@ document.addEventListener('change',e=>{
 });
 if(S.day.date!==today()){S.day={date:today(),conds:[]};save('')}
 let pending=null;
+try{if(location.hash.startsWith('#merge=')){const b=location.hash.slice(7).replace(/-/g,'+').replace(/_/g,'/');const m=JSON.parse(decodeURIComponent(escape(atob(b))));history.replaceState(null,'',location.pathname);let n=0;
+  (m.students||[]).forEach(x=>{let s=S.students.find(y=>y.name.trim().toLowerCase()===String(x.name).trim().toLowerCase());if(!s){s={id:uid(),name:x.name,goals:[],plan:[]};S.students.push(s)}
+    if(x.goals&&x.goals.length)s.goals=x.goals.slice();(x.plan||[]).forEach(p=>{if(!s.plan.some(q=>q.drill===p.drill&&q.goal===p.goal))s.plan.push({id:uid(),goal:p.goal,drill:p.drill,ref:'',terrain:'',focus:'',status:0})});n++});
+  save('Updated goals and plans for '+n+' student'+(n==1?'':'s'));view='students'}}catch(e){flash='That update link is broken. Ask for a new one.'}
 try{if(location.hash.startsWith('#import=')){const b=location.hash.slice(8).replace(/-/g,'+').replace(/_/g,'/');pending=JSON.parse(decodeURIComponent(escape(atob(b))));history.replaceState(null,'',location.pathname);if(!pending||!Array.isArray(pending.students))pending=null}}catch(e){pending=null;flash='That import link is broken. Ask for a new one.'}
 if(pending&&!S.students.length&&!S.logs.length){S=Object.assign({logs:[],day:{date:today(),conds:[]}},pending);S.day={date:today(),conds:[]};pending=null;save('Loaded '+S.students.length+' students');view='students'}
 render();
