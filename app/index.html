@@ -1,0 +1,475 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Ski Coach</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ski Coach">
+<meta name="theme-color" content="#12355b">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#0d1b2a;--mut:#5a6878;--line:#dbe2ea;--card:#f4f7fb;--blue:#0b4f9c;--sign:#12355b;--acc:#f2a33a;--green:#1d8a3e;--red:#d7263d;--r1:#d9e4f2;--r2:#a9c3e6;--r3:#6f9bd6;--r4:#2f6fc0;--r5:#0b3f80}
+:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.sign{background:var(--sign);color:#fff;padding-top:calc(env(safe-area-inset-top,0px) + 14px);padding-bottom:16px}
+.brand{display:flex;align-items:center;gap:8px;font:700 13px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.9;margin-bottom:8px}
+.brand .pill{background:var(--acc);color:#12355b;border-radius:6px;padding:1px 6px;letter-spacing:.04em}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;letter-spacing:-.01em;line-height:1.05;margin:0}
+h1{font-size:34px}h2{font-size:26px;margin:22px 0 10px}h3{font-size:21px}
+.sub{font-size:14px;opacity:.85}
+.back{color:#fff;background:none;border:0;font:600 15px Inter,system-ui,sans-serif;padding:0 0 6px;min-height:0;cursor:pointer}
+button,.btn{font:600 15px Inter,system-ui,sans-serif;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px;padding:0 14px;cursor:pointer}
+button:active{transform:scale(.97)}
+.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.danger{color:var(--red)}
+.small{min-height:34px;font-size:13px;padding:0 10px;flex:none}
+input,textarea,select{font:16px Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+textarea{min-height:64px;resize:vertical}
+label{font-size:14px;color:var(--mut);display:block;margin:10px 0 4px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.between{justify-content:space-between}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.quick{border-left:4px solid var(--blue)}
+.open{display:block;width:100%;text-align:left;padding:14px;height:auto}
+.goals{font:400 14px/1.4 Inter,system-ui,sans-serif;color:var(--mut);margin-top:4px}
+.strip{display:flex;gap:3px;margin-top:10px;flex-wrap:wrap}
+.strip i{width:16px;height:16px;border-radius:3px;border:1px solid var(--line)}
+.c1{background:var(--r1)!important}.c2{background:var(--r2)!important}.c3{background:var(--r3)!important}.c4{background:var(--r4)!important}.c5{background:var(--r5)!important}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{min-height:38px;padding:0 12px;border-radius:19px;font-weight:500;font-size:14px}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.chip.on b{color:#fff!important}
+.chip.sm{min-height:34px;padding:0 10px;font-size:13px;border-radius:17px}
+.cp{display:flex;gap:8px;align-items:center;margin-top:6px}
+.cp .cl{font-size:12px;color:var(--mut);width:68px;flex:none}
+.rate{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.rate button{padding:0;font-size:17px}
+.rate button.on{color:#fff;border-color:transparent}
+.legend{font-size:13px;color:var(--mut);margin-top:4px}
+.log{border-top:1px solid var(--line);padding:10px 0}
+.log:first-child{border-top:0}
+.meta{font-size:13px;color:var(--mut)}
+.pip{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+.tabs{display:flex;gap:6px;margin:14px 0 4px}
+.tabs button{flex:1}
+.tabs .on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.done{color:var(--green);font-weight:600}
+.tag{display:inline-block;font:600 11px Inter,system-ui,sans-serif;border-radius:6px;padding:2px 6px;margin-right:4px;vertical-align:1px;color:#fff}
+.t1{background:var(--green)}.t2{background:var(--blue)}.t3{background:var(--ink)}
+.tg{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.drills{margin:0;padding-left:22px;font-size:18px;line-height:1.9}
+.newe{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.lv{font:700 13px Inter,system-ui,sans-serif;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin:20px 0 6px}
+.item{display:block;width:100%;text-align:left;padding:12px 14px;height:auto;margin:6px 0;border-radius:12px}
+.linkish{background:none;border:0;padding:0;min-height:0;color:var(--blue);font-weight:600}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:8px max(12px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
+.nav .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.nav button{padding:0 4px;font-size:14px}
+.nav button.on{background:var(--sign);color:#fff;border-color:var(--sign)}
+.warn{background:var(--red);color:#fff;padding:8px 12px;border-radius:10px;font-size:14px;margin-top:12px}
+.saved{font-size:13px;color:var(--green);min-height:20px}
+details summary{cursor:pointer;font-weight:600;padding:6px 0}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.stat div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font:700 26px "Barlow Condensed",sans-serif}
+.stat span{font-size:12px;color:var(--mut)}
+.price{border:2px solid var(--sign);background:#fff}
+ul.ticks{margin:8px 0 0;padding-left:20px}
+</style>
+</head><body>
+<header class="sign"><div class="wrap"><div class="brand">⛷ Ski Coach <span class="pill" id="pill" hidden>DEMO</span><span id="sync" style="margin-left:auto;font-weight:500;letter-spacing:0;text-transform:none"></span></div><div id="hdr"></div></div></header>
+<main class="wrap" id="app"><p>Loading…</p></main>
+<nav class="nav"><div class="in">
+<button data-v="today">Today</button>
+<button data-v="groups">Groups</button>
+<button data-v="drills">Drills</button>
+<button data-v="more">More</button>
+</div></nav>
+<script src="supabase.js"></script>
+<script>
+{
+const SB_URL='https://nchythluvlleitanwcis.supabase.co',SB_KEY='__ANON_KEY__';
+const mget=k=>{try{return localStorage.getItem(k)}catch(e){return null}},mset=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+let KEY=null,MODE=null,USER=null,ACCT=null,sb=null,dirty=false,pushT=null,syncMsg='';
+// PSIA-AASI National Alpine Activities List: names, level, type only (no PSIA text)
+const ACTS=[["Wedge Turns",1,"I"],["Wedge Christie Turns",1,"I"],["Basic Parallel Turns",1,"I"],["Sideslip w/ Edge Set",1,"I"],["Skating - Flat terrain",1,"I"],["Carved uphill arc",1,"I"],["Wedge Change-up",1,"I"],["Guided uphill arc",1,"I"],["Straight run leaper",1,"I"],["Outside ski J-turn",1,"I"],["One-ski Straight Run",1,"I"],["Step into Fall Line",1,"I"],["Large Radius Parallel Turns",1,"V"],["Short Radius Parallel Turns",1,"V"],["Variable Speed Turns",1,"V"],["Large Radius Parallel Turn in Ungroomed Snow",1,"V"],["Short Radius Parallel Turns in Ungroomed Snow",1,"V"],["Variable Speed Turns in Ungroomed Snow",1,"V"],["Wedge Turns",2,"I"],["Wedge Christie Turns",2,"I"],["Basic Parallel Turns",2,"I"],["Railroad Track Turns",2,"I"],["Skating - Down the Hill",2,"I"],["Crab Wedge Turn",2,"I"],["Diagonal Sideslip",2,"I"],["Hockey Stop",2,"I"],["1000 Steps",2,"I"],["Stork Turns",2,"I"],["Falling Leaf",2,"I"],["Wedge Wiggles",2,"I"],["Short Radius Turn",2,"V"],["Short-Medium-Short Radius Turns",2,"V"],["Short Radius Turns with a Lane Change",2,"V"],["Funnel",2,"V"],["Short Radius Turns in Moguls or Ungroomed Snow",2,"V"],["Short-Medium-Short Radius Turns in Ungroomed Snow",2,"V"],["Short Radius Turns with a Lane Change in Ungroomed Snow",2,"V"],["Funnel in Ungroomed Snow",2,"V"],["Wedge Christie Turns",3,"I"],["Basic Parallel Turns",3,"I"],["Dynamic Parallel Turns",3,"I"],["Whitepass",3,"I"],["Stem Christie",3,"I"],["Outside ski turn",3,"I"],["Hop Turns",3,"I"],["Javelin",3,"I"],["Reverse Javelin",3,"I"],["Pivot Slips",3,"I"],["Short turn Leapers",3,"I"],["Falling Leaf w/ edge change",3,"I"],["Dynamic Short Radius Turns",3,"V"],["Short Swing Turns",3,"V"],["Medium-Short-Medium Radius Turns",3,"V"],["Dynamic Large Radius Turns",3,"V"],["Dynamic Short Radius Turns in Moguls",3,"V"],["Short Swing Turns in Moguls",3,"V"],["Medium-Short-Medium Radius Turns in Ungroomed Snow",3,"V"],["Large Radius Turns in Ungroomed Snow",3,"V"]];
+const TYPE={I:'Individual / Integrated',V:'Versatility'};
+const SNOW=['Groomed','Variable','Powder','Crud','Moguls'],TERR=['Green','Blue','Black','Expert'];
+const MARK={Green:'<b style="color:#1d8a3e">●</b> ',Blue:'<b style="color:#0b5cad">■</b> ',Black:'<b>◆</b> ',Expert:'<b>◆◆</b> '};
+const RATES=['','Struggled','Working on it','Steady','Improving','Breakthrough'];
+const uid=()=>Math.random().toString(36).slice(2,9);
+const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const today=()=>iso(new Date());
+const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=d=>{try{return new Date(d+'T12:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}catch(e){return d}};
+const low=s=>String(s).trim().toLowerCase();
+
+/* ---------- sample data (all fictional) ---------- */
+function sample(){
+  const g1={id:'g1',name:'Saturday Custom Club',type:'season'},g2={id:'g2',name:'Sunday Custom Club',type:'season'},g3={id:'g3',name:'Regular Club',type:'dropin'};
+  const R=['Breckenridge','Vail','Keystone','Beaver Creek'];
+  const P=(goal,list)=>list.map(d=>({id:uid(),goal,drill:d}));
+  const st=[
+    ['s1','g1','Sam Rivera',['Carve clean arcs on blues','Ski blacks with control'],[...P('Carve clean arcs on blues',['Railroad Track Turns','Carved uphill arc','Dynamic Large Radius Turns']),...P('Ski blacks with control',['Hockey Stop','Short Radius Turn'])],2,
+      ['Skidding the top of the turn. Railroad tracks on Springmeier helped.','Edges engaging earlier. Still rushing the finish.','Linked 6 clean arcs on Peak 9. Big day.','Black run: speed control through turn shape, not braking.']],
+    ['s2','g1','Priya Shah',['Confidence in moguls','Rhythm in short turns'],[...P('Confidence in moguls',['Short Radius Turns in Moguls or Ungroomed Snow','Pivot Slips']),...P('Rhythm in short turns',['Short Radius Turn','Short-Medium-Short Radius Turns'])],1,
+      ['Freezes at the top of bump runs. Started with pivot slips on the side.','Pole touch timing better. Line choice still on the troughs.','Skied a full bump run without stopping.','Short turns rhythmic on groomers, carrying into bumps.']],
+    ['s3','g1','Leo Becker',['Link parallel turns','Stop relying on the wedge'],[...P('Link parallel turns',['Wedge Christie Turns','Basic Parallel Turns']),...P('Stop relying on the wedge',['Sideslip w/ Edge Set','Stork Turns'])],1,
+      ['Wedge opens at every turn start. Sideslip drill on Silverthorne.','Matching skis earlier in the turn. Nice.','First fully parallel turns on a green. Big smile.','Parallel on easy blues; wedge returns when tired.']],
+    ['s4','g1','Hannah Cole',['Powder and crud','Stay centered at speed'],[...P('Powder and crud',['Large Radius Parallel Turn in Ungroomed Snow','Short Radius Parallel Turns in Ungroomed Snow','Hop Turns']),...P('Stay centered at speed',['1000 Steps'])],2,
+      ['In the back seat in powder. Worked on even weighting.','Better rhythm in chopped snow off Peak 8.','Hop turns opened something up. Floating more.','Strong in crud; needs quicker recovery after bobbles.']],
+    ['s5','g1','Marcus Lee',['Pole plant timing','Short turns on steeps'],[...P('Pole plant timing',['Javelin','Short Swing Turns']),...P('Short turns on steeps',['Dynamic Short Radius Turns'])],3,
+      ['Pole plant late, upper body turning with the skis.','Javelin drill fixed the rotation within 3 runs.','Short swing on Mustang looked like a demo.','Ready for Level 3 tasks next season.']],
+    ['s6','g1','Nina Okafor',['Balance and stance','Comfort on blues'],[...P('Balance and stance',['1000 Steps','Stork Turns','Outside ski J-turn']),...P('Comfort on blues',['Falling Leaf'])],1,
+      ['Hips behind feet. 1000 steps on the flats.','Standing taller, hands forward.','First blue top to bottom, no stops.','Balance solid; next: speed control on steeper blues.']],
+    ['s7','g2','Owen Park',['Carving','Race course basics'],[...P('Carving',['Carved uphill arc','Railroad Track Turns'])],2,
+      ['Strong skier, rushes everything.','Patience at the top of the turn improving.']],
+    ['s8','g2','Ava Martinez',['Moguls','Tree skiing'],[...P('Moguls',['Pivot Slips','Short Radius Turns in Moguls or Ungroomed Snow'])],2,
+      ['Good athlete, needs steering skills in bumps.','Pivot slips clicked. Smoother lines.']],
+    ['s9','g2','Ben Novak',['Confidence on blacks'],[...P('Confidence on blacks',['Hockey Stop','Funnel'])],1,
+      ['Nervous on steeps; hockey stops built trust.','Skied his first black with the group.']]
+  ];
+  const days1=[19,16,12,9,5,2],days2=[14,7];
+  const students=[],logs=[];
+  const condSets=[['Groomed','Blue'],['Variable','Black'],['Powder','Blue'],['Groomed','Black'],['Crud','Blue'],['Moguls','Black']];
+  st.forEach(([id,gid,name,goals,plan,base,notes])=>{
+    students.push({id,gid,name,goals,plan});
+    const days=gid==='g1'?days1:days2;
+    days.forEach((n,i)=>{
+      const date=ago(n),r=Math.min(5,base+Math.floor(i*(gid==='g1'?0.6:1)));
+      const j=notes.findIndex((_,k)=>Math.round(k*(days.length-1)/Math.max(1,notes.length-1))===i);
+      logs.push({id:uid(),sid:id,date,resort:R[i%3===2?1:0],conds:condSets[(i+id.charCodeAt(1))%condSets.length],rating:r,note:j<0?'':notes[j],ts:i});
+    });
+  });
+  const drop=[
+    {id:uid(),gid:'g3',date:ago(15),resort:'Breckenridge',conds:['Groomed','Green'],comment:'Busy holiday crowd. Kept to Peak 9 greens.',skiers:[{id:uid(),name:'Chris D.',goals:'First parallel turns',comment:'Close. Wedge only at turn start now.'},{id:uid(),name:'Maya L.',goals:'Stop faster',comment:'Hockey stops both sides.'}]},
+    {id:uid(),gid:'g3',date:ago(8),resort:'Keystone',conds:['Powder','Blue'],comment:'8 inches overnight. Fun powder intro.',skiers:[{id:uid(),name:'Chris D.',goals:'First parallel turns',comment:'Parallel on easy blues!'},{id:uid(),name:'Tom R.',goals:'Powder',comment:'Back seat at first; better by lunch.'},{id:uid(),name:'Jess K.',goals:'Bumps',comment:'Pivot slips, then a short bump line.'}]},
+    {id:uid(),gid:'g3',date:ago(3),resort:'Breckenridge',conds:['Variable','Blue'],comment:'',skiers:[{id:uid(),name:'Maya L.',goals:'Stop faster, blues',comment:'Comfortable on Bonanza now.'}]}
+  ];
+  return {v:1,demo:1,profile:{name:'Alex Morgan',cert:'PSIA Alpine Level 2',resorts:R},day:{date:today(),resort:'Breckenridge',conds:['Groomed','Blue'],gid:'g1'},groups:[g1,g2,g3],students,logs,drop,cues:{'Railroad Track Turns':'Hands forward, tip both skis together. Look for two clean lines.','Pivot Slips':'Stay in the fall line. Upper body quiet, legs turn underneath.'}};
+}
+
+function blank(p){return {v:1,profile:p||{name:'',cert:'',resorts:['Breckenridge','Vail','Keystone','Beaver Creek']},day:{date:today(),resort:'Breckenridge',conds:[],gid:'g1'},groups:[{id:'g1',name:'My Custom Club',type:'season'},{id:'g2',name:'My Regular Club',type:'dropin'}],students:[],logs:[],drop:[],cues:{}}}
+let S=null,storeOk=true,flash='';
+function loadLocal(){let x=null;try{const raw=localStorage.getItem(KEY);x=raw?JSON.parse(raw):null}catch(e){storeOk=false}return x&&Array.isArray(x.students)?x:null}
+function setSync(t){syncMsg=t;const el=document.getElementById('sync');if(el)el.textContent=t}
+function save(msg,quiet){if(!quiet)S._ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));storeOk=true;flash=msg===undefined?(USER?'Saved':'Saved on this phone'):msg}catch(e){storeOk=false;flash=''}
+  if(USER&&!quiet){dirty=true;mset(KEY+'.dirty','1');setSync('Saving…');clearTimeout(pushT);pushT=setTimeout(push,1200)}}
+async function push(){if(!USER||!dirty)return;try{const{error}=await sb.from('app_state').upsert({user_id:USER.id,data:S,updated_at:new Date(S._ts||Date.now()).toISOString()});if(error)throw error;dirty=false;mset(KEY+'.dirty',null);setSync('✓ Synced')}catch(e){setSync('Offline · will sync')}}
+async function pull(){if(!USER)return;try{const{data,error}=await sb.from('app_state').select('data,updated_at').eq('user_id',USER.id).maybeSingle();if(error)throw error;
+  if(data&&data.data&&Array.isArray(data.data.students)){const rts=Date.parse(data.updated_at)||0;if(!dirty&&rts>(S._ts||0)){S=data.data;S._ts=rts;fixDay();save('',true);render()}else if(dirty||rts<(S._ts||0)){dirty=true;await push()}else setSync('✓ Synced')}else{dirty=true;await push()}
+  const a=await sb.from('accounts').select('plan,season_end,email').eq('user_id',USER.id).maybeSingle();ACCT=a.data||null;if(view==='more')render()}catch(e){setSync(navigator.onLine?'Sync error':'Offline')}}
+function fixDay(){if(!S.day)S.day={date:today(),conds:[],gid:(S.groups[0]||{}).id};if(S.day.date!==today()){S.day.date=today();S.day.conds=[]}if(!S.cues)S.cues={};if(!S.drop)S.drop=[]}
+function startDemo(){MODE='demo';USER=null;KEY='skiCoach.demo';mset('skiCoach.mode','demo');S=loadLocal()||sample();fixDay();save('',true);document.getElementById('pill').hidden=false;setSync('');shell(true);view='today';render()}
+function startUser(u){MODE='user';USER=u;KEY='skiCoach.u.'+u.id;mset('skiCoach.mode','user');S=loadLocal()||blank({name:'',cert:'',resorts:['Breckenridge','Vail','Keystone','Beaver Creek']});dirty=!!mget(KEY+'.dirty');fixDay();save('',true);document.getElementById('pill').hidden=true;shell(true);view=(S.students.length||S.drop.length)?'today':'more';render();pull()}
+function shell(on){document.querySelector('.nav').style.display=on?'':'none'}
+function authScreen(msg){MODE=null;shell(false);document.getElementById('pill').hidden=true;setSync('');
+  hdr.innerHTML='<h1>Welcome</h1><div class="sub">Track your groups all season. Synced on every device.</div>';
+  app.innerHTML=`<div class="card quick"><h3>Sign in</h3>
+   <label for="au-email">Email</label><input id="au-email" type="email" autocomplete="username" autocapitalize="none">
+   <label for="au-pw">Password</label><input id="au-pw" type="password" autocomplete="current-password" placeholder="At least 8 characters">
+   <div class="row" style="margin-top:12px"><button class="primary" data-act="signin">Sign in</button><button data-act="signup">Create account</button></div>
+   <div class="saved" id="au-msg" style="color:var(--red)">${esc(msg||'')}</div>
+   <button class="linkish" data-act="forgot" style="margin-top:4px">Forgot password?</button></div>
+   <div class="card"><h3>Just looking?</h3><p class="meta">Try the app with made-up students. Nothing is saved to an account.</p><button data-act="demo">Try the demo</button></div>
+   <p class="meta">Not affiliated with or endorsed by PSIA-AASI.</p>`}
+const OLDKEYS={season:'skiGroupTracker.v1',regular:'clubGroupTracker.v1'};
+function importOld(o){let n=0;
+  if(o&&Array.isArray(o.students)&&Array.isArray(o.logs)&&!o.groups){let g=S.groups.find(x=>x.type==='season');if(!g){g={id:uid(),name:'My Custom Club',type:'season'};S.groups.push(g)}
+    o.students.forEach(st=>{if(S.students.some(x=>x.id===st.id))return;S.students.push({id:st.id,gid:g.id,name:st.name,goals:st.goals||[],plan:(st.plan||[]).map(p=>({id:p.id||uid(),goal:p.goal||'',drill:p.drill}))});n++});
+    o.logs.forEach(l=>{if(S.logs.some(x=>x.id===l.id))return;S.logs.push({id:l.id,sid:l.sid,date:l.date,resort:l.resort||'Breckenridge',conds:l.conds||[],rating:l.rating||0,note:l.note||'',ts:l.ts||0});n++});return n}
+  if(o&&Array.isArray(o.days)){let g=S.groups.find(x=>x.type==='dropin');if(!g){g={id:uid(),name:'My Regular Club',type:'dropin'};S.groups.push(g)}
+    o.days.forEach(d=>{if(!(d.skiers||[]).length&&!d.comment)return;let dd=S.drop.find(x=>x.gid===g.id&&x.date===d.date);if(!dd){dd={id:uid(),gid:g.id,date:d.date,resort:'Breckenridge',conds:d.conds||[],comment:d.comment||'',skiers:[]};S.drop.push(dd);n++}else if(d.comment&&!dd.comment)dd.comment=d.comment;
+      (d.skiers||[]).forEach(s=>{if(!dd.skiers.some(x=>low(x.name)===low(s.name))){dd.skiers.push({id:s.id||uid(),name:s.name,goals:s.goals||'',comment:s.comment||''});n++}})});return n}
+  return -1}
+
+let view='today',cur=null,gcur=null,person=null,drill=null,tab='log',armed='';
+const F={q:'',lv:'all'};
+const DR={};const draft=id=>DR[id]||(DR[id]={rating:0,note:''});
+const app=document.getElementById('app'),hdr=document.getElementById('hdr');
+const grp=id=>S.groups.find(g=>g.id===id);
+const stu=id=>S&&S.students.find(s=>s.id===id);
+const inGroup=gid=>S.students.filter(s=>s.gid===gid);
+const logsFor=id=>S.logs.filter(l=>l.sid===id).sort((a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0));
+const dayAvg=(id,dt)=>{const rs=S.logs.filter(l=>l.sid===id&&l.date===dt&&l.rating).map(l=>l.rating);return rs.length?Math.round(rs.reduce((a,b)=>a+b,0)/rs.length):0};
+const dropDay=(gid,dt,make)=>{let d=S.drop.find(x=>x.gid===gid&&x.date===dt);if(!d&&make){d={id:uid(),gid,date:dt,resort:S.day.resort,conds:[...S.day.conds],comment:'',skiers:[]};S.drop.push(d)}return d};
+const dropNames=gid=>[...new Set(S.drop.filter(d=>d.gid===gid).flatMap(d=>d.skiers.map(s=>s.name)))].sort();
+const lastGoals=(gid,name)=>{const ds=S.drop.filter(d=>d.gid===gid).sort((a,b)=>b.date.localeCompare(a.date));for(const d of ds){const s=d.skiers.find(x=>low(x.name)===low(name));if(s&&s.goals)return s.goals}return ''};
+const condTxt=l=>[l.resort,...(l.conds||[])].filter(Boolean).join(' · ');
+const plural=(n,w)=>n+' '+w+(n==1?'':'s');
+
+function strip(id){const days=[...new Set(logsFor(id).map(l=>l.date))].sort();
+  if(!days.length)return '<div class="strip"><span class="meta">No ski days logged yet</span></div>';
+  return '<div class="strip">'+days.map(dt=>{const r=dayAvg(id,dt);return `<i class="c${r}" title="${esc(fmt(dt)+' · '+(RATES[r]||''))}"></i>`}).join('')+'</div>'}
+function chipRow(list,sel,attr,pre,sm){return '<div class="chips">'+list.map(c=>`<button type="button" class="chip${sm?' sm':''} ${sel.includes(c)?'on':''}" ${attr}="${esc(pre+c)}">${MARK[c]||''}${c}</button>`).join('')+'</div>'}
+function condPick(sel,attr,pre,sm){return `<div class="cp"><span class="cl">Snow</span>${chipRow(SNOW,sel,attr,pre,sm)}</div><div class="cp"><span class="cl">Terrain</span>${chipRow(TERR,sel,attr,pre,sm)}</div>`}
+function rateBtns(sel,attr,pre=''){return '<div class="rate">'+[1,2,3,4,5].map(n=>`<button type="button" ${attr}="${pre}${n}" class="${sel==n?'on c'+n:''}" aria-label="${RATES[n]}">${n}</button>`).join('')+'</div>'}
+function entryRow(l,showDate){return `<div class="log"><div class="row between" style="flex-wrap:nowrap"><div><strong><span class="pip c${+l.rating||0}"></span>${esc(showDate?fmt(l.date):(RATES[l.rating]||'No rating'))}</strong></div>
+  <button class="danger small" data-del="${l.id}">${armed===l.id?'Tap again to delete':'Delete'}</button></div>
+  <div class="meta">${esc([showDate?RATES[l.rating]:'',condTxt(l)].filter(Boolean).join(' · '))}</div>${l.note?`<div>${esc(l.note)}</div>`:''}</div>`}
+function head(title,sub,back){hdr.innerHTML=(back?`<button class="back" data-back="${back[0]}">‹ ${esc(back[1])}</button>`:'')+`<h1>${esc(title)}</h1><div class="sub">${esc(sub)}</div>`}
+function warn(){return storeOk?'':'<div class="warn">This browser is not saving data (private mode?). Use Safari, not a private tab.</div>'}
+const flashEl=()=>{const h=`<div class="saved">${esc(flash)}</div>`;flash='';return h};
+
+function render(){
+  const tabOf={today:'today',groups:'groups',group:'groups',student:'groups',person:'groups',drills:'drills',drill:'drills',more:'more'};
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===tabOf[view]));
+  ({today:rToday,groups:rGroups,group:rGroup,student:rStudent,person:rPerson,drills:rDrills,drill:rDrill,more:rMore})[view]();
+}
+
+/* ---------- Today ---------- */
+function rToday(){
+  const d=S.day;let g=grp(d.gid)||S.groups[0];if(!g){head('Today','Add a group first');app.innerHTML='<p>Go to Groups and add one.</p>';return}d.gid=g.id;
+  head('Ski day',fmt(d.date)+' · '+g.name);
+  let h=warn()+`<div class="card quick">
+   <label style="margin-top:0">Group</label><div class="chips">${S.groups.map(x=>`<button class="chip ${x.id===g.id?'on':''}" data-dg="${x.id}">${esc(x.name)}</button>`).join('')}</div>
+   <label for="day-date">Date</label><input type="date" id="day-date" value="${esc(d.date)}">
+   <label>Resort</label><div class="chips">${S.profile.resorts.map(r=>`<button class="chip ${d.resort===r?'on':''}" data-resort="${esc(r)}">${esc(r)}</button>`).join('')}</div>
+   <label>Conditions (pick all that apply)</label>${condPick(d.conds,'data-cond','',false)}</div>`;
+  if(g.type==='season'){
+    const L=inGroup(g.id);const done=L.filter(s=>S.logs.some(l=>l.sid===s.id&&l.date===d.date)).length;
+    h+=`<p class="legend">${done}/${L.length} with notes today. Rate 1–5: ${[1,2,3,4,5].map(n=>`<span class="pip c${n}"></span>${RATES[n]}`).join(' &nbsp;')}</p>`;
+    h+=L.map(s=>{const dr=draft(s.id),E=S.logs.filter(l=>l.sid===s.id&&l.date===d.date).sort((a,b)=>(a.ts||0)-(b.ts||0));return `<div class="card">
+     <div class="row between"><button class="linkish" data-open="${s.id}"><h3>${esc(s.name)}</h3></button>${E.length?`<span class="done">✓ ${E.length} today</span>`:''}</div>
+     ${s.goals.length?`<div class="goals">${s.goals.map(esc).join(' · ')}</div>`:''}
+     ${E.length?`<div style="margin-top:6px">${E.map(l=>entryRow(l,false)).join('')}</div>`:''}
+     <div class="newe"><div class="meta" style="font-weight:600">New entry</div>
+     ${condPick(dr.conds||d.conds,'data-sc',s.id+':',true)}
+     <div style="margin-top:10px">${rateBtns(dr.rating,'data-qr',s.id+':')}</div>
+     <textarea id="qn-${s.id}" data-qn="${s.id}" placeholder="What did you see? What's next?" style="margin-top:8px">${esc(dr.note)}</textarea>
+     <div class="row" style="margin-top:8px"><button class="primary" data-save="${s.id}">Save entry</button></div></div></div>`}).join('')||'<p class="meta">No students in this group yet. Add them under Groups.</p>';
+  }else{
+    const dd=dropDay(g.id,d.date,false)||{comment:'',skiers:[]};
+    h+=`<div class="card"><h3>Add a skier</h3><div class="row" style="margin-top:8px"><input id="new-drop" list="dn" placeholder="Name" autocomplete="off" style="flex:1 1 180px"><datalist id="dn">${dropNames(g.id).map(n=>`<option value="${esc(n)}">`).join('')}</datalist><button class="primary" data-act="add-drop">Add</button></div>
+     <div class="meta" style="margin-top:6px">Returning skiers bring their last goals with them.</div></div>
+     ${dd.skiers.map(s=>`<div class="card"><div class="row between" style="flex-wrap:nowrap"><h3>${esc(s.name)}</h3><button class="danger small" data-rmd="${s.id}">${armed===s.id?'Tap again to remove':'Remove'}</button></div>
+      <label for="g-${s.id}">Goals</label><input id="g-${s.id}" data-dgoal="${s.id}" value="${esc(s.goals)}" placeholder="e.g. parallel turns">
+      <label for="c-${s.id}">Comments</label><textarea id="c-${s.id}" data-dcom="${s.id}" placeholder="What you saw today">${esc(s.comment)}</textarea></div>`).join('')}
+     <div class="card"><label for="day-note" style="margin-top:0">Day comments (whole group)</label><textarea id="day-note" data-dnote="1" placeholder="How the day went">${esc(dd.comment)}</textarea></div>`;
+  }
+  app.innerHTML=h+flashEl();
+}
+
+/* ---------- Groups ---------- */
+function rGroups(){
+  head('Groups',plural(S.groups.length,'group')+' · '+plural(S.students.length,'season student'));
+  app.innerHTML=warn()+S.groups.map(g=>{const sub=g.type==='season'?plural(inGroup(g.id).length,'student')+' · custom club':plural(S.drop.filter(d=>d.gid===g.id&&d.skiers.length).length,'day')+' · '+plural(dropNames(g.id).length,'skier')+' · regular club';
+    return `<button class="card open" data-grp="${g.id}"><div class="row between"><h3>${esc(g.name)}</h3><span class="meta">${sub}</span></div>
+    ${g.type==='season'?'<div class="goals">'+inGroup(g.id).map(s=>esc(s.name.split(' ')[0])).join(', ')+'</div>':'<div class="goals">Names added per day. Short goals and comments.</div>'}</button>`}).join('')+
+  `<details class="card"><summary>Add a group</summary><label for="ng-name">Name</label><input id="ng-name" placeholder="e.g. Tuesday Custom Club">
+   <label>Type</label><div class="chips"><button class="chip on" data-ngt="season">Custom club (same students all season)</button><button class="chip" data-ngt="dropin">Regular club (names added each day)</button></div>
+   <div class="row" style="margin-top:10px"><button class="primary" data-act="add-group">Add group</button></div></details>`+flashEl();
+}
+function rGroup(){
+  const g=grp(gcur);if(!g){view='groups';return render()}
+  if(g.type==='season'){
+    head(g.name,'Custom club · '+plural(inGroup(g.id).length,'student'),['groups','Groups']);
+    app.innerHTML=warn()+inGroup(g.id).map(s=>{const L=logsFor(s.id);return `<button class="card open" data-open="${s.id}">
+      <div class="row between"><h3>${esc(s.name)}</h3><span class="meta">${plural(new Set(L.map(l=>l.date)).size,'day')} · ${plural(s.plan.length,'drill')}</span></div>
+      <div class="goals">${s.goals.length?s.goals.map(esc).join(' · '):'No goals yet. Tap to add.'}</div>${strip(s.id)}</button>`}).join('')+
+    `<details class="card"><summary>Add a student</summary><div class="row" style="margin-top:8px"><input id="new-name" placeholder="Full name" style="flex:1 1 200px"><button class="primary" data-act="add-stu">Add</button></div></details>`;
+  }else{
+    const ds=S.drop.filter(d=>d.gid===g.id&&(d.skiers.length||d.comment)).sort((a,b)=>b.date.localeCompare(a.date));
+    head(g.name,'Regular club · '+plural(ds.length,'day')+' · '+plural(dropNames(g.id).length,'skier'),['groups','Groups']);
+    app.innerHTML=warn()+(ds.map(d=>`<div class="card"><div class="row between"><h3>${esc(fmt(d.date))}</h3><span class="meta">${esc(condTxt(d))}</span></div>
+     ${d.comment?`<p style="margin:6px 0">${esc(d.comment)}</p>`:''}
+     ${d.skiers.map(s=>`<div class="log"><button class="linkish" data-person="${esc(s.name)}">${esc(s.name)}</button>${s.goals?` <span class="meta">· ${esc(s.goals)}</span>`:''}${s.comment?`<div>${esc(s.comment)}</div>`:''}</div>`).join('')}
+     <div class="row" style="margin-top:8px"><button class="small" data-dopen="${d.date}">Open this day</button></div></div>`).join('')||'<p class="meta" style="margin-top:16px">Nothing yet. Add skiers on the Today tab.</p>');
+  }
+  app.innerHTML+=`<details class="card"><summary>Group settings</summary><label for="gname">Name</label><div class="row"><input id="gname" value="${esc(g.name)}" style="flex:1 1 200px"><button data-act="ren-group">Rename</button></div>
+   <div class="row" style="margin-top:10px"><button class="danger" data-act="del-group">${armed==='grp'?'Tap again: delete group and all its notes':'Delete group'}</button></div></details>`+flashEl();
+}
+function rPerson(){
+  const g=grp(gcur);const rows=S.drop.filter(d=>d.gid===gcur&&d.skiers.some(s=>low(s.name)===low(person))).sort((a,b)=>b.date.localeCompare(a.date));
+  head(person,plural(rows.length,'day')+' with you',['group',g?g.name:'Group']);
+  app.innerHTML=rows.map(d=>{const s=d.skiers.find(x=>low(x.name)===low(person));return `<div class="card"><div class="row between"><h3>${esc(fmt(d.date))}</h3><span class="meta">${esc(condTxt(d))}</span></div>${s.goals?`<div class="meta">Goals: ${esc(s.goals)}</div>`:''}${s.comment?`<div>${esc(s.comment)}</div>`:''}</div>`}).join('');
+}
+
+/* ---------- Student ---------- */
+function report(s){
+  const L=logsFor(s.id),days=new Set(L.map(l=>l.date)).size,last=L.filter(l=>l.note).slice(0,3);
+  return `${s.name} — season progress\nCoach: ${S.profile.name}${S.profile.cert?' ('+S.profile.cert+')':''}\nDays skied together: ${days}\n\nGoals:\n${s.goals.map(x=>'• '+x).join('\n')||'• (none yet)'}\n\nWorking on (PSIA activities):\n${s.plan.map(p=>'• '+p.drill).join('\n')||'• (none yet)'}\n\nRecent notes:\n${last.map(l=>'• '+fmt(l.date)+': '+l.note).join('\n')||'• (none yet)'}\n`;
+}
+function rStudent(){
+  const s=stu(cur);if(!s){view='groups';return render()}
+  const g=grp(s.gid),L=logsFor(s.id),days=[...new Set(L.map(l=>l.date))];
+  const avg=a=>a.length?(a.reduce((x,y)=>x+y,0)/a.length):0,rs=L.filter(l=>l.rating).sort((a,b)=>a.date.localeCompare(b.date)).map(l=>l.rating);
+  const first=avg(rs.slice(0,3)),lastR=avg(rs.slice(-3));
+  head(s.name,g?g.name:'',['group',g?g.name:'Group']);
+  let body='';
+  if(tab==='log'){
+    body=`<div class="stat"><div><b>${days.length}</b><span>ski days</span></div><div><b>${L.length}</b><span>notes</span></div><div><b>${rs.length?(lastR-first>=0?'+':'')+(lastR-first).toFixed(1):'–'}</b><span>rating change</span></div></div>
+    <h2>Season</h2>${strip(s.id)}
+    ${days.length?days.map(dt=>`<h3 style="margin-top:16px">${esc(fmt(dt))}</h3><div class="card">${L.filter(l=>l.date===dt).reverse().map(l=>entryRow(l,false)).join('')}</div>`).join(''):'<div class="card"><p class="meta">Nothing logged yet. Log from the Today tab.</p></div>'}
+    <div class="card"><h3>Share progress with the student</h3><p class="meta">Sends a short summary by text or email.</p><button class="primary" data-act="share">Share progress report</button></div>`;
+  }else if(tab==='goals'){
+    body=`<div class="card"><label for="goals-ta" style="margin-top:0">Season goals, one per line</label><textarea id="goals-ta" style="min-height:120px">${esc(s.goals.join('\n'))}</textarea>
+    <div class="row" style="margin-top:10px"><button class="primary" data-act="save-goals">Save goals</button></div>
+    <label for="name-in">Name</label><div class="row"><input id="name-in" value="${esc(s.name)}" style="flex:1 1 200px"><button data-act="save-name">Rename</button></div></div>
+    <div class="card"><button class="danger" data-act="del-stu">${armed==='stu'?'Tap again: remove student and notes':'Remove student'}</button></div>`;
+  }else{
+    const gs=[...new Set(s.plan.map(p=>p.goal))];
+    body=(s.plan.length?gs.map(x=>`<h2>${esc(x||'General')}</h2><ul class="drills">`+s.plan.filter(p=>p.goal===x).map(p=>`<li><button class="linkish" style="font-size:18px;font-weight:500" data-drill="${esc(p.drill)}">${esc(p.drill)}</button></li>`).join('')+'</ul>').join(''):'<p class="meta" style="margin-top:16px">No plan yet.</p>')+
+    `<details class="card" ${s.plan.length?'':'open'}><summary>Edit plan</summary>
+    ${s.plan.map(p=>`<div class="row between" style="flex-wrap:nowrap;border-top:1px solid var(--line);padding:6px 0"><span>${esc(p.drill)}</span><button class="danger small" data-pdel="${p.id}">${armed===p.id?'Tap again':'Remove'}</button></div>`).join('')}
+    <label for="pd-goal">For goal</label><select id="pd-goal">${[...new Set([...s.goals,...gs])].map(x=>`<option>${esc(x)}</option>`).join('')||'<option value="">General</option>'}</select>
+    <label for="pd-drill">PSIA activity</label><select id="pd-drill"><option value="">Choose an activity</option>${[1,2,3].map(lv=>`<optgroup label="Level ${lv}">${ACTS.filter(a=>a[1]===lv).map(a=>`<option>${esc(a[0])}</option>`).join('')}</optgroup>`).join('')}</select>
+    <div class="row" style="margin-top:10px"><button class="primary" data-act="add-plan">Add to plan</button></div></details>`;
+  }
+  app.innerHTML=warn()+`<div class="tabs">${[['log','Progress'],['goals','Goals'],['plan','Plan']].map(([k,t])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${t}</button>`).join('')}</div>`+body+flashEl();
+}
+
+/* ---------- Drills ---------- */
+const users=name=>S.students.filter(s=>s.plan.some(p=>p.drill===name));
+function rDrills(){
+  const names=[...new Set(ACTS.map(a=>a[0]))];
+  head('Drills',names.length+' PSIA-AASI activities · Levels 1–3');
+  const chip=(v,t)=>`<button class="chip ${F.lv===v?'on':''}" data-lv="${v}">${t}</button>`;
+  app.innerHTML=`<div style="margin-top:14px"><input id="dq" type="search" placeholder="Search activities or your cues" value="${esc(F.q)}"></div>
+  <div class="chips" style="margin-top:10px">${chip('all','All')}${chip('1','Level 1')}${chip('2','Level 2')}${chip('3','Level 3')}${chip('mine','In my plans')}</div><div id="dres"></div>`;
+  dres();
+}
+function dres(){
+  const q=low(F.q);let h='';
+  [1,2,3].forEach(lv=>{if(F.lv!=='all'&&F.lv!=='mine'&&+F.lv!==lv)return;
+    const g=ACTS.filter(a=>a[1]===lv&&(!q||low(a[0]+' '+(S.cues[a[0]]||'')).includes(q))&&(F.lv!=='mine'||users(a[0]).length));if(!g.length)return;
+    h+=`<div class="lv">Level ${lv}</div>`+g.map(a=>{const u=users(a[0]).length;return `<button class="item" data-drill="${esc(a[0])}"><div style="font-weight:600">${esc(a[0])}</div><div class="meta"><span class="tag tg">${a[2]==='V'?'Versatility':'Skill'}</span>${u?plural(u,'student')+' working on it':''}${S.cues[a[0]]?' · ✎ your cues':''}</div></button>`}).join('')});
+  document.getElementById('dres').innerHTML=h||'<p class="meta" style="margin:24px 0">No activities match.</p>';
+}
+function rDrill(){
+  const lv=ACTS.filter(a=>a[0]===drill),u=users(drill);
+  head(drill,'Level '+lv.map(a=>a[1]).join(', ')+' · '+(lv[0]&&lv[0][2]==='V'?'Versatility':'Skill activity'),['drills','Drills']);
+  app.innerHTML=`<div class="card"><label for="cue" style="margin-top:0">My cues for this activity</label><textarea id="cue" style="min-height:100px" placeholder="Your own words: what to say, what to look for">${esc(S.cues[drill]||'')}</textarea>
+   <div class="row" style="margin-top:8px"><button class="primary" data-act="save-cue">Save cues</button></div></div>
+   <div class="card"><h3>In these plans</h3>${u.length?u.map(s=>`<div class="log"><button class="linkish" data-open="${s.id}">${esc(s.name)}</button> <span class="meta">· ${esc((grp(s.gid)||{}).name||'')}</span></div>`).join(''):'<p class="meta">Not in any plan yet.</p>'}</div>
+   <p class="meta">Full description and demo video: your PSIA-AASI member materials (National Alpine Activities List).</p>`+flashEl();
+}
+
+/* ---------- More ---------- */
+function csv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const r=[['Date','Group','Resort','Skier','Rating','Conditions','Goals','Note']];
+  S.logs.forEach(l=>{const s=stu(l.sid);r.push([l.date,(grp(s&&s.gid)||{}).name,l.resort,s?s.name:'?',RATES[l.rating]||'',(l.conds||[]).join('; '),s?s.goals.join('; '):'',l.note])});
+  S.drop.forEach(d=>d.skiers.forEach(s=>r.push([d.date,(grp(d.gid)||{}).name,d.resort,s.name,'',d.conds.join('; '),s.goals,s.comment])));
+  return [r[0],...r.slice(1).sort((a,b)=>String(a[0]).localeCompare(b[0]))].map(x=>x.map(q).join(',')).join('\n')}
+function planTxt(){if(!ACCT)return 'Checking…';if(ACCT.plan==='comp')return 'Free account (owner)';if(ACCT.plan==='season')return 'Season Pass'+(ACCT.season_end?' · active until '+fmt(ACCT.season_end):'');if(ACCT.plan==='demo')return 'Demo account';return 'Free trial'}
+function rMore(){
+  head('More','Account, profile and backup');
+  const found=Object.entries(OLDKEYS).filter(([k,v])=>mget(v));
+  const acct=MODE==='demo'?`<div class="card quick"><h3>Demo mode</h3><p class="meta">Made-up students, saved only on this phone.</p><div class="row"><button data-act="exit-demo">Exit demo</button></div></div>`
+   :`<div class="card quick"><h3>Account</h3><p style="margin:4px 0">${esc(USER.email)}</p><p class="meta" style="margin:0">${esc(planTxt())} · ${esc(syncMsg||'')}</p><div class="row" style="margin-top:10px"><button data-act="sync-now">Sync now</button><button data-act="signout">Sign out</button></div></div>
+   <div class="card"><h3>Import from my old apps</h3><p class="meta">Adds students, notes and club days. Safe to run twice: nothing is duplicated.</p>
+   ${found.map(([k,v])=>`<div class="row" style="margin-top:6px"><button class="primary" data-imp="${v}">Import ${k==='season'?'Ski Group (custom club)':'Club Group (regular club)'} found on this phone</button></div>`).join('')}
+   <label for="imp-in">Or paste a backup from an old app (its Backup tab → Copy full backup)</label><textarea id="imp-in" placeholder="Paste backup here"></textarea>
+   <div class="row" style="margin-top:8px"><button data-act="imp-paste">Import pasted backup</button></div><div class="saved" id="imp-msg"></div></div>`;
+  const pass=(MODE==='demo'||(ACCT&&ACCT.plan!=='comp'))?`<div class="card price"><h3>Season Pass</h3><p style="margin:6px 0">One payment covers the whole ski season (6 months).</p>
+   <ul class="ticks"><li>Unlimited groups and students</li><li>Custom club and regular club groups</li><li>Goals, PSIA activity plans, progress ratings</li><li>Your own cues for every activity</li><li>Share progress reports with students</li><li>Synced on phone, tablet and laptop</li><li>Works offline on the hill</li></ul>
+   <div class="row" style="margin-top:12px"><button class="primary" data-act="buy">Get the Season Pass</button></div><div class="saved" id="buy-msg"></div></div>`:'';
+  app.innerHTML=warn()+acct+`<div class="card"><h3>Instructor</h3>
+   <label for="pf-name">Your name</label><input id="pf-name" value="${esc(S.profile.name)}">
+   <label for="pf-cert">Certification</label><input id="pf-cert" value="${esc(S.profile.cert||'')}" placeholder="e.g. PSIA Alpine Level 2">
+   <label for="pf-res">Resorts you teach at (comma separated)</label><input id="pf-res" value="${esc(S.profile.resorts.join(', '))}">
+   <div class="row" style="margin-top:10px"><button class="primary" data-act="save-profile">Save</button></div></div>
+  ${pass}<div class="card"><h3>Backup</h3><p class="meta">${MODE==='demo'?'Demo data lives only on this phone.':'Your data syncs to your account. Copy a spreadsheet any time.'}</p>
+   <div class="row"><button data-act="copy-json">Copy full backup</button><button data-act="copy-csv">Copy as spreadsheet (CSV)</button></div><div class="saved" id="bk-msg"></div>
+   <textarea id="bk-out" readonly style="min-height:70px;font-size:12px;margin-top:8px">${esc(JSON.stringify(S))}</textarea>
+   <label for="bk-in">Restore from a backup</label><textarea id="bk-in" placeholder="Paste backup here"></textarea>
+   <div class="row" style="margin-top:8px"><button data-act="restore">${armed==='restore'?'Tap again to replace all data':'Restore'}</button></div><div class="saved" id="rs-msg"></div></div>
+  ${MODE==='demo'?`<div class="card"><h3>Demo data</h3><p class="meta">All students and notes here are made up.</p>
+   <div class="row"><button data-act="reset">${armed==='reset'?'Tap again: reload sample data':'Reset to sample data'}</button><button class="danger" data-act="blank">${armed==='blank'?'Tap again: erase everything':'Start empty'}</button></div></div>`:''}
+  <p class="meta">PSIA-AASI activity names reference the National Alpine Activities List. Not affiliated with or endorsed by PSIA-AASI.</p>`+flashEl();
+}
+async function copyTxt(txt){const el=document.getElementById('bk-msg');try{await navigator.clipboard.writeText(txt);el.textContent='Copied.'}catch(e){const t=document.getElementById('bk-out');t.value=txt;t.select();el.textContent='Copy blocked. Text is selected: copy it by hand.'}}
+
+/* ---------- events ---------- */
+let newType='season';
+const keep=fn=>{const y=scrollY;fn();render();scrollTo(0,y)};
+const go=(v,fn)=>{if(fn)fn();view=v;render();scrollTo(0,0)};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset,prev=armed;
+  if(!d.del&&!d.pdel&&!d.rmd&&!['del-stu','del-group','restore','reset','blank'].includes(d.act))armed='';
+  if(d.v)return go(d.v);
+  if(d.back)return go(d.back);
+  if(d.grp)return go('group',()=>{gcur=d.grp});
+  if(d.open)return go('student',()=>{cur=d.open;gcur=stu(cur).gid;tab='log'});
+  if(d.person)return go('person',()=>{person=d.person});
+  if(d.drill)return go('drill',()=>{drill=d.drill});
+  if(d.dopen)return go('today',()=>{S.day.date=d.dopen;S.day.gid=gcur;save('')});
+  if(d.tab){tab=d.tab;render();return}
+  if(d.lv){F.lv=d.lv;rDrills();return}
+  if(d.imp){const n=importOld(JSON.parse(mget(d.imp)||'null'));save(n<0?'Nothing to import':'Imported '+n+' items');render();return}
+  if(d.ngt){newType=d.ngt;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));return}
+  const day=S?S.day:null;
+  if(d.dg)return keep(()=>{day.gid=d.dg;save('')});
+  if(d.resort)return keep(()=>{day.resort=d.resort;S.logs.filter(l=>l.date===day.date).forEach(l=>l.resort=d.resort);const dd=dropDay(day.gid,day.date);if(dd)dd.resort=d.resort;save('')});
+  if(d.cond)return keep(()=>{const c=day.conds,i=c.indexOf(d.cond);i<0?c.push(d.cond):c.splice(i,1);Object.values(DR).forEach(x=>delete x.conds);const dd=dropDay(day.gid,day.date);if(dd)dd.conds=[...c];save('')});
+  if(d.sc)return keep(()=>{const k=d.sc.indexOf(':'),id=d.sc.slice(0,k),c=d.sc.slice(k+1),dr=draft(id),a=[...(dr.conds||day.conds)],i=a.indexOf(c);i<0?a.push(c):a.splice(i,1);dr.conds=a});
+  if(d.qr)return keep(()=>{const[id,n]=d.qr.split(':'),dr=draft(id);dr.rating=dr.rating==n?0:+n});
+  if(d.save)return keep(()=>{const id=d.save,dr=draft(id),note=(document.getElementById('qn-'+id)||{}).value||'';if(!dr.rating&&!note.trim()){flash='Pick a rating or write a note first';return}
+    S.logs.push({id:uid(),sid:id,date:day.date,resort:day.resort,ts:Date.now(),conds:[...(dr.conds||day.conds)],rating:dr.rating,note:note.trim()});delete DR[id];save('Saved for '+stu(id).name)});
+  if(d.del)return keep(()=>{if(prev!==d.del)armed=d.del;else{S.logs=S.logs.filter(l=>l.id!==d.del);armed='';save('Deleted')}});
+  if(d.rmd)return keep(()=>{const dd=dropDay(day.gid,day.date);if(prev!==d.rmd)armed=d.rmd;else{dd.skiers=dd.skiers.filter(s=>s.id!==d.rmd);armed='';save('Removed')}});
+  if(d.pdel)return keep(()=>{const s=stu(cur);if(prev!==d.pdel)armed=d.pdel;else{s.plan=s.plan.filter(p=>p.id!==d.pdel);armed='';save('Removed')}});
+  const s=stu(cur),val=id=>(document.getElementById(id)||{}).value||'';
+  switch(d.act){
+    case 'add-drop':{const n=val('new-drop').trim();if(!n)break;const dd=dropDay(day.gid,day.date,true);if(dd.skiers.some(x=>low(x.name)===low(n))){flash=n+' is already on today\'s list';render();break}
+      dd.skiers.push({id:uid(),name:n,goals:lastGoals(day.gid,n),comment:''});save('Added '+n);render();break}
+    case 'add-group':{const n=val('ng-name').trim();if(!n)break;const g={id:uid(),name:n,type:newType};S.groups.push(g);save('Added '+n);go('group',()=>{gcur=g.id});break}
+    case 'ren-group':{const n=val('gname').trim();if(n){grp(gcur).name=n;save('Renamed');render()}break}
+    case 'del-group':{if(prev!=='grp'){armed='grp';render();break}const ids=inGroup(gcur).map(x=>x.id);S.logs=S.logs.filter(l=>!ids.includes(l.sid));S.students=S.students.filter(x=>x.gid!==gcur);S.drop=S.drop.filter(x=>x.gid!==gcur);S.groups=S.groups.filter(x=>x.id!==gcur);armed='';save('Group deleted');go('groups');break}
+    case 'add-stu':{const n=val('new-name').trim();if(n){S.students.push({id:uid(),gid:gcur,name:n,goals:[],plan:[]});save('Added '+n);render()}break}
+    case 'save-goals':s.goals=val('goals-ta').split('\n').map(x=>x.trim()).filter(Boolean);save('Goals saved');render();break;
+    case 'save-name':{const n=val('name-in').trim();if(n){s.name=n;save('Renamed');render()}break}
+    case 'del-stu':if(prev!=='stu'){armed='stu';render()}else{S.logs=S.logs.filter(l=>l.sid!==s.id);S.students=S.students.filter(x=>x!==s);armed='';save('Removed');go('group')}break;
+    case 'add-plan':{const dr=val('pd-drill');if(!dr)break;s.plan.push({id:uid(),goal:val('pd-goal'),drill:dr});save('Added '+dr);render();break}
+    case 'share':{const t=report(s);if(navigator.share){navigator.share({title:s.name+' progress',text:t}).catch(()=>{})}else{navigator.clipboard.writeText(t).then(()=>{flash='Report copied. Paste it into a text or email.';render()},()=>{flash='Sharing not available here.';render()})}break}
+    case 'save-cue':{const t=val('cue').trim();if(t)S.cues[drill]=t;else delete S.cues[drill];save('Cues saved');render();break}
+    case 'save-profile':S.profile.name=val('pf-name').trim()||'Instructor';S.profile.cert=val('pf-cert').trim();S.profile.resorts=val('pf-res').split(',').map(x=>x.trim()).filter(Boolean);if(!S.profile.resorts.length)S.profile.resorts=['Home mountain'];if(!S.profile.resorts.includes(S.day.resort))S.day.resort=S.profile.resorts[0];save('Profile saved');render();break;
+    case 'buy':document.getElementById('buy-msg').textContent='Demo only. Checkout opens here in the full version.';break;
+    case 'copy-json':copyTxt(JSON.stringify(S));break;
+    case 'copy-csv':copyTxt(csv());break;
+    case 'restore':{const t=val('bk-in').trim(),m=document.getElementById('rs-msg');if(!t){m.textContent='Paste a backup first.';break}if(prev!=='restore'){armed='restore';render();document.getElementById('bk-in').value=t;break}
+      try{const x=JSON.parse(t);if(!Array.isArray(x.students)||!Array.isArray(x.groups))throw 0;S=x;armed='';save('Restored');render()}catch(err){m.textContent='That is not a valid backup.'}break}
+    case 'reset':if(prev!=='reset'){armed='reset';render()}else{S=sample();armed='';save('Sample data loaded');go('today')}break;
+    case 'blank':if(prev!=='blank'){armed='blank';render()}else{S=blank(S.profile);armed='';save('Everything erased');go('groups')}break;
+    case 'demo':startDemo();break;
+    case 'exit-demo':mset('skiCoach.mode',null);sb?authScreen():startDemo();break;
+    case 'signin':case 'signup':{const em=val('au-email').trim(),pw=val('au-pw'),m=document.getElementById('au-msg');if(!sb){m.textContent='Sign-in is not set up yet.';break}if(!em||pw.length<8){m.textContent='Enter your email and a password of 8+ characters.';break}
+      m.style.color='var(--mut)';m.textContent=d.act==='signin'?'Signing in…':'Creating account…';
+      (d.act==='signin'?sb.auth.signInWithPassword({email:em,password:pw}):sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.href.split('#')[0]}})).then(({data,error})=>{
+        if(error){m.style.color='var(--red)';m.textContent=error.message;return}
+        if(data.session)startUser(data.session.user);else{m.style.color='var(--green)';m.textContent='Check your email to confirm, then sign in.'}});break}
+    case 'forgot':{const em=val('au-email').trim(),m=document.getElementById('au-msg');if(!em){m.textContent='Type your email first.';break}sb.auth.resetPasswordForEmail(em,{redirectTo:location.href.split('#')[0]}).then(()=>{m.style.color='var(--green)';m.textContent='Reset email sent.'});break}
+    case 'signout':if(sb){clearTimeout(pushT);push().finally(()=>sb.auth.signOut().then(()=>{USER=null;mset('skiCoach.mode',null);authScreen()}))}break;
+    case 'sync-now':dirty=true;push().then(pull);break;
+    case 'imp-paste':{const m=document.getElementById('imp-msg');try{const n=importOld(JSON.parse(val('imp-in')));if(n<0)throw 0;save('Imported '+n+' items');render()}catch(err){m.style.color='var(--red)';m.textContent='That is not a backup from the old apps.'}break}
+  }
+});
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
+  if(d.qn)draft(d.qn).note=t.value;
+  if(t.id==='dq'){F.q=t.value;dres()}
+  if(d.dgoal||d.dcom||d.dnote){const dd=dropDay(S.day.gid,S.day.date,true);if(d.dnote)dd.comment=t.value;else{const s=dd.skiers.find(x=>x.id===(d.dgoal||d.dcom));if(s)s[d.dgoal?'goals':'comment']=t.value}save('')}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='new-drop'){e.preventDefault();document.querySelector('[data-act=add-drop]').click()}});
+document.addEventListener('change',e=>{if(e.target.id==='day-date'){S.day.date=e.target.value||today();save('');render()}});
+(async()=>{
+  if(SB_KEY&&!SB_KEY.startsWith('__')&&window.supabase){sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+    sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='PASSWORD_RECOVERY'){const pw=prompt('New password (8+ characters)');if(pw)sb.auth.updateUser({password:pw})}});
+    let ses=null;try{ses=(await sb.auth.getSession()).data.session}catch(e){}
+    if(ses)return startUser(ses.user);
+    if(mget('skiCoach.mode')==='demo')return startDemo();
+    return authScreen()}
+  startDemo();
+})();
+addEventListener('online',()=>{if(dirty)push()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&USER&&!dirty)pull()});
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!rl&&navigator.serviceWorker.controller){rl=true;location.reload()}})}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+}
+</script>
+</body></html>
