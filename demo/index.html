@@ -170,7 +170,7 @@ const stu=id=>S.students.find(s=>s.id===id);
 const inGroup=gid=>S.students.filter(s=>s.gid===gid);
 const logsFor=id=>S.logs.filter(l=>l.sid===id).sort((a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0));
 const dayAvg=(id,dt)=>{const rs=S.logs.filter(l=>l.sid===id&&l.date===dt&&l.rating).map(l=>l.rating);return rs.length?Math.round(rs.reduce((a,b)=>a+b,0)/rs.length):0};
-const dropDay=(gid,dt,make)=>{let d=S.drop.find(x=>x.gid===gid&&x.date===dt);if(!d&&make){d={id:uid(),gid,date:dt,resort:S.day.resort,conds:[...S.day.conds],comment:'',skiers:[]};S.drop.push(d)}return d};
+const dropDay=(gid,dt,make)=>{let d=S.drop.find(x=>x.gid===gid&&x.date===dt);if(!d&&make){d={id:uid(),gid,date:dt,resort:S.profile.resorts[0],conds:[...S.day.conds],comment:'',skiers:[]};S.drop.push(d)}return d};
 const dropNames=gid=>[...new Set(S.drop.filter(d=>d.gid===gid).flatMap(d=>d.skiers.map(s=>s.name)))].sort();
 const lastGoals=(gid,name)=>{const ds=S.drop.filter(d=>d.gid===gid).sort((a,b)=>b.date.localeCompare(a.date));for(const d of ds){const s=d.skiers.find(x=>low(x.name)===low(name));if(s&&s.goals)return s.goals}return ''};
 const condTxt=l=>[l.resort,...(l.conds||[])].filter(Boolean).join(' · ');
@@ -202,7 +202,7 @@ function rToday(){
   let h=warn()+`<div class="card quick">
    <label style="margin-top:0">Group</label><div class="chips">${S.groups.map(x=>`<button class="chip ${x.id===g.id?'on':''}" data-dg="${x.id}">${esc(x.name)}</button>`).join('')}</div>
    <label for="day-date">Date</label><input type="date" id="day-date" value="${esc(d.date)}">
-   <label>Resort</label><div class="chips">${S.profile.resorts.map(r=>`<button class="chip ${d.resort===r?'on':''}" data-resort="${esc(r)}">${esc(r)}</button>`).join('')}</div>
+   ${g.type==='season'?`<label>Resort</label><div class="chips">${S.profile.resorts.map(r=>`<button class="chip ${d.resort===r?'on':''}" data-resort="${esc(r)}">${esc(r)}</button>`).join('')}</div>`:''}
    <label>Conditions (pick all that apply)</label>${condPick(d.conds,'data-cond','',false)}</div>`;
   if(g.type==='season'){
     const L=inGroup(g.id);const done=L.filter(s=>S.logs.some(l=>l.sid===s.id&&l.date===d.date)).length;
@@ -248,7 +248,7 @@ function rGroup(){
   }else{
     const ds=S.drop.filter(d=>d.gid===g.id&&(d.skiers.length||d.comment)).sort((a,b)=>b.date.localeCompare(a.date));
     head(g.name,'Regular club · '+plural(ds.length,'day')+' · '+plural(dropNames(g.id).length,'skier'),['groups','Groups']);
-    app.innerHTML=warn()+(ds.map(d=>`<div class="card"><div class="row between"><h3>${esc(fmt(d.date))}</h3><span class="meta">${esc(condTxt(d))}</span></div>
+    app.innerHTML=warn()+(ds.map(d=>`<div class="card"><div class="row between"><h3>${esc(fmt(d.date))}</h3><span class="meta">${esc(d.conds.join(' · '))}</span></div>
      ${d.comment?`<p style="margin:6px 0">${esc(d.comment)}</p>`:''}
      ${d.skiers.map(s=>`<div class="log"><button class="linkish" data-person="${esc(s.name)}">${esc(s.name)}</button>${s.goals?` <span class="meta">· ${esc(s.goals)}</span>`:''}${s.comment?`<div>${esc(s.comment)}</div>`:''}</div>`).join('')}
      <div class="row" style="margin-top:8px"><button class="small" data-dopen="${d.date}">Open this day</button></div></div>`).join('')||'<p class="meta" style="margin-top:16px">Nothing yet. Add skiers on the Today tab.</p>');
@@ -259,7 +259,7 @@ function rGroup(){
 function rPerson(){
   const g=grp(gcur);const rows=S.drop.filter(d=>d.gid===gcur&&d.skiers.some(s=>low(s.name)===low(person))).sort((a,b)=>b.date.localeCompare(a.date));
   head(person,plural(rows.length,'day')+' with you',['group',g?g.name:'Group']);
-  app.innerHTML=rows.map(d=>{const s=d.skiers.find(x=>low(x.name)===low(person));return `<div class="card"><div class="row between"><h3>${esc(fmt(d.date))}</h3><span class="meta">${esc(condTxt(d))}</span></div>${s.goals?`<div class="meta">Goals: ${esc(s.goals)}</div>`:''}${s.comment?`<div>${esc(s.comment)}</div>`:''}</div>`}).join('');
+  app.innerHTML=rows.map(d=>{const s=d.skiers.find(x=>low(x.name)===low(person));return `<div class="card"><div class="row between"><h3>${esc(fmt(d.date))}</h3><span class="meta">${esc(d.conds.join(' · '))}</span></div>${s.goals?`<div class="meta">Goals: ${esc(s.goals)}</div>`:''}${s.comment?`<div>${esc(s.comment)}</div>`:''}</div>`}).join('');
 }
 
 /* ---------- Student ---------- */
