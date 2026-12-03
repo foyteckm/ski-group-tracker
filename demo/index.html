@@ -150,7 +150,7 @@ function sample(){
     {id:uid(),gid:'g3',date:ago(8),resort:'Keystone',conds:['Powder','Blue'],comment:'8 inches overnight. Fun powder intro.',skiers:[{id:uid(),name:'Chris D.',goals:'First parallel turns',comment:'Parallel on easy blues!'},{id:uid(),name:'Tom R.',goals:'Powder',comment:'Back seat at first; better by lunch.'},{id:uid(),name:'Jess K.',goals:'Bumps',comment:'Pivot slips, then a short bump line.'}]},
     {id:uid(),gid:'g3',date:ago(3),resort:'Breckenridge',conds:['Variable','Blue'],comment:'',skiers:[{id:uid(),name:'Maya L.',goals:'Stop faster, blues',comment:'Comfortable on Bonanza now.'}]}
   ];
-  return {v:1,demo:1,profile:{name:'Alex Morgan',cert:'PSIA Alpine Level 2',resorts:R},day:{date:today(),resort:'Breckenridge',conds:['Groomed','Blue'],gid:'g1'},groups:[g1,g2,g3],students,logs,drop,cues:{'Railroad Track Turns':'Hands forward, tip both skis together. Look for two clean lines.','Pivot Slips':'Stay in the fall line. Upper body quiet, legs turn underneath.'}};
+  return {v:1,demo:1,profile:{name:'Alex Morgan',resorts:R},day:{date:today(),resort:'Breckenridge',conds:['Groomed','Blue'],gid:'g1'},groups:[g1,g2,g3],students,logs,drop,cues:{'Railroad Track Turns':'Hands forward, tip both skis together. Look for two clean lines.','Pivot Slips':'Stay in the fall line. Upper body quiet, legs turn underneath.'}};
 }
 
 let S,storeOk=true;
@@ -266,7 +266,7 @@ function rPerson(){
 /* ---------- Student ---------- */
 function report(s){
   const L=logsFor(s.id),days=new Set(L.map(l=>l.date)).size,last=L.filter(l=>l.note).slice(0,3);
-  return `${s.name} — season progress\nCoach: ${S.profile.name}${S.profile.cert?' ('+S.profile.cert+')':''}\nDays skied together: ${days}\n\nGoals:\n${s.goals.map(x=>'• '+x).join('\n')||'• (none yet)'}\n\nWorking on (PSIA activities):\n${s.plan.map(p=>'• '+p.drill).join('\n')||'• (none yet)'}\n\nRecent notes:\n${last.map(l=>'• '+fmt(l.date)+': '+l.note).join('\n')||'• (none yet)'}\n`;
+  return `${s.name} — season progress\nCoach: ${S.profile.name}\nDays skied together: ${days}\n\nGoals:\n${s.goals.map(x=>'• '+x).join('\n')||'• (none yet)'}\n\nWorking on (PSIA activities):\n${s.plan.map(p=>'• '+p.drill).join('\n')||'• (none yet)'}\n\nRecent notes:\n${last.map(l=>'• '+fmt(l.date)+': '+l.note).join('\n')||'• (none yet)'}\n`;
 }
 function rStudent(){
   const s=stu(cur);if(!s){view='groups';return render()}
@@ -332,7 +332,6 @@ function rMore(){
   head('More','Profile, backup and plans');
   app.innerHTML=warn()+`<div class="card"><h3>Instructor</h3>
    <label for="pf-name">Your name</label><input id="pf-name" value="${esc(S.profile.name)}">
-   <label for="pf-cert">Certification</label><input id="pf-cert" value="${esc(S.profile.cert||'')}" placeholder="e.g. PSIA Alpine Level 2">
    <label for="pf-res">Resorts you teach at (comma separated)</label><input id="pf-res" value="${esc(S.profile.resorts.join(', '))}">
    <div class="row" style="margin-top:10px"><button class="primary" data-act="save-profile">Save</button></div></div>
   <div class="card price"><h3>Season Pass</h3><p style="margin:6px 0">One payment covers the whole ski season (6 months).</p>
@@ -391,7 +390,7 @@ document.addEventListener('click',e=>{
     case 'add-plan':{const dr=val('pd-drill');if(!dr)break;s.plan.push({id:uid(),goal:val('pd-goal'),drill:dr});save('Added '+dr);render();break}
     case 'share':{const t=report(s);if(navigator.share){navigator.share({title:s.name+' progress',text:t}).catch(()=>{})}else{navigator.clipboard.writeText(t).then(()=>{flash='Report copied. Paste it into a text or email.';render()},()=>{flash='Sharing not available here.';render()})}break}
     case 'save-cue':{const t=val('cue').trim();if(t)S.cues[drill]=t;else delete S.cues[drill];save('Cues saved');render();break}
-    case 'save-profile':S.profile.name=val('pf-name').trim()||'Instructor';S.profile.cert=val('pf-cert').trim();S.profile.resorts=val('pf-res').split(',').map(x=>x.trim()).filter(Boolean);if(!S.profile.resorts.length)S.profile.resorts=['Home mountain'];if(!S.profile.resorts.includes(S.day.resort))S.day.resort=S.profile.resorts[0];save('Profile saved');render();break;
+    case 'save-profile':S.profile.name=val('pf-name').trim()||'Instructor';S.profile.resorts=val('pf-res').split(',').map(x=>x.trim()).filter(Boolean);if(!S.profile.resorts.length)S.profile.resorts=['Home mountain'];if(!S.profile.resorts.includes(S.day.resort))S.day.resort=S.profile.resorts[0];save('Profile saved');render();break;
     case 'buy':document.getElementById('buy-msg').textContent='Demo only. Checkout opens here in the full version.';break;
     case 'copy-json':copyTxt(JSON.stringify(S));break;
     case 'copy-csv':copyTxt(csv());break;
