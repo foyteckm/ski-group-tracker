@@ -142,7 +142,7 @@ function sample(){
     days.forEach((n,i)=>{
       const date=ago(n),r=Math.min(5,base+Math.floor(i*(gid==='g1'?0.6:1)));
       const j=notes.findIndex((_,k)=>Math.round(k*(days.length-1)/Math.max(1,notes.length-1))===i);
-      logs.push({id:uid(),sid:id,date,resort:R[i%3===2?1:0],conds:condSets[(i+id.charCodeAt(1))%condSets.length],rating:r,note:j<0?'':notes[j],ts:i});
+      if(j>=0)logs.push({id:uid(),sid:id,date,resort:R[i%3===2?1:0],conds:condSets[(i+id.charCodeAt(1))%condSets.length],rating:r,note:j<0?'':notes[j],ts:i});
     });
   });
   const drop=[
@@ -178,13 +178,13 @@ const plural=(n,w)=>n+' '+w+(n==1?'':'s');
 
 function strip(id){const days=[...new Set(logsFor(id).map(l=>l.date))].sort();
   if(!days.length)return '<div class="strip"><span class="meta">No ski days logged yet</span></div>';
-  return '<div class="strip">'+days.map(dt=>{const r=dayAvg(id,dt);return `<i class="c${r}" title="${esc(fmt(dt)+' · '+(RATES[r]||''))}"></i>`}).join('')+'</div>'}
+  return '<div class="strip">'+days.map(dt=>{const r=dayAvg(id,dt);return `<i class="c3" title="${esc(fmt(dt))}"></i>`}).join('')+'</div>'}
 function chipRow(list,sel,attr,pre,sm){return '<div class="chips">'+list.map(c=>`<button type="button" class="chip${sm?' sm':''} ${sel.includes(c)?'on':''}" ${attr}="${esc(pre+c)}">${MARK[c]||''}${c}</button>`).join('')+'</div>'}
 function condPick(sel,attr,pre,sm){return `<div class="cp"><span class="cl">Snow</span>${chipRow(SNOW,sel,attr,pre,sm)}</div><div class="cp"><span class="cl">Terrain</span>${chipRow(TERR,sel,attr,pre,sm)}</div>`}
 function rateBtns(sel,attr,pre=''){return '<div class="rate">'+[1,2,3,4,5].map(n=>`<button type="button" ${attr}="${pre}${n}" class="${sel==n?'on c'+n:''}" aria-label="${RATES[n]}">${n}</button>`).join('')+'</div>'}
-function entryRow(l,showDate){return `<div class="log"><div class="row between" style="flex-wrap:nowrap"><div><strong><span class="pip c${+l.rating||0}"></span>${esc(showDate?fmt(l.date):(RATES[l.rating]||'No rating'))}</strong></div>
+function entryRow(l,showDate){return `<div class="log"><div class="row between" style="flex-wrap:nowrap"><div><strong>${esc(showDate?fmt(l.date):(condTxt(l)||'Note'))}</strong></div>
   <button class="danger small" data-del="${l.id}">${armed===l.id?'Tap again to delete':'Delete'}</button></div>
-  <div class="meta">${esc([showDate?RATES[l.rating]:'',condTxt(l)].filter(Boolean).join(' · '))}</div>${l.note?`<div>${esc(l.note)}</div>`:''}</div>`}
+  ${showDate?`<div class="meta">${esc(condTxt(l))}</div>`:''}${l.note?`<div>${esc(l.note)}</div>`:''}</div>`}
 function head(title,sub,back){hdr.innerHTML=(back?`<button class="back" data-back="${back[0]}">‹ ${esc(back[1])}</button>`:'')+`<h1>${esc(title)}</h1><div class="sub">${esc(sub)}</div>`}
 function warn(){return storeOk?'':'<div class="warn">This browser is not saving data (private mode?). Use Safari, not a private tab.</div>'}
 const flashEl=()=>{const h=`<div class="saved">${esc(flash)}</div>`;flash='';return h};
@@ -206,14 +206,13 @@ function rToday(){
    <label>Conditions (pick all that apply)</label>${condPick(d.conds,'data-cond','',false)}</div>`;
   if(g.type==='season'){
     const L=inGroup(g.id);const done=L.filter(s=>S.logs.some(l=>l.sid===s.id&&l.date===d.date)).length;
-    h+=`<p class="legend">${done}/${L.length} with notes today. Rate 1–5: ${[1,2,3,4,5].map(n=>`<span class="pip c${n}"></span>${RATES[n]}`).join(' &nbsp;')}</p>`;
+    h+=`<p class="legend">${done}/${L.length} with notes today.</p>`;
     h+=L.map(s=>{const dr=draft(s.id),E=S.logs.filter(l=>l.sid===s.id&&l.date===d.date).sort((a,b)=>(a.ts||0)-(b.ts||0));return `<div class="card">
      <div class="row between"><button class="linkish" data-open="${s.id}"><h3>${esc(s.name)}</h3></button>${E.length?`<span class="done">✓ ${E.length} today</span>`:''}</div>
      ${s.goals.length?`<div class="goals">${s.goals.map(esc).join(' · ')}</div>`:''}
      ${E.length?`<div style="margin-top:6px">${E.map(l=>entryRow(l,false)).join('')}</div>`:''}
      <div class="newe"><div class="meta" style="font-weight:600">New entry</div>
      ${condPick(dr.conds||d.conds,'data-sc',s.id+':',true)}
-     <div style="margin-top:10px">${rateBtns(dr.rating,'data-qr',s.id+':')}</div>
      <textarea id="qn-${s.id}" data-qn="${s.id}" placeholder="What did you see? What's next?" style="margin-top:8px">${esc(dr.note)}</textarea>
      <div class="row" style="margin-top:8px"><button class="primary" data-save="${s.id}">Save entry</button></div></div></div>`}).join('')||'<p class="meta">No students in this group yet. Add them under Groups.</p>';
   }else{
@@ -276,7 +275,7 @@ function rStudent(){
   head(s.name,g?g.name:'',['group',g?g.name:'Group']);
   let body='';
   if(tab==='log'){
-    body=`<div class="stat"><div><b>${days.length}</b><span>ski days</span></div><div><b>${L.length}</b><span>notes</span></div><div><b>${rs.length?(lastR-first>=0?'+':'')+(lastR-first).toFixed(1):'–'}</b><span>rating change</span></div></div>
+    body=`<div class="stat"><div><b>${days.length}</b><span>ski days</span></div><div><b>${L.length}</b><span>notes</span></div><div><b>${s.plan.length}</b><span>drills</span></div></div>
     <h2>Season</h2>${strip(s.id)}
     ${days.length?days.map(dt=>`<h3 style="margin-top:16px">${esc(fmt(dt))}</h3><div class="card">${L.filter(l=>l.date===dt).reverse().map(l=>entryRow(l,false)).join('')}</div>`).join(''):'<div class="card"><p class="meta">Nothing logged yet. Log from the Today tab.</p></div>'}
     <div class="card"><h3>Share progress with the student</h3><p class="meta">Sends a short summary by text or email.</p><button class="primary" data-act="share">Share progress report</button></div>`;
@@ -324,9 +323,9 @@ function rDrill(){
 }
 
 /* ---------- More ---------- */
-function csv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const r=[['Date','Group','Resort','Skier','Rating','Conditions','Goals','Note']];
-  S.logs.forEach(l=>{const s=stu(l.sid);r.push([l.date,(grp(s&&s.gid)||{}).name,l.resort,s?s.name:'?',RATES[l.rating]||'',(l.conds||[]).join('; '),s?s.goals.join('; '):'',l.note])});
-  S.drop.forEach(d=>d.skiers.forEach(s=>r.push([d.date,(grp(d.gid)||{}).name,d.resort,s.name,'',d.conds.join('; '),s.goals,s.comment])));
+function csv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const r=[['Date','Group','Resort','Skier','Conditions','Goals','Note']];
+  S.logs.forEach(l=>{const s=stu(l.sid);r.push([l.date,(grp(s&&s.gid)||{}).name,l.resort,s?s.name:'?',(l.conds||[]).join('; '),s?s.goals.join('; '):'',l.note])});
+  S.drop.forEach(d=>d.skiers.forEach(s=>r.push([d.date,(grp(d.gid)||{}).name,d.resort,s.name,d.conds.join('; '),s.goals,s.comment])));
   return [r[0],...r.slice(1).sort((a,b)=>String(a[0]).localeCompare(b[0]))].map(x=>x.map(q).join(',')).join('\n')}
 function rMore(){
   head('More','Profile, backup and plans');
@@ -335,7 +334,7 @@ function rMore(){
    <label for="pf-res">Resorts you teach at (comma separated)</label><input id="pf-res" value="${esc(S.profile.resorts.join(', '))}">
    <div class="row" style="margin-top:10px"><button class="primary" data-act="save-profile">Save</button></div></div>
   <div class="card price"><h3>Season Pass</h3><p style="margin:6px 0">One payment covers the whole ski season (6 months).</p>
-   <ul class="ticks"><li>Unlimited groups and students</li><li>Custom club and regular club groups</li><li>Goals, PSIA activity plans, progress ratings</li><li>Your own cues for every activity</li><li>Share progress reports with students</li><li>Works offline on the hill</li><li>Coming: sign-in and sync across phone, tablet and laptop</li></ul>
+   <ul class="ticks"><li>Unlimited groups and students</li><li>Custom club and regular club groups</li><li>Goals, PSIA activity plans, notes</li><li>Your own cues for every activity</li><li>Share progress reports with students</li><li>Works offline on the hill</li><li>Coming: sign-in and sync across phone, tablet and laptop</li></ul>
    <div class="row" style="margin-top:12px"><button class="primary" data-act="buy">Get the Season Pass</button></div><div class="saved" id="buy-msg"></div></div>
   <div class="card"><h3>Backup</h3><p class="meta">In this demo, data lives only on this phone.</p>
    <div class="row"><button data-act="copy-json">Copy full backup</button><button data-act="copy-csv">Copy as spreadsheet (CSV)</button></div><div class="saved" id="bk-msg"></div>
@@ -371,7 +370,7 @@ document.addEventListener('click',e=>{
   if(d.cond)return keep(()=>{const c=day.conds,i=c.indexOf(d.cond);i<0?c.push(d.cond):c.splice(i,1);Object.values(DR).forEach(x=>delete x.conds);const dd=dropDay(day.gid,day.date);if(dd)dd.conds=[...c];save('')});
   if(d.sc)return keep(()=>{const k=d.sc.indexOf(':'),id=d.sc.slice(0,k),c=d.sc.slice(k+1),dr=draft(id),a=[...(dr.conds||day.conds)],i=a.indexOf(c);i<0?a.push(c):a.splice(i,1);dr.conds=a});
   if(d.qr)return keep(()=>{const[id,n]=d.qr.split(':'),dr=draft(id);dr.rating=dr.rating==n?0:+n});
-  if(d.save)return keep(()=>{const id=d.save,dr=draft(id),note=(document.getElementById('qn-'+id)||{}).value||'';if(!dr.rating&&!note.trim()){flash='Pick a rating or write a note first';return}
+  if(d.save)return keep(()=>{const id=d.save,dr=draft(id),note=(document.getElementById('qn-'+id)||{}).value||'';if(!note.trim()){flash='Write a note first';return}
     S.logs.push({id:uid(),sid:id,date:day.date,resort:day.resort,ts:Date.now(),conds:[...(dr.conds||day.conds)],rating:dr.rating,note:note.trim()});delete DR[id];save('Saved for '+stu(id).name)});
   if(d.del)return keep(()=>{if(prev!==d.del)armed=d.del;else{S.logs=S.logs.filter(l=>l.id!==d.del);armed='';save('Deleted')}});
   if(d.rmd)return keep(()=>{const dd=dropDay(day.gid,day.date);if(prev!==d.rmd)armed=d.rmd;else{dd.skiers=dd.skiers.filter(s=>s.id!==d.rmd);armed='';save('Removed')}});
