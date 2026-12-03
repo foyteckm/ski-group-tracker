@@ -97,6 +97,24 @@ const KEY='skiCoachDemo.v1';
 // PSIA-AASI National Alpine Activities List: names, level, type only (no PSIA text)
 const ACTS=[["Wedge Turns",1,"I"],["Wedge Christie Turns",1,"I"],["Basic Parallel Turns",1,"I"],["Sideslip w/ Edge Set",1,"I"],["Skating - Flat terrain",1,"I"],["Carved uphill arc",1,"I"],["Wedge Change-up",1,"I"],["Guided uphill arc",1,"I"],["Straight run leaper",1,"I"],["Outside ski J-turn",1,"I"],["One-ski Straight Run",1,"I"],["Step into Fall Line",1,"I"],["Large Radius Parallel Turns",1,"V"],["Short Radius Parallel Turns",1,"V"],["Variable Speed Turns",1,"V"],["Large Radius Parallel Turn in Ungroomed Snow",1,"V"],["Short Radius Parallel Turns in Ungroomed Snow",1,"V"],["Variable Speed Turns in Ungroomed Snow",1,"V"],["Wedge Turns",2,"I"],["Wedge Christie Turns",2,"I"],["Basic Parallel Turns",2,"I"],["Railroad Track Turns",2,"I"],["Skating - Down the Hill",2,"I"],["Crab Wedge Turn",2,"I"],["Diagonal Sideslip",2,"I"],["Hockey Stop",2,"I"],["1000 Steps",2,"I"],["Stork Turns",2,"I"],["Falling Leaf",2,"I"],["Wedge Wiggles",2,"I"],["Short Radius Turn",2,"V"],["Short-Medium-Short Radius Turns",2,"V"],["Short Radius Turns with a Lane Change",2,"V"],["Funnel",2,"V"],["Short Radius Turns in Moguls or Ungroomed Snow",2,"V"],["Short-Medium-Short Radius Turns in Ungroomed Snow",2,"V"],["Short Radius Turns with a Lane Change in Ungroomed Snow",2,"V"],["Funnel in Ungroomed Snow",2,"V"],["Wedge Christie Turns",3,"I"],["Basic Parallel Turns",3,"I"],["Dynamic Parallel Turns",3,"I"],["Whitepass",3,"I"],["Stem Christie",3,"I"],["Outside ski turn",3,"I"],["Hop Turns",3,"I"],["Javelin",3,"I"],["Reverse Javelin",3,"I"],["Pivot Slips",3,"I"],["Short turn Leapers",3,"I"],["Falling Leaf w/ edge change",3,"I"],["Dynamic Short Radius Turns",3,"V"],["Short Swing Turns",3,"V"],["Medium-Short-Medium Radius Turns",3,"V"],["Dynamic Large Radius Turns",3,"V"],["Dynamic Short Radius Turns in Moguls",3,"V"],["Short Swing Turns in Moguls",3,"V"],["Medium-Short-Medium Radius Turns in Ungroomed Snow",3,"V"],["Large Radius Turns in Ungroomed Snow",3,"V"]];
 const TYPE={I:'Individual / Integrated',V:'Versatility'};
+// Goal keywords -> PSIA activity names (names only)
+const SUGG=[
+ [/carv|edg|arc|rail/,['Carved uphill arc','Railroad Track Turns','Sideslip w/ Edge Set','Outside ski J-turn','Javelin','Dynamic Large Radius Turns','Dynamic Parallel Turns']],
+ [/powder|ungroom|crud|variable|off.?piste|tree|chop|deep/,['Large Radius Parallel Turn in Ungroomed Snow','Short Radius Parallel Turns in Ungroomed Snow','Variable Speed Turns in Ungroomed Snow','Hop Turns','Funnel in Ungroomed Snow','Medium-Short-Medium Radius Turns in Ungroomed Snow','Large Radius Turns in Ungroomed Snow']],
+ [/mogul|bump/,['Pivot Slips','Short Radius Turns in Moguls or Ungroomed Snow','Hockey Stop','Dynamic Short Radius Turns in Moguls','Short Swing Turns in Moguls']],
+ [/short|quick|tight|narrow/,['Short Radius Turn','Short-Medium-Short Radius Turns','Short Radius Turns with a Lane Change','Short Swing Turns','Dynamic Short Radius Turns','Short turn Leapers']],
+ [/long|large|big|\bgs\b|giant|cruis/,['Large Radius Parallel Turns','Dynamic Large Radius Turns','Medium-Short-Medium Radius Turns']],
+ [/parallel|wedge|pizza|match|christie|stem/,['Wedge Christie Turns','Basic Parallel Turns','Wedge Change-up','Step into Fall Line','Stem Christie']],
+ [/balanc|stance|center|centre|back.?seat|\bfore\b|\baft\b|posture|\blean/,['1000 Steps','Stork Turns','Straight run leaper','One-ski Straight Run','Outside ski turn','Whitepass']],
+ [/speed|stop|control|steep|black|confiden|scared|fear|nerv/,['Hockey Stop','Sideslip w/ Edge Set','Diagonal Sideslip','Variable Speed Turns','Funnel','Falling Leaf']],
+ [/pole|timing|rhythm|flow/,['Short Swing Turns','Short Radius Turns with a Lane Change','Short-Medium-Short Radius Turns','Javelin']],
+ [/upper|rotat|separat|counter|shoulder|\bhips?\b|quiet/,['Javelin','Reverse Javelin','Pivot Slips','Falling Leaf w/ edge change']],
+ [/steer|pivot|skid|rotary|turn shape|round/,['Pivot Slips','Falling Leaf','Wedge Wiggles','Crab Wedge Turn','Guided uphill arc']],
+ [/skat|flat|cat.?track/,['Skating - Flat terrain','Skating - Down the Hill']],
+ [/beginner|first|basic|green/,['Wedge Turns','Wedge Christie Turns','Basic Parallel Turns','Guided uphill arc']]
+];
+const suggest=(goal,have)=>{const g=low(goal),out=[];SUGG.forEach(([re,list])=>{if(re.test(g))list.forEach(d=>{if(!out.includes(d)&&!have.includes(d))out.push(d)})});return out.slice(0,5)};
+
 const SNOW=['Groomed','Variable','Powder','Crud','Moguls'],TERR=['Green','Blue','Black','Expert'];
 const MARK={Green:'<b style="color:#1d8a3e">●</b> ',Blue:'<b style="color:#0b5cad">■</b> ',Black:'<b>◆</b> ',Expert:'<b>◆◆</b> '};
 const RATES=['','Struggled','Working on it','Steady','Improving','Breakthrough'];
@@ -292,6 +310,8 @@ function rStudent(){
     <label for="pd-goal">For goal</label><select id="pd-goal">${[...new Set([...s.goals,...gs])].map(x=>`<option>${esc(x)}</option>`).join('')||'<option value="">General</option>'}</select>
     <label for="pd-drill">PSIA activity</label><select id="pd-drill"><option value="">Choose an activity</option>${[1,2,3].map(lv=>`<optgroup label="Level ${lv}">${ACTS.filter(a=>a[1]===lv).map(a=>`<option>${esc(a[0])}</option>`).join('')}</optgroup>`).join('')}</select>
     <div class="row" style="margin-top:10px"><button class="primary" data-act="add-plan">Add to plan</button></div></details>`;
+    const sg=s.goals.map((g,i)=>[g,i,suggest(g,s.plan.map(p=>p.drill))]).filter(x=>x[2].length);
+    body+=s.goals.length?`<div class="card quick"><h3>Suggested from goals</h3>${sg.length?sg.map(([g,i,list])=>`<div class="meta" style="margin-top:10px;font-weight:600">${esc(g)}</div>`+list.map(d=>`<div class="row between" style="flex-wrap:nowrap;border-top:1px solid var(--line);padding:6px 0"><button class="linkish" style="text-align:left" data-drill="${esc(d)}">${esc(d)}</button><button class="small" data-sg="${i}" data-sd="${esc(d)}">+ Add</button></div>`).join('')).join(''):'<p class="meta">No suggestions for these goals. Pick from the list in Edit plan.</p>'}</div>`:'';
   }
   app.innerHTML=warn()+`<div class="tabs">${[['log','Progress'],['goals','Goals'],['plan','Plan']].map(([k,t])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${t}</button>`).join('')}</div>`+body+flashEl();
 }
@@ -363,6 +383,7 @@ document.addEventListener('click',e=>{
   if(d.dopen)return go('today',()=>{S.day.date=d.dopen;S.day.gid=gcur;save('')});
   if(d.tab){tab=d.tab;render();return}
   if(d.lv){F.lv=d.lv;rDrills();return}
+  if(d.sd){const s=stu(cur);if(s&&!s.plan.some(p=>p.drill===d.sd)){s.plan.push({id:uid(),goal:s.goals[+d.sg]||'',drill:d.sd});save('Added '+d.sd)}const y=scrollY;render();scrollTo(0,y);return}
   if(d.ngt){newType=d.ngt;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));return}
   const day=S.day;
   if(d.dg)return keep(()=>{day.gid=d.dg;save('')});
