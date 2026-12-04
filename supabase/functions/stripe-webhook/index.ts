@@ -1,7 +1,7 @@
 // Club Groups: Stripe webhook -> turn on the Season Pass.
 // Supabase > Edge Functions > deploy as "stripe-webhook" with "Verify JWT" OFF.
-// Secret needed: STRIPE_WEBHOOK_SECRET (whsec_...). SUPABASE_URL and
-// SUPABASE_SERVICE_ROLE_KEY are provided by Supabase automatically.
+// Secret needed: STRIPE_WEBHOOK_SECRET (whsec_...). SUPABASE_URL and the secret key
+// (SUPABASE_SECRET_KEYS, or legacy SUPABASE_SERVICE_ROLE_KEY) are provided by Supabase automatically.
 // Stripe event: checkout.session.completed. The app sends the user id as client_reference_id.
 
 const enc = new TextEncoder();
@@ -33,10 +33,13 @@ export async function handle(req: Request, env: (k: string) => string | undefine
   const s = ev.data.object;
   const uid = s.client_reference_id;
   if (s.payment_status !== 'paid' || !uid || !/^[0-9a-f-]{36}$/i.test(uid)) return new Response('skipped');
-  const key = env('SUPABASE_SERVICE_ROLE_KEY')!;
+  let key = env('SUPABASE_SERVICE_ROLE_KEY') || '';
+  try { key = JSON.parse(env('SUPABASE_SECRET_KEYS') || '{}').default || key; } catch { /* keep legacy key */ }
+  const headers: Record<string, string> = { apikey: key, 'Content-Type': 'application/json', Prefer: 'return=minimal' };
+  if (key.startsWith('eyJ')) headers.Authorization = `Bearer ${key}`; // legacy JWT key
   const r = await fetch(`${env('SUPABASE_URL')}/rest/v1/accounts?user_id=eq.${uid}`, {
     method: 'PATCH',
-    headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+    headers,
     body: JSON.stringify({ plan: 'season', season_end: seasonEnd() }),
   });
   if (!r.ok) return new Response('db error ' + r.status + ' ' + (await r.text()), { status: 500 });
