@@ -188,6 +188,10 @@ function fixDay(){if(!S.day)S.day={date:today(),conds:[],gid:(S.groups[0]||{}).i
 function startDemo(){MODE='demo';USER=null;KEY='skiCoach.demo';mset('skiCoach.mode','demo');S=loadLocal()||sample();fixDay();save('',true);document.getElementById('pill').hidden=false;setSync('');shell(true);view='today';render()}
 function startUser(u){MODE='user';USER=u;KEY='skiCoach.u.'+u.id;mset('skiCoach.mode','user');S=loadLocal()||blank({name:'',resorts:['Breckenridge','Vail','Keystone','Beaver Creek']});dirty=!!mget(KEY+'.dirty');fixDay();save('',true);document.getElementById('pill').hidden=true;shell(true);view=(S.students.length||S.drop.length)?'today':'more';render();pull()}
 function shell(on){document.querySelector('.nav').style.display=on?'':'none'}
+function installCard(){if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)return '';return `<details class="card"><summary>Add this app to your Home Screen</summary>
+   <p style="margin:8px 0 4px"><b>iPhone (Safari)</b></p><ol style="margin:0;padding-left:20px"><li>Tap Share (square with an arrow). On iOS 26, tap ⋯ first, then Share.</li><li>Scroll down and tap Add to Home Screen. On iOS 26 it may be under View More.</li><li>Not in the list? Tap Edit Actions and turn it on.</li><li>Tap Add.</li></ol>
+   <p style="margin:10px 0 4px"><b>Android (Chrome)</b></p><ol style="margin:0;padding-left:20px"><li>Tap ⋮ at the top right.</li><li>Tap Add to Home screen or Install app.</li></ol>
+   <p class="meta" style="margin-top:8px">Opened from Messages, Gmail or Facebook? Open the link in Safari or Chrome first.</p></details>`}
 function authScreen(msg){MODE=null;shell(false);document.getElementById('pill').hidden=true;setSync('');
   hdr.innerHTML='<h1>Welcome</h1><div class="sub">Track your groups all season. Synced on every device.</div>';
   app.innerHTML=`<div class="card quick"><h3>Sign in</h3>
@@ -197,7 +201,7 @@ function authScreen(msg){MODE=null;shell(false);document.getElementById('pill').
    <div class="saved" id="au-msg" style="color:var(--red)">${esc(msg||'')}</div>
    <button class="linkish" data-act="forgot" style="margin-top:4px">Forgot password?</button></div>
    <div class="card"><h3>Just looking?</h3><p class="meta">Try the app with made-up students. Nothing is saved to an account.</p><button data-act="demo">Try the demo</button></div>
-   <p class="meta">Not affiliated with or endorsed by PSIA-AASI.</p>`}
+   ${installCard()}<p class="meta">Not affiliated with or endorsed by PSIA-AASI.</p>`}
 const OLDKEYS={season:'skiGroupTracker.v1',regular:'clubGroupTracker.v1'};
 function importOld(o){let n=0;
   if(o&&Array.isArray(o.students)&&Array.isArray(o.logs)&&!o.groups){let g=S.groups.find(x=>x.type==='season');if(!g){g={id:uid(),name:'My Custom Club',type:'season'};S.groups.push(g)}
@@ -393,7 +397,7 @@ function rMore(){
    <label for="pf-name">Your name</label><input id="pf-name" value="${esc(S.profile.name)}">
    <label for="pf-res">Resorts you teach at (comma separated)</label><input id="pf-res" value="${esc(S.profile.resorts.join(', '))}">
    <div class="row" style="margin-top:10px"><button class="primary" data-act="save-profile">Save</button></div></div>
-  ${pass}<div class="card"><h3>Backup</h3><p class="meta">${MODE==='demo'?'Demo data lives only on this phone.':'Your data syncs to your account. Copy a spreadsheet any time.'}</p>
+  ${pass}${installCard()}<div class="card"><h3>Backup</h3><p class="meta">${MODE==='demo'?'Demo data lives only on this phone.':'Your data syncs to your account. Copy a spreadsheet any time.'}</p>
    <div class="row"><button data-act="copy-json">Copy full backup</button><button data-act="copy-csv">Copy as spreadsheet (CSV)</button></div><div class="saved" id="bk-msg"></div>
    <textarea id="bk-out" readonly style="min-height:70px;font-size:12px;margin-top:8px">${esc(JSON.stringify(S))}</textarea>
    <label for="bk-in">Restore from a backup</label><textarea id="bk-in" placeholder="Paste backup here"></textarea>
