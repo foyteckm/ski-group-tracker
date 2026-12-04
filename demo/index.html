@@ -90,7 +90,7 @@ ul.ticks{margin:8px 0 0;padding-left:20px}
 <button data-v="today">Today</button>
 <button data-v="groups">Groups</button>
 <button data-v="drills">Drills</button>
-<button data-v="more">More</button>
+<button data-v="more">Settings</button>
 </div></nav>
 <script>
 {
@@ -369,7 +369,7 @@ function installCard(open){if(matchMedia('(display-mode: standalone)').matches||
    <ol style="margin:8px 0 0;padding-left:20px">${s.map(x=>`<li>${x}</li>`).join('')}</ol>
    <p class="meta" style="margin-top:8px">No install needed to use it: a bookmark works too.</p></details>`}
 function rMore(){
-  head('More','Profile, backup and plans');
+  head('Settings','Profile, backup and plans');
   app.innerHTML=warn()+`<div class="card"><h3>Instructor</h3>
    <label for="pf-name">Your name</label><input id="pf-name" value="${esc(S.profile.name)}">
    <label for="pf-res">Resorts you teach at (comma separated)</label><input id="pf-res" value="${esc(S.profile.resorts.join(', '))}">

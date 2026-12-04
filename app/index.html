@@ -90,7 +90,7 @@ ul.ticks{margin:8px 0 0;padding-left:20px}
 <button data-v="today">Today</button>
 <button data-v="groups">Groups</button>
 <button data-v="drills">Drills</button>
-<button data-v="more">More</button>
+<button data-v="more">Settings</button>
 </div></nav>
 <script src="supabase.js"></script>
 <script>
@@ -399,7 +399,7 @@ function csv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const r=[['Da
   return [r[0],...r.slice(1).sort((a,b)=>String(a[0]).localeCompare(b[0]))].map(x=>x.map(q).join(',')).join('\n')}
 function planTxt(){if(!ACCT)return 'Checking…';if(ACCT.plan==='comp')return 'Free account (owner)';if(ACCT.plan==='season')return 'Season Pass'+(ACCT.season_end?' · active until '+fmt(ACCT.season_end):'');if(ACCT.plan==='demo')return 'Demo account';return 'Free trial'}
 function rMore(){
-  head('More','Account, profile and backup');
+  head('Settings','Account, profile and backup');
   const found=Object.entries(OLDKEYS).filter(([k,v])=>mget(v));
   const acct=MODE==='demo'?`<div class="card quick"><h3>Demo mode</h3><p class="meta">Made-up students, saved only on this phone.</p><div class="row"><button data-act="exit-demo">Exit demo</button></div></div>`
    :`<div class="card quick"><h3>Account</h3><p style="margin:4px 0">${esc(USER.email)}</p><p class="meta" style="margin:0">${esc(planTxt())} · ${esc(syncMsg||'')}</p>${syncErr?`<p class="meta" style="color:var(--red);margin:4px 0 0">Error: ${esc(syncErr)}</p>`:''}<div class="row" style="margin-top:10px"><button data-act="sync-now">Sync now</button><button data-act="signout">Sign out</button></div></div>
