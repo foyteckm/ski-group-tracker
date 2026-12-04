@@ -107,6 +107,7 @@ const SUGG=[
  [/carv|edg|arc|rail/,['Carved uphill arc','Railroad Track Turns','Sideslip w/ Edge Set','Outside ski J-turn','Javelin','Dynamic Large Radius Turns','Dynamic Parallel Turns']],
  [/powder|ungroom|crud|variable|off.?piste|tree|chop|deep/,['Large Radius Parallel Turn in Ungroomed Snow','Short Radius Parallel Turns in Ungroomed Snow','Variable Speed Turns in Ungroomed Snow','Hop Turns','Funnel in Ungroomed Snow','Medium-Short-Medium Radius Turns in Ungroomed Snow','Large Radius Turns in Ungroomed Snow']],
  [/mogul|bump/,['Pivot Slips','Short Radius Turns in Moguls or Ungroomed Snow','Hockey Stop','Dynamic Short Radius Turns in Moguls','Short Swing Turns in Moguls']],
+ [/dynamic|athletic|aggressive|energ|powerful/,['Dynamic Parallel Turns','Hop Turns','Straight run leaper','Dynamic Large Radius Turns','Short turn Leapers']],
  [/short|quick|tight|narrow/,['Short Radius Turn','Short-Medium-Short Radius Turns','Short Radius Turns with a Lane Change','Short Swing Turns','Dynamic Short Radius Turns','Short turn Leapers']],
  [/long|large|big|\bgs\b|giant|cruis/,['Large Radius Parallel Turns','Dynamic Large Radius Turns','Medium-Short-Medium Radius Turns']],
  [/parallel|wedge|pizza|match|christie|stem/,['Wedge Christie Turns','Basic Parallel Turns','Wedge Change-up','Step into Fall Line','Stem Christie']],
@@ -118,7 +119,8 @@ const SUGG=[
  [/skat|flat|cat.?track/,['Skating - Flat terrain','Skating - Down the Hill']],
  [/beginner|first|basic|green/,['Wedge Turns','Wedge Christie Turns','Basic Parallel Turns','Guided uphill arc']]
 ];
-const suggest=(goal,have)=>{const g=low(goal),out=[];SUGG.forEach(([re,list])=>{if(re.test(g))list.forEach(d=>{if(!out.includes(d)&&!have.includes(d))out.push(d)})});return out.slice(0,5)};
+/* Split a goal into its parts: building blocks for each part first (taking turns), then activities that combine the parts (e.g. dynamic + short radius -> Dynamic Short Radius Turns). */
+const suggest=(goal,have)=>{const g=low(goal),M=SUGG.filter(([re])=>re.test(g));const ok=d=>!have.includes(d);const combo=M.length>1?[...new Set(M.flatMap(([,l])=>l))].filter(d=>ok(d)&&M.filter(([re])=>re.test(low(d))).length>1).slice(0,2):[];const blocks=[],L=M.map(([,l])=>l.filter(d=>ok(d)&&!combo.includes(d)));for(let i=0;L.some(l=>i<l.length);i++)L.forEach(l=>{if(l[i]&&!blocks.includes(l[i]))blocks.push(l[i])});return blocks.slice(0,5-combo.length).concat(combo)};
 
 const SNOW=['Groomed','Variable','Powder','Crud','Moguls'],TERR=['Green','Blue','Black','Expert'];
 const MARK={Green:'<b style="color:#1d8a3e">●</b> ',Blue:'<b style="color:#0b5cad">■</b> ',Black:'<b>◆</b> ',Expert:'<b>◆◆</b> '};
