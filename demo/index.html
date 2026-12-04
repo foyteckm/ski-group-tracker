@@ -347,6 +347,10 @@ function csv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const r=[['Da
   S.logs.forEach(l=>{const s=stu(l.sid);r.push([l.date,(grp(s&&s.gid)||{}).name,l.resort,s?s.name:'?',(l.conds||[]).join('; '),s?s.goals.join('; '):'',l.note])});
   S.drop.forEach(d=>d.skiers.forEach(s=>r.push([d.date,(grp(d.gid)||{}).name,d.resort,s.name,d.conds.join('; '),s.goals,s.comment])));
   return [r[0],...r.slice(1).sort((a,b)=>String(a[0]).localeCompare(b[0]))].map(x=>x.map(q).join(',')).join('\n')}
+function installCard(){if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)return '';return `<details class="card"><summary>Add this app to your Home Screen</summary>
+   <p style="margin:8px 0 4px"><b>iPhone (Safari)</b></p><ol style="margin:0;padding-left:20px"><li>Tap Share (square with an arrow). On iOS 26, tap ⋯ first, then Share.</li><li>Scroll down and tap Add to Home Screen. On iOS 26 it may be under View More.</li><li>Not in the list? Tap Edit Actions and turn it on.</li><li>Tap Add.</li></ol>
+   <p style="margin:10px 0 4px"><b>Android (Chrome)</b></p><ol style="margin:0;padding-left:20px"><li>Tap ⋮ at the top right.</li><li>Tap Add to Home screen or Install app.</li></ol>
+   <p class="meta" style="margin-top:8px">Opened from Messages, Gmail or Facebook? Open the link in Safari or Chrome first.</p></details>`}
 function rMore(){
   head('More','Profile, backup and plans');
   app.innerHTML=warn()+`<div class="card"><h3>Instructor</h3>
@@ -363,7 +367,7 @@ function rMore(){
    <div class="row" style="margin-top:8px"><button data-act="restore">${armed==='restore'?'Tap again to replace all data':'Restore'}</button></div><div class="saved" id="rs-msg"></div></div>
   <div class="card"><h3>Demo data</h3><p class="meta">All students and notes here are made up.</p>
    <div class="row"><button data-act="reset">${armed==='reset'?'Tap again: reload sample data':'Reset to sample data'}</button><button class="danger" data-act="blank">${armed==='blank'?'Tap again: erase everything':'Start empty'}</button></div></div>
-  <p class="meta">PSIA-AASI activity names reference the National Alpine Activities List. Not affiliated with or endorsed by PSIA-AASI.</p>`+flashEl();
+  ${installCard()}<p class="meta">PSIA-AASI activity names reference the National Alpine Activities List. Not affiliated with or endorsed by PSIA-AASI.</p>`+flashEl();
 }
 async function copyTxt(txt){const el=document.getElementById('bk-msg');try{await navigator.clipboard.writeText(txt);el.textContent='Copied.'}catch(e){const t=document.getElementById('bk-out');t.value=txt;t.select();el.textContent='Copy blocked. Text is selected: copy it by hand.'}}
 

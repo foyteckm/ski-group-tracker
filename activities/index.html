@@ -46,6 +46,11 @@ input{font:16px Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg)
 <div class="sign"><div class="wrap" id="hd"></div></div>
 <div class="wrap" id="app"></div>
 <script>
+function installCard(){if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)return '';return `<details class="card" style="margin-top:20px"><summary>Add this app to your Home Screen</summary>
+   <p style="margin:8px 0 4px"><b>iPhone (Safari)</b></p><ol style="margin:0;padding-left:20px"><li>Tap Share (square with an arrow). On iOS 26, tap ⋯ first, then Share.</li><li>Scroll down and tap Add to Home Screen. On iOS 26 it may be under View More.</li><li>Not in the list? Tap Edit Actions and turn it on.</li><li>Tap Add.</li></ol>
+   <p style="margin:10px 0 4px"><b>Android (Chrome)</b></p><ol style="margin:0;padding-left:20px"><li>Tap ⋮ at the top right.</li><li>Tap Add to Home screen or Install app.</li></ol>
+   <p class="meta" style="margin-top:8px">Opened from Messages, Gmail or Facebook? Open the link in Safari or Chrome first.</p></details>`}
+
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
@@ -64,7 +69,7 @@ async function unlock(code){
 function lock(){
   $('#hd').innerHTML='<h1>PSIA Activities</h1><div class="sub">National Alpine Activities List</div>';
   $('#app').innerHTML=`<h2>Enter code</h2><p>Type your group code once. After that the app opens straight to the list, even with no signal.</p>
-  <form id="f"><input id="c" autocomplete="off" autocapitalize="none" placeholder="Code"><div class="msg" id="m"></div><button class="primary" style="width:100%">Unlock</button></form>`;
+  <form id="f"><input id="c" autocomplete="off" autocapitalize="none" placeholder="Code"><div class="msg" id="m"></div><button class="primary" style="width:100%">Unlock</button></form>${installCard()}`;
   $('#f').onsubmit=async e=>{e.preventDefault();const c=$('#c').value;$('#m').textContent='Unlocking…';
     try{await unlock(c);set('psia-code',c.trim().toLowerCase());route()}catch(err){$('#m').textContent='Wrong code, or no signal. Check the code and try again.'}};
 }
