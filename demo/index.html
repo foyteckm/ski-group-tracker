@@ -347,10 +347,26 @@ function csv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const r=[['Da
   S.logs.forEach(l=>{const s=stu(l.sid);r.push([l.date,(grp(s&&s.gid)||{}).name,l.resort,s?s.name:'?',(l.conds||[]).join('; '),s?s.goals.join('; '):'',l.note])});
   S.drop.forEach(d=>d.skiers.forEach(s=>r.push([d.date,(grp(d.gid)||{}).name,d.resort,s.name,d.conds.join('; '),s.goals,s.comment])));
   return [r[0],...r.slice(1).sort((a,b)=>String(a[0]).localeCompare(b[0]))].map(x=>x.map(q).join(',')).join('\n')}
-function installCard(){if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)return '';return `<details class="card"><summary>Add this app to your Home Screen</summary>
-   <p style="margin:8px 0 4px"><b>iPhone (Safari)</b></p><ol style="margin:0;padding-left:20px"><li>Tap Share (square with an arrow). On iOS 26, tap ⋯ first, then Share.</li><li>Scroll down and tap Add to Home Screen. On iOS 26 it may be under View More.</li><li>Not in the list? Tap Edit Actions and turn it on.</li><li>Tap Add.</li></ol>
-   <p style="margin:10px 0 4px"><b>Android (Chrome)</b></p><ol style="margin:0;padding-left:20px"><li>Tap ⋮ at the top right.</li><li>Tap Add to Home screen or Install app.</li></ol>
-   <p class="meta" style="margin-top:8px">Opened from Messages, Gmail or Facebook? Open the link in Safari or Chrome first.</p></details>`}
+let BIP=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();BIP=e;document.querySelectorAll('.inst-btn').forEach(b=>b.style.display='')});
+addEventListener('appinstalled',()=>document.querySelectorAll('.inst-card').forEach(c=>c.remove()));
+document.addEventListener('click',e=>{if(e.target.closest('.inst-btn')&&BIP){BIP.prompt();BIP.userChoice.then(()=>{BIP=null})}});
+function installCard(open){if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)return '';
+ const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),and=/Android/.test(ua),
+  inapp=/FBAN|FBAV|Instagram|Line\/|Twitter|LinkedInApp|Snapchat|GSA\/|; wv\)/.test(ua);let s;
+ if(ios&&inapp)s=['You opened this inside another app, which can\'t install it.','Tap ⋯ or the compass icon and choose Open in Safari.','Then follow the steps shown there.'];
+ else if(ios&&/CriOS|EdgiOS|FxiOS/.test(ua))s=['Tap Share (square with an arrow) in the address bar or menu.','Tap Add to Home Screen.','Tap Add.','Not there? Open this page in Safari instead.'];
+ else if(ios)s=['Tap Share (square with an arrow). On iOS 26, tap ⋯ first, then Share.','Tap Add to Home Screen. Scroll down or tap View More if you don\'t see it.','Tap Add.'];
+ else if(and&&inapp)s=['You opened this inside another app, which can\'t install it.','Tap ⋮ and choose Open in Chrome (or Open in browser).','Then follow the steps shown there.'];
+ else if(and&&/SamsungBrowser/.test(ua))s=['Tap ≡ at the bottom right.','Tap Add page to, then Home screen.'];
+ else if(and&&/Firefox/.test(ua))s=['Tap ⋮.','Tap Add to Home screen (or Install).'];
+ else if(and)s=['Tap ⋮ at the top right.','Tap Add to Home screen or Install app.'];
+ else if(/Edg\/|Chrome\//.test(ua))s=['Click the install icon at the right end of the address bar.'];
+ else if(/Safari/.test(ua))s=['Click File, then Add to Dock.'];
+ else s=['Bookmark this page.'];
+ return `<details class="card inst-card" ${open?'open':''}><summary>Add this app to your Home Screen</summary>
+   <button class="primary inst-btn" style="margin:8px 0;${BIP?'':'display:none'}">Install app</button>
+   <ol style="margin:8px 0 0;padding-left:20px">${s.map(x=>`<li>${x}</li>`).join('')}</ol>
+   <p class="meta" style="margin-top:8px">No install needed to use it: a bookmark works too.</p></details>`}
 function rMore(){
   head('More','Profile, backup and plans');
   app.innerHTML=warn()+`<div class="card"><h3>Instructor</h3>

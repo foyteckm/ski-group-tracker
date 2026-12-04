@@ -46,10 +46,26 @@ input{font:16px Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg)
 <div class="sign"><div class="wrap" id="hd"></div></div>
 <div class="wrap" id="app"></div>
 <script>
-function installCard(){if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)return '';return `<details class="card" style="margin-top:20px"><summary>Add this app to your Home Screen</summary>
-   <p style="margin:8px 0 4px"><b>iPhone (Safari)</b></p><ol style="margin:0;padding-left:20px"><li>Tap Share (square with an arrow). On iOS 26, tap ⋯ first, then Share.</li><li>Scroll down and tap Add to Home Screen. On iOS 26 it may be under View More.</li><li>Not in the list? Tap Edit Actions and turn it on.</li><li>Tap Add.</li></ol>
-   <p style="margin:10px 0 4px"><b>Android (Chrome)</b></p><ol style="margin:0;padding-left:20px"><li>Tap ⋮ at the top right.</li><li>Tap Add to Home screen or Install app.</li></ol>
-   <p class="meta" style="margin-top:8px">Opened from Messages, Gmail or Facebook? Open the link in Safari or Chrome first.</p></details>`}
+let BIP=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();BIP=e;document.querySelectorAll('.inst-btn').forEach(b=>b.style.display='')});
+addEventListener('appinstalled',()=>document.querySelectorAll('.inst-card').forEach(c=>c.remove()));
+document.addEventListener('click',e=>{if(e.target.closest('.inst-btn')&&BIP){BIP.prompt();BIP.userChoice.then(()=>{BIP=null})}});
+function installCard(open){if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)return '';
+ const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),and=/Android/.test(ua),
+  inapp=/FBAN|FBAV|Instagram|Line\/|Twitter|LinkedInApp|Snapchat|GSA\/|; wv\)/.test(ua);let s;
+ if(ios&&inapp)s=['You opened this inside another app, which can\'t install it.','Tap ⋯ or the compass icon and choose Open in Safari.','Then follow the steps shown there.'];
+ else if(ios&&/CriOS|EdgiOS|FxiOS/.test(ua))s=['Tap Share (square with an arrow) in the address bar or menu.','Tap Add to Home Screen.','Tap Add.','Not there? Open this page in Safari instead.'];
+ else if(ios)s=['Tap Share (square with an arrow). On iOS 26, tap ⋯ first, then Share.','Tap Add to Home Screen. Scroll down or tap View More if you don\'t see it.','Tap Add.'];
+ else if(and&&inapp)s=['You opened this inside another app, which can\'t install it.','Tap ⋮ and choose Open in Chrome (or Open in browser).','Then follow the steps shown there.'];
+ else if(and&&/SamsungBrowser/.test(ua))s=['Tap ≡ at the bottom right.','Tap Add page to, then Home screen.'];
+ else if(and&&/Firefox/.test(ua))s=['Tap ⋮.','Tap Add to Home screen (or Install).'];
+ else if(and)s=['Tap ⋮ at the top right.','Tap Add to Home screen or Install app.'];
+ else if(/Edg\/|Chrome\//.test(ua))s=['Click the install icon at the right end of the address bar.'];
+ else if(/Safari/.test(ua))s=['Click File, then Add to Dock.'];
+ else s=['Bookmark this page.'];
+ return `<details class="card inst-card" style="margin-top:20px" ${open?'open':''}><summary>Add this app to your Home Screen</summary>
+   <button class="primary inst-btn" style="margin:8px 0;${BIP?'':'display:none'}">Install app</button>
+   <ol style="margin:8px 0 0;padding-left:20px">${s.map(x=>`<li>${x}</li>`).join('')}</ol>
+   <p class="meta" style="margin-top:8px">No install needed to use it: a bookmark works too.</p></details>`}
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -69,7 +85,7 @@ async function unlock(code){
 function lock(){
   $('#hd').innerHTML='<h1>PSIA Activities</h1><div class="sub">National Alpine Activities List</div>';
   $('#app').innerHTML=`<h2>Enter code</h2><p>Type your group code once. After that the app opens straight to the list, even with no signal.</p>
-  <form id="f"><input id="c" autocomplete="off" autocapitalize="none" placeholder="Code"><div class="msg" id="m"></div><button class="primary" style="width:100%">Unlock</button></form>${installCard()}`;
+  <form id="f"><input id="c" autocomplete="off" autocapitalize="none" placeholder="Code"><div class="msg" id="m"></div><button class="primary" style="width:100%">Unlock</button></form>${installCard(true)}`;
   $('#f').onsubmit=async e=>{e.preventDefault();const c=$('#c').value;$('#m').textContent='Unlocking…';
     try{await unlock(c);set('psia-code',c.trim().toLowerCase());route()}catch(err){$('#m').textContent='Wrong code, or no signal. Check the code and try again.'}};
 }
@@ -105,7 +121,7 @@ function detail(id){
   $('#app').innerHTML=(a.video?`<a class="btn primary vid" href="${esc(a.video)}" target="_blank" rel="noopener">▶ Watch demo video</a>`:'<p class="soon">Video coming soon (per PSIA).</p>')
    +sec('Terrain / conditions',a.terrain)+sec('Activity description',a.description)+sec('Ski performance',a.ski)+sec('Body performance',a.body)+sec('Fundamental focus',a.focus)+sec('Speed',a.speed)
    +`<div class="nav"><button ${prev?`data-id="${prev.id}"`:'disabled'}>← Previous</button><button ${next?`data-id="${next.id}"`:'disabled'}>Next →</button></div>
-   <p class="foot">Source: PSIA-AASI National Alpine Activities List v1.2a. Videos need signal.</p>`;
+   ${installCard()}<p class="foot">Source: PSIA-AASI National Alpine Activities List v1.2a. Videos need signal.</p>`;
   $('#app').querySelectorAll('.nav button[data-id]').forEach(b=>b.onclick=()=>location.replace('#a/'+b.dataset.id));
   scrollTo(0,0);
 }

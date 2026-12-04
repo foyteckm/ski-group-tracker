@@ -188,10 +188,26 @@ function fixDay(){if(!S.day)S.day={date:today(),conds:[],gid:(S.groups[0]||{}).i
 function startDemo(){MODE='demo';USER=null;KEY='skiCoach.demo';mset('skiCoach.mode','demo');S=loadLocal()||sample();fixDay();save('',true);document.getElementById('pill').hidden=false;setSync('');shell(true);view='today';render()}
 function startUser(u){MODE='user';USER=u;KEY='skiCoach.u.'+u.id;mset('skiCoach.mode','user');S=loadLocal()||blank({name:'',resorts:['Breckenridge','Vail','Keystone','Beaver Creek']});dirty=!!mget(KEY+'.dirty');fixDay();save('',true);document.getElementById('pill').hidden=true;shell(true);view=(S.students.length||S.drop.length)?'today':'more';render();pull()}
 function shell(on){document.querySelector('.nav').style.display=on?'':'none'}
-function installCard(){if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)return '';return `<details class="card"><summary>Add this app to your Home Screen</summary>
-   <p style="margin:8px 0 4px"><b>iPhone (Safari)</b></p><ol style="margin:0;padding-left:20px"><li>Tap Share (square with an arrow). On iOS 26, tap ⋯ first, then Share.</li><li>Scroll down and tap Add to Home Screen. On iOS 26 it may be under View More.</li><li>Not in the list? Tap Edit Actions and turn it on.</li><li>Tap Add.</li></ol>
-   <p style="margin:10px 0 4px"><b>Android (Chrome)</b></p><ol style="margin:0;padding-left:20px"><li>Tap ⋮ at the top right.</li><li>Tap Add to Home screen or Install app.</li></ol>
-   <p class="meta" style="margin-top:8px">Opened from Messages, Gmail or Facebook? Open the link in Safari or Chrome first.</p></details>`}
+let BIP=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();BIP=e;document.querySelectorAll('.inst-btn').forEach(b=>b.style.display='')});
+addEventListener('appinstalled',()=>document.querySelectorAll('.inst-card').forEach(c=>c.remove()));
+document.addEventListener('click',e=>{if(e.target.closest('.inst-btn')&&BIP){BIP.prompt();BIP.userChoice.then(()=>{BIP=null})}});
+function installCard(open){if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)return '';
+ const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),and=/Android/.test(ua),
+  inapp=/FBAN|FBAV|Instagram|Line\/|Twitter|LinkedInApp|Snapchat|GSA\/|; wv\)/.test(ua);let s;
+ if(ios&&inapp)s=['You opened this inside another app, which can\'t install it.','Tap ⋯ or the compass icon and choose Open in Safari.','Then follow the steps shown there.'];
+ else if(ios&&/CriOS|EdgiOS|FxiOS/.test(ua))s=['Tap Share (square with an arrow) in the address bar or menu.','Tap Add to Home Screen.','Tap Add.','Not there? Open this page in Safari instead.'];
+ else if(ios)s=['Tap Share (square with an arrow). On iOS 26, tap ⋯ first, then Share.','Tap Add to Home Screen. Scroll down or tap View More if you don\'t see it.','Tap Add.'];
+ else if(and&&inapp)s=['You opened this inside another app, which can\'t install it.','Tap ⋮ and choose Open in Chrome (or Open in browser).','Then follow the steps shown there.'];
+ else if(and&&/SamsungBrowser/.test(ua))s=['Tap ≡ at the bottom right.','Tap Add page to, then Home screen.'];
+ else if(and&&/Firefox/.test(ua))s=['Tap ⋮.','Tap Add to Home screen (or Install).'];
+ else if(and)s=['Tap ⋮ at the top right.','Tap Add to Home screen or Install app.'];
+ else if(/Edg\/|Chrome\//.test(ua))s=['Click the install icon at the right end of the address bar.'];
+ else if(/Safari/.test(ua))s=['Click File, then Add to Dock.'];
+ else s=['Bookmark this page.'];
+ return `<details class="card inst-card" ${open?'open':''}><summary>Add this app to your Home Screen</summary>
+   <button class="primary inst-btn" style="margin:8px 0;${BIP?'':'display:none'}">Install app</button>
+   <ol style="margin:8px 0 0;padding-left:20px">${s.map(x=>`<li>${x}</li>`).join('')}</ol>
+   <p class="meta" style="margin-top:8px">No install needed to use it: a bookmark works too.</p></details>`}
 function authScreen(msg){MODE=null;shell(false);document.getElementById('pill').hidden=true;setSync('');
   hdr.innerHTML='<h1>Welcome</h1><div class="sub">Track your groups all season. Synced on every device.</div>';
   app.innerHTML=`<div class="card quick"><h3>Sign in</h3>
@@ -201,7 +217,7 @@ function authScreen(msg){MODE=null;shell(false);document.getElementById('pill').
    <div class="saved" id="au-msg" style="color:var(--red)">${esc(msg||'')}</div>
    <button class="linkish" data-act="forgot" style="margin-top:4px">Forgot password?</button></div>
    <div class="card"><h3>Just looking?</h3><p class="meta">Try the app with made-up students. Nothing is saved to an account.</p><button data-act="demo">Try the demo</button></div>
-   ${installCard()}<p class="meta">Not affiliated with or endorsed by PSIA-AASI.</p>`}
+   ${installCard(true)}<p class="meta">Not affiliated with or endorsed by PSIA-AASI.</p>`}
 const OLDKEYS={season:'skiGroupTracker.v1',regular:'clubGroupTracker.v1'};
 function importOld(o){let n=0;
   if(o&&Array.isArray(o.students)&&Array.isArray(o.logs)&&!o.groups){let g=S.groups.find(x=>x.type==='season');if(!g){g={id:uid(),name:'My Custom Club',type:'season'};S.groups.push(g)}
