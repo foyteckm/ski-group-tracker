@@ -1,0 +1,21 @@
+# Club Groups (ski instructor app)
+
+Owner: Mark, PSIA alpine instructor (Breckenridge). Static PWA on GitHub Pages: https://foyteckm.github.io/ski-group-tracker/
+
+## Layout
+- `app/` – **Club Groups** (the live product). Single file `app/index.html` (HTML+CSS+JS inline). Supabase sign-in + sync (`SB_URL`/`SB_KEY` publishable key at top of script). Demo mode = "Try the demo" button with fictional sample data.
+- `app/sw.js` – offline cache. **Bump the `ski-coach-app-vN` cache name on every change** or phones keep the old copy.
+- `app/supabase.js` – vendored @supabase/supabase-js UMD.
+- `demo/` – standalone demo (no login). Keep in sync with app UI changes; bump `ski-coach-demo-vN`.
+- `activities/` – PSIA activities reference app (in use; text encrypted in `activities.enc.json`).
+- `index.html`, `club/` (root) – retired original apps. Don't delete without asking.
+
+## Data model (app)
+One JSON doc per user in Supabase `app_state.data`: `groups` (type `season` = Custom club, `dropin` = Regular club), `students` (custom club: goals[], plan[{goal,drill}]), `logs` (custom club entries: date, resort, conds, note), `drop` (regular club days: skiers[{name,goals,comment}], day comment), `cues`, `profile`. `accounts` table holds plan (trial|season|comp|demo).
+
+## Rules from Mark
+- KISS. Don't add fields/features he didn't ask for.
+- Drills/activities: only names from the PSIA-AASI National Alpine Activities List v1.2a (`ACTS` list). No PSIA description text in the app.
+- No 1–5 ratings. Regular club has no resort (Breckenridge only). Custom club has resort per day.
+- Never put real student names/notes in the repo (it's public).
+- Instructions to Mark: short, numbered, non-contradictory.
