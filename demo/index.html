@@ -355,7 +355,7 @@ function installCard(open){if(matchMedia('(display-mode: standalone)').matches||
   inapp=/FBAN|FBAV|Instagram|Line\/|Twitter|LinkedInApp|Snapchat|GSA\/|; wv\)/.test(ua);let s;
  if(ios&&inapp)s=['You opened this inside another app, which can\'t install it.','Tap ⋯ or the compass icon and choose Open in Safari.','Then follow the steps shown there.'];
  else if(ios&&/CriOS|EdgiOS|FxiOS/.test(ua))s=['Tap Share (square with an arrow) in the address bar or menu.','Tap Add to Home Screen.','Tap Add.','Not there? Open this page in Safari instead.'];
- else if(ios)s=['Tap Share (square with an arrow). On iOS 26, tap ⋯ first, then Share.','Tap Add to Home Screen. Scroll down or tap View More if you don\'t see it.','Tap Add.'];
+ else if(ios)s=['Tap Share (square with an arrow). On iOS 26, tap ⋯ first, then Share.','Tap Add to Home Screen. Scroll down or tap View More if you don\'t see it.','Turn on Open as Web App if you see it, then tap Add.'];
  else if(and&&inapp)s=['You opened this inside another app, which can\'t install it.','Tap ⋮ and choose Open in Chrome (or Open in browser).','Then follow the steps shown there.'];
  else if(and&&/SamsungBrowser/.test(ua))s=['Tap ≡ at the bottom right.','Tap Add page to, then Home screen.'];
  else if(and&&/Firefox/.test(ua))s=['Tap ⋮.','Tap Add to Home screen (or Install).'];
