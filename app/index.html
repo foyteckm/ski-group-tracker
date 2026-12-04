@@ -67,7 +67,7 @@ label{font-size:14px;color:var(--mut);display:block;margin:10px 0 4px}
 .newe{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
 .lv{font:700 13px Inter,system-ui,sans-serif;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin:20px 0 6px}
 .item{display:block;width:100%;text-align:left;padding:12px 14px;height:auto;margin:6px 0;border-radius:12px}
-.linkish{background:none;border:0;padding:0;min-height:0;color:var(--blue);font-weight:600}
+.linkish{background:none;border:0;padding:0;min-height:0;color:var(--blue);font-weight:600;text-align:left}
 .nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:8px max(12px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
 .nav .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .nav button{padding:0 4px;font-size:14px}
@@ -196,7 +196,7 @@ function installCard(open){if(matchMedia('(display-mode: standalone)').matches||
   inapp=/FBAN|FBAV|Instagram|Line\/|Twitter|LinkedInApp|Snapchat|GSA\/|; wv\)/.test(ua);let s;
  if(ios&&inapp)s=['You opened this inside another app, which can\'t install it.','Tap ⋯ or the compass icon and choose Open in Safari.','Then follow the steps shown there.'];
  else if(ios&&/CriOS|EdgiOS|FxiOS/.test(ua))s=['Tap Share (square with an arrow) in the address bar or menu.','Tap Add to Home Screen.','Tap Add.','Not there? Open this page in Safari instead.'];
- else if(ios)s=['Tap Share (square with an arrow). On iOS 26, tap ⋯ first, then Share.','Tap Add to Home Screen. Scroll down or tap View More if you don\'t see it.','Turn on Open as Web App if you see it, then tap Add.'];
+ else if(ios)s=['Use the Safari app itself. If you tapped a link inside another app (Messages, Mail, Claude), tap Share, then Open in Safari first.','Tap Share (square with an arrow). On iOS 26, tap ⋯ first, then Share.','Tap Add to Home Screen. Scroll down or tap View More if you don\'t see it.','Turn on Open as Web App if you see it, then tap Add.'];
  else if(and&&inapp)s=['You opened this inside another app, which can\'t install it.','Tap ⋮ and choose Open in Chrome (or Open in browser).','Then follow the steps shown there.'];
  else if(and&&/SamsungBrowser/.test(ua))s=['Tap ≡ at the bottom right.','Tap Add page to, then Home screen.'];
  else if(and&&/Firefox/.test(ua))s=['Tap ⋮.','Tap Add to Home screen (or Install).'];
