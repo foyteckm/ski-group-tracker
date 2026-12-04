@@ -94,6 +94,7 @@ ul.ticks{margin:8px 0 0;padding-left:20px}
 </div></nav>
 <script src="supabase.js"></script>
 <script>
+const VENMO='cap6consulting',PRICE=20,STRIPE_LINK='https://buy.stripe.com/00w6oIeWS7Eidyq1Se0gw00';// STRIPE_LINK: Stripe Payment Link URL. Empty = Venmo with manual unlock.
 {
 const SB_URL='https://nchythluvlleitanwcis.supabase.co',SB_KEY='sb_publishable_qOYn7LEitWPcDWhZZ1Cp6A_4EaNkP46';
 const mget=k=>{try{return localStorage.getItem(k)}catch(e){return null}},mset=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
@@ -407,9 +408,9 @@ function rMore(){
    ${found.map(([k,v])=>`<div class="row" style="margin-top:6px"><button class="primary" data-imp="${v}">Import ${k==='season'?'Ski Group (custom club)':'Club Group (regular club)'} found on this phone</button></div>`).join('')}
    <label for="imp-in">Or paste a backup from an old app (its Backup tab → Copy full backup)</label><textarea id="imp-in" placeholder="Paste backup here"></textarea>
    <div class="row" style="margin-top:8px"><button data-act="imp-paste">Import pasted backup</button></div><div class="saved" id="imp-msg"></div></div>`;
-  const pass=(MODE==='demo'||(ACCT&&ACCT.plan!=='comp'))?`<div class="card price"><h3>Season Pass</h3><p style="margin:6px 0">One payment covers the whole ski season (6 months).</p>
+  const pass=(MODE==='demo'||(ACCT&&ACCT.plan!=='comp'&&ACCT.plan!=='season'))?`<div class="card price"><h3>Season Pass</h3><p style="margin:6px 0">One payment covers the whole ski season (6 months).</p>
    <ul class="ticks"><li>Unlimited groups and students</li><li>Custom club and regular club groups</li><li>Goals, PSIA activity plans, notes</li><li>Your own cues for every activity</li><li>Share progress reports with students</li><li>Synced on phone, tablet and laptop</li><li>Works offline on the hill</li></ul>
-   <div class="row" style="margin-top:12px"><button class="primary" data-act="buy">Get the Season Pass</button></div><div class="saved" id="buy-msg"></div></div>`:'';
+   <div class="row" style="margin-top:12px"><button class="primary" data-act="buy">${STRIPE_LINK?`Get the Season Pass · $${PRICE}`:`Pay $${PRICE} with Venmo`}</button></div><p class="meta" style="margin:8px 0 0">${STRIPE_LINK?'Card or Apple Pay. Your pass turns on as soon as you pay.':`Pays @${VENMO}. Your account email goes in the note. Your pass is turned on within a day.`}</p><div class="saved" id="buy-msg"></div></div>`:'';
   app.innerHTML=warn()+acct+`<div class="card"><h3>Instructor</h3>
    <label for="pf-name">Your name</label><input id="pf-name" value="${esc(S.profile.name)}">
    <label for="pf-res">Resorts you teach at (comma separated)</label><input id="pf-res" value="${esc(S.profile.resorts.join(', '))}">
@@ -470,7 +471,7 @@ document.addEventListener('click',e=>{
     case 'share':{const t=report(s);if(navigator.share){navigator.share({title:s.name+' progress',text:t}).catch(()=>{})}else{navigator.clipboard.writeText(t).then(()=>{flash='Report copied. Paste it into a text or email.';render()},()=>{flash='Sharing not available here.';render()})}break}
     case 'save-cue':{const t=val('cue').trim();if(t)S.cues[drill]=t;else delete S.cues[drill];save('Cues saved');render();break}
     case 'save-profile':S.profile.name=val('pf-name').trim()||'Instructor';S.profile.resorts=val('pf-res').split(',').map(x=>x.trim()).filter(Boolean);if(!S.profile.resorts.length)S.profile.resorts=['Home mountain'];if(!S.profile.resorts.includes(S.day.resort))S.day.resort=S.profile.resorts[0];save('Profile saved');render();break;
-    case 'buy':document.getElementById('buy-msg').textContent='Demo only. Checkout opens here in the full version.';break;
+    case 'buy':if(MODE==='demo'){document.getElementById('buy-msg').textContent='Create an account first, then pay from Settings.';break}location.href=STRIPE_LINK?STRIPE_LINK+'?client_reference_id='+USER.id+'&prefilled_email='+encodeURIComponent(USER.email):'https://venmo.com/?txn=pay&recipients='+VENMO+'&amount='+PRICE+'&note='+encodeURIComponent('Club Groups Season Pass '+USER.email);break;
     case 'copy-json':copyTxt(JSON.stringify(S));break;
     case 'copy-csv':copyTxt(csv());break;
     case 'restore':{const t=val('bk-in').trim(),m=document.getElementById('rs-msg');if(!t){m.textContent='Paste a backup first.';break}if(prev!=='restore'){armed='restore';render();document.getElementById('bk-in').value=t;break}
