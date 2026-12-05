@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Teach 4–9">
+<meta name="theme-color" content="#0b4f9c">
+<title>Teaching Levels 4–9</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday field tool, used on the chairlift with gloves half off
+   IDEA trail signage: blue-square band, white condensed lettering, green/blue/black marks
+   PICTURE the level picker of trail signs; each objective a card you can star and annotate
+   COLOUR snow white, ink #0d1b2a, trail blue #0b4f9c, green #1d8a3e, accent red #d7263d
+   LAYOUT blue sign header, content max 720px, fixed bottom tab bar; same on laptop */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1320);--ink:light-dark(#0d1b2a,#e8eef6);--mut:light-dark(#5a6878,#9aa8b8);--line:light-dark(#dbe2ea,#25324a);--card:light-dark(#f4f7fb,#131d2e);--blue:light-dark(#0b4f9c,#3d8ae0);--sign:#0b4f9c;--green:light-dark(#1d8a3e,#3fbf68);--red:light-dark(#d7263d,#ff5a6e);--k:light-dark(#0d1b2a,#e8eef6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.wrap{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.sign{background:var(--sign);color:#fff;padding-top:calc(env(safe-area-inset-top,0px) + 16px);padding-bottom:14px}
+.sign h1{font-size:34px}.sub{font-size:14px;opacity:.85}
+.back{color:#fff;background:none;border:0;font:600 15px Inter,sans-serif;padding:0 0 6px;cursor:pointer;min-height:32px}
+button,.btn{font:600 15px Inter,system-ui,sans-serif;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px;padding:0 14px;cursor:pointer}
+button:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+input,textarea,select{font:16px Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+textarea{min-height:70px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.lvbtn{display:flex;width:100%;text-align:left;align-items:center;gap:14px;padding:12px 14px;height:auto;margin:8px 0}
+.lvbtn b{font:700 30px "Barlow Condensed",sans-serif;width:1.1em}
+.lvbtn span{display:block;font-weight:600}.lvbtn small{display:block;font:400 13px Inter,sans-serif;color:var(--mut)}
+.ico{width:26px;height:26px;flex:none;color:var(--k)}
+.meta{font-size:13px;color:var(--mut)}
+h2{font-size:26px;margin:20px 0 8px}
+.ob{padding:0;overflow:hidden}
+.ob>button.hd{display:flex;width:100%;text-align:left;gap:10px;align-items:flex-start;border:0;border-radius:0;background:none;padding:14px;height:auto;font-weight:600}
+.ob .n{font:700 22px "Barlow Condensed",sans-serif;color:var(--red);width:1.2em;flex:none;line-height:1.1}
+.ob .tt{flex:1}.ob .tt small{display:block;font:400 13px Inter,sans-serif;color:var(--mut);margin-top:2px}
+.star{flex:none;font-size:22px;line-height:1;color:var(--mut)}.star.on{color:#e8a400}
+.bd{padding:0 14px 14px 46px}
+.ln{margin:8px 0}.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;margin-right:6px;background:var(--bg);border:1px solid var(--line)}
+.key{margin-top:10px;padding:10px 12px;border-left:4px solid var(--blue);background:var(--bg);border-radius:0 8px 8px 0}
+.acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.acts button{min-height:38px;font-size:14px}
+.note{margin-top:10px;padding:10px 12px;background:var(--bg);border:1px dashed var(--line);border-radius:10px;font-size:15px;white-space:pre-wrap}
+mark{background:#ffe58a;color:#111;border-radius:2px}
+.gt{border-top:1px solid var(--line);padding:10px 0}.gt:first-child{border-top:0}
+.gt b{display:block}.gt .meta{display:inline}
+.fc{min-height:230px;display:grid;place-items:center;text-align:center;cursor:pointer;border:2px solid var(--ink);box-shadow:0 5px 0 var(--ink)}
+.fc h3{font-size:clamp(28px,8vw,40px)}.fc p{font-size:18px;margin:10px 0 0}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--green)}
+.saved{font-size:13px;color:var(--green);min-height:20px}
+.warn{background:var(--red);color:#fff;padding:8px 12px;border-radius:10px;font-size:14px;margin-top:12px}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:8px max(16px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
+.nav .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.nav button{padding:0 4px;font-size:14px}
+.nav button.on{background:var(--sign);color:#fff;border-color:var(--sign)}
+</style>
+<header class="sign"><div class="wrap" id="hdr"></div></header>
+<main class="wrap" id="app"><p>Loading…</p></main>
+<nav class="nav" aria-label="Sections"><div class="in">
+<button data-v="levels">Levels</button><button data-v="glossary">Glossary</button><button data-v="cards">Cards</button><button data-v="mine">My notes</button>
+</div></nav>
+<script>
+{
+const ICON={g:'<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#1d8a3e"/></svg>',
+b:'<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="1.5" fill="#0b4f9c"/></svg>',
+k:'<svg class="ico" viewBox="0 0 24 24"><rect x="5.5" y="5.5" width="13" height="13" transform="rotate(45 12 12)" fill="currentColor"/></svg>',
+kk:'<svg class="ico" viewBox="0 0 36 24" style="width:38px"><rect x="5" y="5.5" width="13" height="13" transform="rotate(45 11.5 12)" fill="currentColor"/><rect x="17" y="5.5" width="13" height="13" transform="rotate(45 23.5 12)" fill="currentColor"/></svg>'};
+let L=[],G=[];
+async function unlock(code){
+  const r=await fetch('teaching.enc.json',{cache:'no-cache'}).catch(()=>caches.match('teaching.enc.json'));
+  const j=await r.json();const u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));const en=new TextEncoder();
+  const base=await crypto.subtle.importKey('raw',en.encode(code.trim().toLowerCase()),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:u(j.salt),iterations:200000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const d=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u(j.iv)},key,u(j.ct))));
+  L=d.L;G=d.G;
+}
+const KEY='teachLevels49.v1';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S,storeOk=true;
+try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){storeOk=false}
+if(!S||typeof S!=='object')S={};
+S.star=S.star||{};S.notes=S.notes||{};S.known=S.known||{};
+let flash='';
+const save=m=>{try{localStorage.setItem(KEY,JSON.stringify(S));storeOk=true;flash=m||'Saved on this phone'}catch(e){storeOk=false;flash=''}};
+let view='levels',lv=null,open={},q='',editing=null,deck=[],di=0,flip=false,cfilter='all';
+const app=document.getElementById('app'),hdr=document.getElementById('hdr');
+const hi=s=>{s=esc(s);if(!q)return s;const r=new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig');return s.replace(r,'<mark>$1</mark>')};
+const warn=()=>storeOk?'':'<div class="warn">This browser is not saving (private mode or storage blocked). Use Backup before closing.</div>';
+const head=(t,sub,back)=>hdr.innerHTML=(back?'<button class="back" data-act="back">‹ Levels</button>':'')+`<h1>${esc(t)}</h1><div class="sub">${esc(sub)}</div>`;
+const oid=(l,k)=>l.id+':'+k;
+
+function obCard(l,o,k,showLv){const id=oid(l,k),isO=open[id]||q,st=S.star[id],nt=S.notes[id];
+ const r=(t,v)=>v&&v!=='—'?`<div class="ln"><span class="tag">${t}</span>${hi(v)}</div>`:'';
+ return `<div class="card ob"><button class="hd" data-act="tog" data-id="${id}" aria-expanded="${!!isO}"><span class="n">${k+1}</span><span class="tt">${hi(o.t)}<small>${showLv?'Level '+l.n+' · ':''}${hi(o.ter)}</small></span><span class="star${st?' on':''}" aria-label="${st?'Starred':'Not starred'}">${st?'★':'☆'}</span></button>
+ ${isO?`<div class="bd">${r('Priorities',o.pri)}${r('Static',o.st)}${r('Simple',o.si)}${r('Complex',o.cx)}<div class="key">${hi(o.key)}</div>
+ ${editing===id?`<textarea id="nt" aria-label="My note">${esc(nt||'')}</textarea><div class="acts"><button class="primary" data-act="savenote" data-id="${id}">Save note</button><button data-act="cancel">Cancel</button></div>`:(nt?`<div class="note">${esc(nt)}</div>`:'')}
+ <div class="acts"><button data-act="star" data-id="${id}">${st?'★ Unstar':'☆ Star'}</button>${editing===id?'':`<button data-act="edit" data-id="${id}">${nt?'Edit note':'Add note'}</button>`}</div></div>`:''}</div>`}
+
+function rLevels(){
+ if(!lv){head('Teaching Levels 4–9','Adult Alpine Teaching Handbook · my notes');
+  app.innerHTML=warn()+`<h2>Intermediate Zone</h2>`+L.filter(l=>l.zone==='Intermediate').map(lb).join('')+`<h2>Advanced Zone</h2>`+L.filter(l=>l.zone==='Advanced').map(lb).join('');return}
+ const l=L.find(x=>x.id===lv);head('Level '+l.n+': '+l.t,l.zone+' Zone · handbook p. '+l.p,true);
+ const m=o=>!q||[o.t,o.ter,o.pri,o.st,o.si,o.cx,o.key].join(' ').toLowerCase().includes(q.toLowerCase());
+ app.innerHTML=warn()+`<div class="row" style="margin-top:14px"><input id="q" type="search" placeholder="Search this level" value="${esc(q)}" aria-label="Search this level"></div>
+ <div class="card"><div class="ln"><span class="tag">Who</span>${esc(l.who)}</div><div class="ln"><span class="tag">Goal</span>${esc(l.goal)}</div></div>
+ <h2>Objectives</h2>${l.o.map((o,k)=>m(o)?obCard(l,o,k):'').join('')||'<p class="meta">No matches.</p>'}
+ ${l.f.length?`<h2>Freestyle</h2>${l.f.filter(f=>!q||f.join(' ').toLowerCase().includes(q.toLowerCase())).map(f=>`<div class="card"><b>${hi(f[0])}</b><div style="margin-top:6px">${hi(f[1])}</div></div>`).join('')}`:''}
+ <div class="saved">${esc(flash)}</div>`;flash=''}
+const lb=l=>{const n=Object.keys(S.star).filter(k=>k.startsWith(l.id+':')).length;return `<button class="card lvbtn" data-act="lv" data-id="${l.id}">${ICON[l.i]}<b>${l.n}</b><span>${esc(l.t)}<small>${l.o.length} objectives${l.f.length?' · '+l.f.length+' freestyle':''}${n?' · ★ '+n:''}</small></span></button>`};
+
+function rGloss(){head('Glossary','Teaching exercises and terms');
+ const foci=['All',...new Set(G.map(g=>g[1]))];
+ const rows=G.filter(g=>(cfilter==='all'||cfilter==='All'||g[1]===cfilter)&&(!q||g.join(' ').toLowerCase().includes(q.toLowerCase())));
+ app.innerHTML=`<div class="row" style="margin-top:14px"><input id="q" type="search" placeholder="Search terms" value="${esc(q)}" aria-label="Search terms" style="flex:1 1 200px"><select id="fo" aria-label="Skill focus" style="flex:1 1 150px">${foci.map(f=>`<option${f===cfilter?' selected':''}>${esc(f)}</option>`).join('')}</select></div>
+ <p class="meta">${rows.length} terms</p><div class="card">${rows.map(g=>`<div class="gt"><b>${hi(g[0])}</b><span class="meta">${hi(g[1])}</span> — ${hi(g[2])}</div>`).join('')||'<p class="meta">No matches.</p>'}</div>`}
+
+function rCards(){const known=Object.keys(S.known).length;head('Flashcards',known+' of '+G.length+' marked known');
+ if(!deck.length){deck=G.map((g,i)=>i).filter(i=>cfilter!=='review'||!S.known[G[i][0]]).sort(()=>Math.random()-.5);di=0;flip=false}
+ const top=`<div class="row" style="margin-top:14px"><button class="${cfilter!=='review'?'primary':''}" data-act="cf" data-f="all">All terms</button><button class="${cfilter==='review'?'primary':''}" data-act="cf" data-f="review">Still learning</button></div><div class="bar"><i style="width:${Math.round(known/G.length*100)}%"></i></div>`;
+ if(!deck.length){app.innerHTML=top+'<p>All terms marked known. Switch to All terms or reset in My notes.</p>';return}
+ const g=G[deck[di]];
+ app.innerHTML=top+`<div class="card fc" data-act="flip" role="button" tabindex="0" aria-label="Flip card"><div><h3>${esc(g[0])}</h3>${flip?`<p>${esc(g[2])}</p><p class="meta">${esc(g[1])}</p>`:'<p class="meta">Tap to reveal</p>'}</div></div>
+ <p class="meta" style="text-align:center">${di+1} of ${deck.length}</p>
+ <div class="row" style="justify-content:center"><button data-act="mv" data-d="-1">Previous</button><button class="${S.known[g[0]]?'':'primary'}" data-act="know">${S.known[g[0]]?'Known ✓':'I know it'}</button><button data-act="mv" data-d="1">Next</button></div>`}
+
+function rMine(){head('My notes','Starred objectives, notes and backup');
+ const ids=[...new Set([...Object.keys(S.star),...Object.keys(S.notes)])];
+ const items=L.flatMap(l=>l.o.map((o,k)=>ids.includes(oid(l,k))?obCard(l,o,k,true):''));
+ app.innerHTML=warn()+`<h2>Starred and noted</h2>${items.join('')||'<p class="meta">Star an objective or add a note on a level page and it shows here.</p>'}
+ <h2>Backup</h2><p class="meta">Notes, stars and flashcard progress save on this device only. Copy the backup to move them to another phone or computer.</p>
+ <textarea id="bk" aria-label="Backup data">${esc(JSON.stringify(S))}</textarea>
+ <div class="acts"><button data-act="copy">Copy backup</button><button data-act="restore">Restore from box</button><button data-act="resetcards">Reset flashcards</button></div><div class="saved">${esc(flash)}</div>`;flash=''}
+
+function render(){document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
+ if(view==='levels')rLevels();else if(view==='glossary')rGloss();else if(view==='cards')rCards();else rMine()}
+const go=v=>{view=v;q='';editing=null;if(v!=='levels')lv=null;if(v==='cards'||v==='glossary'){deck=[];cfilter=v==='cards'?'all':'All'}render();scrollTo(0,0)};
+document.querySelector('.nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)});
+hdr.addEventListener('click',e=>{if(e.target.closest('[data-act=back]')){lv=null;q='';render();scrollTo(0,0)}});
+let t;
+app.addEventListener('input',e=>{if(e.target.id!=='q')return;q=e.target.value;clearTimeout(t);t=setTimeout(()=>{const p=e.target.selectionStart;render();const n=document.getElementById('q');n.focus();n.setSelectionRange(p,p)},150)});
+app.addEventListener('change',e=>{if(e.target.id==='fo'){cfilter=e.target.value;render()}});
+app.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
+ if(a==='lv'){lv=id;open={};render();scrollTo(0,0)}
+ else if(a==='tog'){open[id]=!open[id];render()}
+ else if(a==='star'){if(S.star[id])delete S.star[id];else S.star[id]=1;save(S.star[id]?'Starred':'Unstarred');render()}
+ else if(a==='edit'){editing=id;render();document.getElementById('nt')?.focus()}
+ else if(a==='cancel'){editing=null;render()}
+ else if(a==='savenote'){const v=document.getElementById('nt').value.trim();if(v)S.notes[id]=v;else delete S.notes[id];editing=null;save('Note saved');render()}
+ else if(a==='flip'){flip=!flip;render()}
+ else if(a==='mv'){di=(di+ +b.dataset.d+deck.length)%deck.length;flip=false;render()}
+ else if(a==='know'){const k=G[deck[di]][0];if(S.known[k])delete S.known[k];else S.known[k]=1;save();render()}
+ else if(a==='cf'){cfilter=b.dataset.f;deck=[];render()}
+ else if(a==='copy'){const v=document.getElementById('bk').value;try{await navigator.clipboard.writeText(v);flash='Backup copied'}catch(x){document.getElementById('bk').select();flash='Select all and copy the box'}render()}
+ else if(a==='restore'){try{const d=JSON.parse(document.getElementById('bk').value);if(!d||typeof d!=='object')throw 0;S={star:d.star||{},notes:d.notes||{},known:d.known||{}};save('Restored')}catch(x){flash='That backup text is not valid'}render()}
+ else if(a==='resetcards'){S.known={};save('Flashcards reset');render()}});
+document.addEventListener('keydown',e=>{if(view!=='cards'||e.target.matches('input,textarea'))return;
+ if(e.key==='ArrowRight'&&deck.length){di=(di+1)%deck.length;flip=false;render()}
+ else if(e.key==='ArrowLeft'&&deck.length){di=(di-1+deck.length)%deck.length;flip=false;render()}
+ else if((e.key===' '||e.key==='Enter')&&e.target.closest('.fc')){e.preventDefault();flip=!flip;render();document.querySelector('.fc')?.focus()}});
+function lock(){document.querySelector('.nav').style.display='none';
+ hdr.innerHTML='<h1>Teaching Levels 4–9</h1><div class="sub">My notes</div>';
+ app.innerHTML=`<h2>Enter code</h2><p>Type your code once. After that the app opens straight in, even with no signal.</p>
+ <form id="f"><input id="c" autocomplete="off" autocapitalize="none" placeholder="Code" aria-label="Code"><p class="meta" id="m"></p><button class="primary" style="width:100%">Unlock</button></form>`;
+ document.getElementById('f').onsubmit=async e=>{e.preventDefault();const c=document.getElementById('c').value;document.getElementById('m').textContent='Unlocking…';
+  try{await unlock(c);try{localStorage.setItem('teach-code',c.trim().toLowerCase())}catch(x){}document.querySelector('.nav').style.display='';render()}catch(err){document.getElementById('m').textContent='Wrong code, or no signal. Try again.'}}}
+(async()=>{let c=null;try{c=localStorage.getItem('teach-code')}catch(e){}
+ if(c){try{await unlock(c);render();return}catch(e){}}lock()})();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body></html>
