@@ -185,9 +185,27 @@ function loadLocal(){let x=null;try{const raw=localStorage.getItem(KEY);x=raw?JS
 function setSync(t){syncMsg=t;const el=document.getElementById('sync');if(el)el.textContent=t}
 function save(msg,quiet){if(!quiet)S._ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));storeOk=true;flash=msg===undefined?(USER?'Saved':'Saved on this phone'):msg}catch(e){storeOk=false;flash=''}
   if(USER&&!quiet){dirty=true;mset(KEY+'.dirty','1');setSync('Saving…');clearTimeout(pushT);pushT=setTimeout(push,1200)}}
-async function push(){if(!USER||!dirty)return;try{const{error}=await sb.from('app_state').upsert({user_id:USER.id,data:S,updated_at:new Date(S._ts||Date.now()).toISOString()});if(error)throw error;dirty=false;syncErr='';mset(KEY+'.dirty',null);setSync('✓ Synced')}catch(e){syncErr=(e&&(e.message||e.code))||String(e);setSync(navigator.onLine?'Sync error':'Offline · will sync')}}
+// Sync: 3-way merge (base = last synced copy) so a device with old data can't wipe newer changes from another device.
+const J=x=>JSON.stringify(x===undefined?null:x);
+function getBase(){try{return JSON.parse(mget(KEY+'.base')||'null')}catch(e){return null}}
+function setBase(at,data){mset(KEY+'.base',JSON.stringify({at,data}))}
+function mergeArr(b,l,r){b=b||[];l=l||[];r=r||[];const B=new Map(b.map(x=>[x.id,x])),L=new Map(l.map(x=>[x.id,x])),R=new Map(r.map(x=>[x.id,x])),out=[];
+  [...new Set([...r.map(x=>x.id),...l.map(x=>x.id)])].forEach(id=>{const lx=L.get(id),rx=R.get(id),bx=B.get(id),lCh=!bx||J(lx)!==J(bx),rCh=!bx||J(rx)!==J(bx);
+    if(lx&&rx)out.push(lCh?lx:rx);else if(lx){if(lCh)out.push(lx)}else if(rx){if(rCh)out.push(rx)}});return out}
+function merge(b,l,r){b=b||{};const o={...r};['groups','students','logs','drop'].forEach(k=>o[k]=mergeArr(b[k],l[k],r[k]));
+  ['profile','cues'].forEach(k=>{if(J(l[k])!==J(b[k]))o[k]=l[k]});o.day=l.day;o._ts=Math.max(l._ts||0,r._ts||0);return o}
+const remoteNew=(row,base)=>!base||Date.parse(row.updated_at)!==Date.parse(base.at);
+async function push(){if(!USER||!dirty)return;try{
+  const cur=await sb.from('app_state').select('data,updated_at').eq('user_id',USER.id).maybeSingle();if(cur.error)throw cur.error;
+  const base=getBase(),row=cur.data;if(row&&row.data&&Array.isArray(row.data.students)&&remoteNew(row,base)){S=merge(base&&base.data,S,row.data);fixDay();save('',true);const ae=document.activeElement;if(!ae||!/INPUT|TEXTAREA|SELECT/.test(ae.tagName))render()}
+  const sent=JSON.stringify(S),at=new Date().toISOString();
+  const{error}=await sb.from('app_state').upsert({user_id:USER.id,data:JSON.parse(sent),updated_at:at});if(error)throw error;
+  setBase(at,JSON.parse(sent));if(JSON.stringify(S)===sent){dirty=false;mset(KEY+'.dirty',null)}syncErr='';setSync('✓ Synced')}catch(e){syncErr=(e&&(e.message||e.code))||String(e);setSync(navigator.onLine?'Sync error':'Offline · will sync')}}
 async function pull(){if(!USER)return;try{const{data,error}=await sb.from('app_state').select('data,updated_at').eq('user_id',USER.id).maybeSingle();if(error)throw error;
-  if(data&&data.data&&Array.isArray(data.data.students)){const rts=Date.parse(data.updated_at)||0;if(!dirty&&rts>(S._ts||0)){S=data.data;S._ts=rts;fixDay();save('',true);render()}else if(dirty||rts<(S._ts||0)){dirty=true;await push()}else setSync('✓ Synced')}else{dirty=true;await push()}
+  if(data&&data.data&&Array.isArray(data.data.students)){const base=getBase();
+    if(!remoteNew(data,base)){if(dirty)await push();else setSync('✓ Synced')}
+    else if(!dirty){S=data.data;fixDay();save('',true);setBase(data.updated_at,data.data);render();setSync('✓ Synced')}
+    else await push()}else{dirty=true;await push()}
   const a=await sb.from('accounts').select('plan,season_end,email').eq('user_id',USER.id).maybeSingle();ACCT=a.data||null;if(view==='more')render()}catch(e){syncErr=(e&&(e.message||e.code))||String(e);setSync(navigator.onLine?'Sync error':'Offline')}}
 function fixDay(){if(!S.day)S.day={date:today(),conds:[],gid:(S.groups[0]||{}).id};if(S.day.date!==today()){S.day.date=today();S.day.conds=[]}if(!S.cues)S.cues={};if(!S.drop)S.drop=[]}
 function startDemo(){MODE='demo';USER=null;KEY='skiCoach.demo';mset('skiCoach.mode','demo');S=loadLocal()||sample();fixDay();save('',true);document.getElementById('pill').hidden=false;setSync('');shell(true);view='today';render()}
