@@ -19,3 +19,5 @@ One JSON doc per user in Supabase `app_state.data`: `groups` (type `season` = Cu
 - No 1–5 ratings. Regular club has no resort (Breckenridge only). Custom club has resort per day.
 - Never put real student names/notes in the repo (it's public).
 - Instructions to Mark: short, numbered, non-contradictory.
+- Anything Mark should copy and paste (prompts, SQL, commands) goes in a code block, never in quotes.
+- Mark works in VS Code + Claude Code + Terminal (repo cloned to ~/ski-group-tracker). Give steps for that setup.
