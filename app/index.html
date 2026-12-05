@@ -121,7 +121,7 @@ const SUGG=[
  [/beginner|first|basic|green/,['Wedge Turns','Wedge Christie Turns','Basic Parallel Turns','Guided uphill arc']]
 ];
 /* Split a goal into its parts: building blocks for each part first (taking turns), then activities that combine the parts (e.g. dynamic + short radius -> Dynamic Short Radius Turns). */
-const suggest=(goal,have)=>{const g=low(goal),M=SUGG.filter(([re])=>re.test(g));const ok=d=>!have.includes(d);const combo=M.length>1?[...new Set(M.flatMap(([,l])=>l))].filter(d=>ok(d)&&M.filter(([re])=>re.test(low(d))).length>1).slice(0,2):[];const blocks=[],L=M.map(([,l])=>l.filter(d=>ok(d)&&!combo.includes(d)));for(let i=0;L.some(l=>i<l.length);i++)L.forEach(l=>{if(l[i]&&!blocks.includes(l[i]))blocks.push(l[i])});return blocks.slice(0,5-combo.length).concat(combo)};
+const suggest=(goal,have,k=5)=>{const g=low(goal),M=SUGG.filter(([re])=>re.test(g));const ok=d=>!have.includes(d);const combo=M.length>1?[...new Set(M.flatMap(([,l])=>l))].filter(d=>ok(d)&&M.filter(([re])=>re.test(low(d))).length>1).slice(0,2):[];const blocks=[],L=M.map(([,l])=>l.filter(d=>ok(d)&&!combo.includes(d)));for(let i=0;L.some(l=>i<l.length);i++)L.forEach(l=>{if(l[i]&&!blocks.includes(l[i]))blocks.push(l[i])});const c=combo.slice(0,k);return blocks.slice(0,k-c.length).concat(c)};
 
 const SNOW=['Groomed','Variable','Powder','Crud','Moguls'],TERR=['Green','Blue','Black','Expert'];
 const MARK={Green:'<b style="color:#1d8a3e">●</b> ',Blue:'<b style="color:#0b5cad">■</b> ',Black:'<b>◆</b> ',Expert:'<b>◆◆</b> '};
@@ -483,7 +483,7 @@ document.addEventListener('click',e=>{
     case 'ren-group':{const n=val('gname').trim();if(n){grp(gcur).name=n;save('Renamed');render()}break}
     case 'del-group':{if(prev!=='grp'){armed='grp';render();break}const ids=inGroup(gcur).map(x=>x.id);S.logs=S.logs.filter(l=>!ids.includes(l.sid));S.students=S.students.filter(x=>x.gid!==gcur);S.drop=S.drop.filter(x=>x.gid!==gcur);S.groups=S.groups.filter(x=>x.id!==gcur);armed='';save('Group deleted');go('groups');break}
     case 'add-stu':{const n=val('new-name').trim();if(n){S.students.push({id:uid(),gid:gcur,name:n,goals:[],plan:[]});save('Added '+n);render()}break}
-    case 'save-goals':{s.goals=val('goals-ta').split('\n').map(x=>x.trim()).filter(Boolean);s.plan=s.plan.filter((p,i,a)=>(!p.goal||s.goals.includes(p.goal))&&a.findIndex(q=>q.drill===p.drill&&q.goal===p.goal)===i);s.goals.forEach(g=>{if(!s.plan.some(p=>p.goal===g))suggest(g,s.plan.map(p=>p.drill)).forEach(d=>s.plan.push({id:uid(),goal:g,drill:d}))});save('Goals saved');render();break}
+    case 'save-goals':{s.goals=val('goals-ta').split('\n').map(x=>x.trim()).filter(Boolean);s.plan=s.plan.filter((p,i,a)=>(!p.goal||s.goals.includes(p.goal))&&a.findIndex(q=>q.drill===p.drill&&q.goal===p.goal)===i);s.goals.forEach(g=>{const n=s.plan.filter(p=>p.goal===g).length;if(n<5)suggest(g,s.plan.map(p=>p.drill),5-n).forEach(d=>s.plan.push({id:uid(),goal:g,drill:d}))});save('Goals saved');render();break}
     case 'save-name':{const n=val('name-in').trim();if(n){s.name=n;save('Renamed');render()}break}
     case 'del-stu':if(prev!=='stu'){armed='stu';render()}else{S.logs=S.logs.filter(l=>l.sid!==s.id);S.students=S.students.filter(x=>x!==s);armed='';save('Removed');go('group')}break;
     case 'add-plan':{const dr=val('pd-drill');if(!dr||s.plan.some(p=>p.drill===dr&&p.goal===val('pd-goal')))break;s.plan.push({id:uid(),goal:val('pd-goal'),drill:dr});save('Added '+dr);render();break}
