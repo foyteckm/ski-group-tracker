@@ -382,8 +382,6 @@ function rStudent(){
     <label for="pd-goal">For goal</label><select id="pd-goal">${[...new Set([...s.goals,...gs])].map(x=>`<option>${esc(x)}</option>`).join('')||'<option value="">General</option>'}</select>
     <label for="pd-drill">PSIA activity</label><select id="pd-drill"><option value="">Choose an activity</option>${[1,2,3].map(lv=>`<optgroup label="Level ${lv}">${ACTS.filter(a=>a[1]===lv).map(a=>`<option>${esc(a[0])}</option>`).join('')}</optgroup>`).join('')}</select>
     <div class="row" style="margin-top:10px"><button class="primary" data-act="add-plan">Add to plan</button></div></details>`;
-    const sg=s.goals.map((g,i)=>[g,i,suggest(g,s.plan.map(p=>p.drill))]).filter(x=>x[2].length);
-    body+=s.goals.length?`<div class="card quick"><h3>Suggested from goals</h3>${sg.length?sg.map(([g,i,list])=>`<div class="meta" style="margin-top:10px;font-weight:600">${esc(g)}</div>`+list.map(d=>`<div class="row between" style="flex-wrap:nowrap;border-top:1px solid var(--line);padding:6px 0"><button class="linkish" style="text-align:left" data-drill="${esc(d)}">${esc(d)}</button><button class="small" data-sg="${i}" data-sd="${esc(d)}">+ Add</button></div>`).join('')).join(''):'<p class="meta">No suggestions for these goals. Pick from the list in Edit plan.</p>'}</div>`:'';
   }
   app.innerHTML=warn()+`<div class="tabs">${[['log','Progress'],['goals','Goals'],['plan','Plan']].map(([k,t])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${t}</button>`).join('')}</div>`+body+flashEl();
 }
@@ -485,7 +483,7 @@ document.addEventListener('click',e=>{
     case 'ren-group':{const n=val('gname').trim();if(n){grp(gcur).name=n;save('Renamed');render()}break}
     case 'del-group':{if(prev!=='grp'){armed='grp';render();break}const ids=inGroup(gcur).map(x=>x.id);S.logs=S.logs.filter(l=>!ids.includes(l.sid));S.students=S.students.filter(x=>x.gid!==gcur);S.drop=S.drop.filter(x=>x.gid!==gcur);S.groups=S.groups.filter(x=>x.id!==gcur);armed='';save('Group deleted');go('groups');break}
     case 'add-stu':{const n=val('new-name').trim();if(n){S.students.push({id:uid(),gid:gcur,name:n,goals:[],plan:[]});save('Added '+n);render()}break}
-    case 'save-goals':s.goals=val('goals-ta').split('\n').map(x=>x.trim()).filter(Boolean);save('Goals saved');render();break;
+    case 'save-goals':{s.goals=val('goals-ta').split('\n').map(x=>x.trim()).filter(Boolean);s.plan=s.plan.filter(p=>!p.goal||s.goals.includes(p.goal));s.goals.forEach(g=>{if(!s.plan.some(p=>p.goal===g))suggest(g,s.plan.map(p=>p.drill)).forEach(d=>s.plan.push({id:uid(),goal:g,drill:d}))});save('Goals saved');render();break}
     case 'save-name':{const n=val('name-in').trim();if(n){s.name=n;save('Renamed');render()}break}
     case 'del-stu':if(prev!=='stu'){armed='stu';render()}else{S.logs=S.logs.filter(l=>l.sid!==s.id);S.students=S.students.filter(x=>x!==s);armed='';save('Removed');go('group')}break;
     case 'add-plan':{const dr=val('pd-drill');if(!dr)break;s.plan.push({id:uid(),goal:val('pd-goal'),drill:dr});save('Added '+dr);render();break}
