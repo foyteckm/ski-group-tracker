@@ -392,7 +392,7 @@ async function copyTxt(txt){const el=document.getElementById('bk-msg');try{await
 
 /* ---------- events ---------- */
 let newType='season';
-const keep=fn=>{const y=scrollY;fn();render();scrollTo(0,y)};
+const keep=fn=>{const y=scrollY,o=[...document.querySelectorAll('#app details')].map(x=>x.open);fn();render();document.querySelectorAll('#app details').forEach((x,i)=>{if(o[i])x.open=true});scrollTo(0,y)};
 const go=(v,fn)=>{if(fn)fn();view=v;render();scrollTo(0,0)};
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset,prev=armed;
