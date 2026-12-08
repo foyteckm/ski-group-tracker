@@ -1,0 +1,1 @@
+{"name":"PSIA Certifications","short_name":"Certs","start_url":"./","scope":"./","display":"standalone","background_color":"#ffffff","theme_color":"#005a9c","icons":[{"src":"cert-192.png","sizes":"192x192","type":"image/png"},{"src":"cert-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
