@@ -293,7 +293,7 @@ function rToday(){
    <label style="margin-top:0">Group</label><div class="chips">${S.groups.map(x=>`<button class="chip ${x.id===g.id?'on':''}" data-dg="${x.id}">${esc(x.name)}</button>`).join('')}</div>
    <label for="day-date">Date</label><input type="date" id="day-date" value="${esc(d.date)}">
    ${g.type==='season'?`<label>Resort</label><div class="chips">${S.profile.resorts.map(r=>`<button class="chip ${d.resort===r?'on':''}" data-resort="${esc(r)}">${esc(r)}</button>`).join('')}</div>`:''}
-   <label>Conditions (pick all that apply)</label>${condPick(d.conds,'data-cond','',false)}</div>`;
+   <label>${g.type==='season'?'Conditions now (change as the day goes)':'Conditions (pick all that apply)'}</label>${condPick(d.conds,'data-cond','',false)}</div>`;
   if(g.type==='season'){
     const L=inGroup(g.id);const done=L.filter(s=>S.logs.some(l=>l.sid===s.id&&l.date===d.date)).length;
     h+=`<p class="legend">${done}/${L.length} with notes today.</p>`;
@@ -302,7 +302,6 @@ function rToday(){
      ${s.goals.length?`<div class="goals">${s.goals.map(esc).join(' · ')}</div>`:''}
      ${E.length?`<div style="margin-top:6px">${E.map(l=>entryRow(l,false)).join('')}</div>`:''}
      <div class="newe"><div class="meta" style="font-weight:600">New entry</div>
-     ${condPick(dr.conds||d.conds,'data-sc',s.id+':',true)}
      <textarea id="qn-${s.id}" data-qn="${s.id}" placeholder="What did you see? What's next?" style="margin-top:8px">${esc(dr.note)}</textarea>
      <div class="row" style="margin-top:8px"><button class="primary" data-save="${s.id}">Save entry</button></div></div></div>`}).join('')||'<p class="meta">No students in this group yet. Add them under Groups.</p>';
   }else{
@@ -468,10 +467,10 @@ document.addEventListener('click',e=>{
   if(d.dg)return keep(()=>{day.gid=d.dg;save('')});
   if(d.resort)return keep(()=>{day.resort=d.resort;S.logs.filter(l=>l.date===day.date).forEach(l=>l.resort=d.resort);const dd=dropDay(day.gid,day.date);if(dd)dd.resort=d.resort;save('')});
   if(d.cond)return keep(()=>{const c=day.conds,i=c.indexOf(d.cond);i<0?c.push(d.cond):c.splice(i,1);Object.values(DR).forEach(x=>delete x.conds);const dd=dropDay(day.gid,day.date);if(dd)dd.conds=[...c];save('')});
-  if(d.sc)return keep(()=>{const k=d.sc.indexOf(':'),id=d.sc.slice(0,k),c=d.sc.slice(k+1),dr=draft(id),a=[...(dr.conds||day.conds)],i=a.indexOf(c);i<0?a.push(c):a.splice(i,1);dr.conds=a});
+  if(d.sc)return keep(()=>{const k=d.sc.indexOf(':'),id=d.sc.slice(0,k),c=d.sc.slice(k+1),dr=draft(id),a=[...(dr.conds||[])],i=a.indexOf(c);i<0?a.push(c):a.splice(i,1);dr.conds=a});
   if(d.qr)return keep(()=>{const[id,n]=d.qr.split(':'),dr=draft(id);dr.rating=dr.rating==n?0:+n});
   if(d.save)return keep(()=>{const id=d.save,dr=draft(id),note=(document.getElementById('qn-'+id)||{}).value||'';if(!note.trim()){flash='Write a note first';return}
-    S.logs.push({id:uid(),sid:id,date:day.date,resort:day.resort,ts:Date.now(),conds:[...(dr.conds||day.conds)],rating:dr.rating,note:note.trim()});delete DR[id];save('Saved for '+stu(id).name)});
+    S.logs.push({id:uid(),sid:id,date:day.date,resort:day.resort,ts:Date.now(),conds:[...day.conds],rating:dr.rating,note:note.trim()});delete DR[id];save('Saved for '+stu(id).name)});
   if(d.del)return keep(()=>{if(prev!==d.del)armed=d.del;else{S.logs=S.logs.filter(l=>l.id!==d.del);armed='';save('Deleted')}});
   if(d.rmd)return keep(()=>{const dd=dropDay(day.gid,day.date);if(prev!==d.rmd)armed=d.rmd;else{dd.skiers=dd.skiers.filter(s=>s.id!==d.rmd);armed='';save('Removed')}});
   if(d.pdel)return keep(()=>{const s=stu(cur);if(prev!==d.pdel)armed=d.pdel;else{s.plan=s.plan.filter(p=>p.id!==d.pdel);armed='';save('Removed')}});
