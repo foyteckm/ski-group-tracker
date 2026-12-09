@@ -92,6 +92,26 @@ details summary{cursor:pointer;font-weight:600;padding:6px 0}
 </div></nav>
 
 <script>
+let BIP=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();BIP=e;document.querySelectorAll('.inst-btn').forEach(b=>b.style.display='')});
+addEventListener('appinstalled',()=>document.querySelectorAll('.inst-card').forEach(c=>c.remove()));
+document.addEventListener('click',e=>{if(e.target.closest('.inst-btn')&&BIP){BIP.prompt();BIP.userChoice.then(()=>{BIP=null})}});
+function installCard(open){if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)return '';
+ const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),and=/Android/.test(ua),
+  inapp=/FBAN|FBAV|Instagram|Line\/|Twitter|LinkedInApp|Snapchat|GSA\/|; wv\)/.test(ua);let s;
+ if(ios&&inapp)s=['You opened this inside another app, which can\'t install it.','Tap ⋯ or the compass icon and choose Open in Safari.','Then follow the steps shown there.'];
+ else if(ios&&/CriOS|EdgiOS|FxiOS/.test(ua))s=['Tap Share (square with an arrow) in the address bar or menu.','Tap Add to Home Screen.','Tap Add.','Not there? Open this page in Safari instead.'];
+ else if(ios)s=['Tap Share (square with an arrow). On iOS 26, tap ⋯ first, then Share.','Tap Add to Home Screen. Scroll down or tap View More if you don\'t see it.','Make sure Open as Web App is on (green), then tap Add.'];
+ else if(and&&inapp)s=['You opened this inside another app, which can\'t install it.','Tap ⋮ and choose Open in Chrome (or Open in browser).','Then follow the steps shown there.'];
+ else if(and&&/SamsungBrowser/.test(ua))s=['Tap ≡ at the bottom right.','Tap Add page to, then Home screen.'];
+ else if(and&&/Firefox/.test(ua))s=['Tap ⋮.','Tap Add to Home screen (or Install).'];
+ else if(and)s=['Tap ⋮ at the top right.','Tap Add to Home screen or Install app.'];
+ else if(/Edg\/|Chrome\//.test(ua))s=['Click the install icon at the right end of the address bar.'];
+ else if(/Safari/.test(ua))s=['Click File, then Add to Dock.'];
+ else s=['Bookmark this page.'];
+ return `<details class="card inst-card" style="margin-top:20px" ${open?'open':''}><summary>Add this app to your Home Screen</summary>
+   <button class="primary inst-btn" style="margin:8px 0;${BIP?'':'display:none'}">Install app</button>
+   <ol style="margin:8px 0 0;padding-left:20px">${s.map(x=>`<li>${x}</li>`).join('')}</ol>
+   <p class="meta" style="margin-top:8px">No install needed to use it: a bookmark works too.</p></details>`}
 {
 const KEY='skiGroupTracker.v1';
 const DRILLS=[["Level 1", ["Wedge Turns", "Wedge Christie Turns", "Basic Parallel Turns", "Sideslip w/ Edge Set", "Skating - Flat terrain", "Carved uphill arc", "Wedge Change-up", "Guided uphill arc", "Straight run leaper", "Outside ski J-turn", "One-ski Straight Run", "Step into Fall Line", "Large Radius Parallel Turns", "Short Radius Parallel Turns", "Variable Speed Turns", "Large Radius Parallel Turn in Ungroomed Snow", "Short Radius Parallel Turns in Ungroomed Snow", "Variable Speed Turns in Ungroomed Snow"]], ["Level 2", ["Railroad Track Turns", "Skating - Down the Hill", "Crab Wedge Turn", "Diagonal Sideslip", "Hockey Stop", "1000 Steps", "Stork Turns", "Falling Leaf", "Wedge Wiggles", "Short Radius Turn", "Short-Medium-Short Radius Turns", "Short Radius Turns with a Lane Change", "Funnel", "Short Radius Turns in Moguls or Ungroomed Snow", "Short-Medium-Short Radius Turns in Ungroomed Snow", "Short Radius Turns with a Lane Change in Ungroomed Snow", "Funnel in Ungroomed Snow"]], ["Level 3", ["Dynamic Parallel Turns", "Whitepass", "Stem Christie", "Outside ski turn", "Hop Turns", "Javelin", "Reverse Javelin", "Pivot Slips", "Short turn Leapers", "Falling Leaf w/ edge change", "Dynamic Short Radius Turns", "Short Swing Turns", "Medium-Short-Medium Radius Turns", "Dynamic Large Radius Turns", "Dynamic Short Radius Turns in Moguls", "Short Swing Turns in Moguls", "Medium-Short-Medium Radius Turns in Ungroomed Snow", "Large Radius Turns in Ungroomed Snow"]]];
@@ -228,7 +248,7 @@ function csv(){
 }
 function renderBackup(){
   head('Backup','Data lives only on this phone, in this browser');
-  app.innerHTML=warn()+`<div class="card"><h3>Save a copy</h3>
+  app.innerHTML=warn()+installCard()+`<div class="card"><h3>Save a copy</h3>
   <p class="meta">Do this every few ski days. Copy, then paste into a note, email or text to yourself.</p>
   <div class="row"><button class="primary" data-act="copy-json">Copy full backup</button><button data-act="copy-csv">Copy notes as CSV</button><button data-act="dl-json">Download file</button></div>
   <div class="saved" id="bk-msg"></div>
