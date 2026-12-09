@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SNOW">
+<meta name="theme-color" content="#4b2a7b">
+<meta name="color-scheme" content="light">
+<title>Snowboard Activities</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="snow-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#0d1b2a;--mut:#5a6878;--line:#dbe2ea;--card:#f4f7fb;--pri:#4b2a7b;--red:#d7263d;--sign:#4b2a7b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.sign{background:var(--sign);color:#fff;padding-top:calc(env(safe-area-inset-top,0px) + 16px);padding-bottom:14px;position:sticky;top:0;z-index:5}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.1;margin:0;text-wrap:balance}
+.sign h1{font-size:30px}.sub{font-size:14px;opacity:.85}
+h2{font-size:26px;margin:22px 0 8px}h3{font-size:20px;margin:18px 0 6px}
+.back{color:#fff;background:none;border:0;font:600 15px Inter,system-ui,sans-serif;padding:0 0 6px;min-height:0;cursor:pointer}
+button,.btn{font:600 15px Inter,system-ui,sans-serif;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px;padding:0 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.primary{background:var(--pri);border-color:var(--pri);color:#fff}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input{font:16px Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.meta{font-size:13px;color:var(--mut)}
+.msg{font-size:14px;color:var(--red);margin-top:8px;min-height:20px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chip{min-height:36px;padding:0 12px;border-radius:18px;font-weight:500;font-size:14px}
+.chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.lv{font:700 13px Inter,system-ui,sans-serif;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin:22px 0 6px}
+.item{display:block;width:100%;text-align:left;padding:11px 14px;height:auto;margin:6px 0;border-radius:12px}
+.item .nm{font-weight:600;font-size:16px}
+.item .meta{margin-top:2px;font-weight:400}
+.tag{display:inline-block;font:600 11px Inter,system-ui,sans-serif;border-radius:6px;padding:2px 6px;margin-right:4px;vertical-align:1px;color:#fff;background:var(--pri)}
+.tag.sup{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.box{border:1px solid var(--line);border-top:3px solid var(--pri);border-radius:8px;padding:10px 12px}
+.box.full{grid-column:1/-1}
+.box b{display:block;font:700 12px Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin-bottom:3px}
+.box p{margin:0}
+@media (max-width:420px){.grid{grid-template-columns:1fr}}
+.ma{margin:8px 0 14px}.ma ul{margin:4px 0;padding-left:20px}.ma li{margin:3px 0}
+.ds p{margin:4px 0}
+.nav{display:flex;gap:8px;margin-top:22px}.nav button{flex:1}
+.more{display:grid;gap:8px;margin-top:26px}
+.logo{display:block;width:min(50%,200px);height:auto;margin:20px auto 10px}
+.empty{color:var(--mut);margin:24px 0}
+.foot{font-size:12px;color:var(--mut);margin-top:30px}
+</style></head><body>
+<div class="sign"><div class="wrap" id="hd"></div></div>
+<div class="wrap" id="app"><p>Loading…</p></div>
+<script>
+{
+let BIP=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();BIP=e;document.querySelectorAll('.inst-btn').forEach(b=>b.style.display='')});
+addEventListener('appinstalled',()=>document.querySelectorAll('.inst-card').forEach(c=>c.remove()));
+document.addEventListener('click',e=>{if(e.target.closest('.inst-btn')&&BIP){BIP.prompt();BIP.userChoice.then(()=>{BIP=null})}});
+function installCard(open){if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)return '';
+ const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),and=/Android/.test(ua),
+  inapp=/FBAN|FBAV|Instagram|Line\/|Twitter|LinkedInApp|Snapchat|GSA\/|; wv\)/.test(ua);let s;
+ if(ios&&inapp)s=['You opened this inside another app, which can\'t install it.','Tap ⋯ or the compass icon and choose Open in Safari.','Then follow the steps shown there.'];
+ else if(ios&&/CriOS|EdgiOS|FxiOS/.test(ua))s=['Tap Share (square with an arrow) in the address bar or menu.','Tap Add to Home Screen.','Tap Add.','Not there? Open this page in Safari instead.'];
+ else if(ios)s=['Tap Share (square with an arrow). On iOS 26, tap ⋯ first, then Share.','Tap Add to Home Screen. Scroll down or tap View More if you don\'t see it.','Make sure Open as Web App is on (green), then tap Add.'];
+ else if(and&&inapp)s=['You opened this inside another app, which can\'t install it.','Tap ⋮ and choose Open in Chrome (or Open in browser).','Then follow the steps shown there.'];
+ else if(and&&/SamsungBrowser/.test(ua))s=['Tap ≡ at the bottom right.','Tap Add page to, then Home screen.'];
+ else if(and&&/Firefox/.test(ua))s=['Tap ⋮.','Tap Add to Home screen (or Install).'];
+ else if(and)s=['Tap ⋮ at the top right.','Tap Add to Home screen or Install app.'];
+ else if(/Edg\/|Chrome\//.test(ua))s=['Click the install icon at the right end of the address bar.'];
+ else if(/Safari/.test(ua))s=['Click File, then Add to Dock.'];
+ else s=['Bookmark this page.'];
+ return `<details class="card inst-card" style="margin-top:20px" ${open?'open':''}><summary>Add this app to your Home Screen</summary>
+   <button class="primary inst-btn" style="margin:8px 0;${BIP?'':'display:none'}">Install app</button>
+   <ol style="margin:8px 0 0;padding-left:20px">${s.map(x=>`<li>${x}</li>`).join('')}</ol>
+   <p class="meta" style="margin-top:8px">No install needed to use it: a bookmark works too.</p></details>`}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const TITLE='<h1>Snowboard Activities</h1><div class="sub">PSIA-AASI National Snowboard Activities List · Version 1.0</div>';
+let D=null,F={lv:get('sb-lv')||'all',ty:'all',q:''};
+async function unlock(code){
+  const r=await fetch('snowboard.enc.json',{cache:'no-cache'}).catch(()=>caches.match('snowboard.enc.json'));
+  const j=await r.json();const u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));const en=new TextEncoder();
+  const base=await crypto.subtle.importKey('raw',en.encode(code.trim().toLowerCase()),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:u(j.salt),iterations:200000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  D=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u(j.iv)},key,u(j.ct))));
+}
+function lock(){
+  $('#hd').innerHTML=TITLE;
+  $('#app').innerHTML=`<h2>Enter code</h2><p>Type your code once. After that the app opens straight in, even with no signal.</p>
+  <form id="f"><input id="c" autocomplete="off" autocapitalize="none" placeholder="Code" aria-label="Code"><div class="msg" id="m"></div><button class="primary" style="width:100%">Unlock</button></form>${installCard(true)}`;
+  $('#f').onsubmit=async e=>{e.preventDefault();const c=$('#c').value;$('#m').textContent='Unlocking…';
+    try{await unlock(c);set('sb-code',c.trim().toLowerCase());route()}catch(err){$('#m').textContent='Wrong code, or no signal. Check the code and try again.'}};
+}
+const terrain=a=>(a.fields.find(f=>f[0]==='TERRAIN / FEATURE')||[,[]])[1].join(' ');
+function match(a){
+  if(F.lv!=='all'&&String(a.level)!==F.lv)return false;
+  if(F.ty!=='all'&&a.type!==F.ty)return false;
+  if(F.q){const q=F.q.toLowerCase();return (a.name+' '+a.fields.map(f=>f[1].join(' ')).join(' ')).toLowerCase().includes(q)}
+  return true;
+}
+function home(){
+  $('#hd').innerHTML=TITLE;
+  const chip=(k,v,t)=>`<button class="chip ${F[k]===v?'on':''}" data-k="${k}" data-v="${v}">${t}</button>`;
+  $('#app').innerHTML=installCard(false)+`<div style="margin-top:14px"><input id="q" type="search" placeholder="Search activities" value="${esc(F.q)}" aria-label="Search activities"></div>
+  <div class="chips">${chip('lv','all','All levels')}${chip('lv','1','Level 1')}${chip('lv','2','Level 2')}${chip('lv','3','Level 3')}</div>
+  <div class="chips">${chip('ty','all','Core + Supporting')}${chip('ty','Core','Core')}${chip('ty','Supporting','Supporting')}</div><div id="res"></div>
+  <div class="more"><button class="item" data-go="ma"><div class="nm">Movement Analysis (MA) core activities</div></button>
+  <button class="item" data-go="ds"><div class="nm">Descriptors and definitions</div></button>
+  <button class="item" data-go="about"><div class="nm">About this list</div></button></div>`;
+  $('#q').oninput=e=>{F.q=e.target.value;results()};
+  $('#app').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{F[b.dataset.k]=b.dataset.v;if(b.dataset.k==='lv')set('sb-lv',b.dataset.v);home()});
+  $('#app').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{sessionStorage.setItem('sb-y',scrollY);location.hash=b.dataset.go});
+  results();
+}
+function results(){
+  const r=D.acts.filter(match);let h='';
+  [1,2,3].forEach(lv=>['Core','Supporting'].forEach(ty=>{const g=r.filter(a=>a.level===lv&&a.type===ty);if(!g.length)return;
+    h+=`<div class="lv">Level ${lv} · ${ty}</div>`;
+    g.forEach(a=>{const t=terrain(a);h+=`<button class="item" data-id="${a.id}"><div class="nm">${esc(a.name)}</div>${t?`<div class="meta">${esc(t)}</div>`:''}</button>`})}));
+  $('#res').innerHTML=h||'<p class="empty">No activities match.</p>';
+  $('#res').querySelectorAll('.item').forEach(b=>b.onclick=()=>{sessionStorage.setItem('sb-y',scrollY);location.hash='a/'+b.dataset.id});
+}
+function backBtn(t){$('#bk').onclick=()=>history.length>1?history.back():(location.hash='')}
+function detail(id){
+  const a=D.acts.find(x=>x.id===id);if(!a){location.hash='';return}
+  $('#hd').innerHTML=`<button class="back" id="bk">← All activities</button><h1>${esc(a.name)}</h1><div class="sub">Level ${a.level} · ${a.type.toUpperCase()} ACTIVITY</div>`;backBtn();
+  const same=D.acts.filter(x=>x.level===a.level),j=same.indexOf(a),prev=same[j-1],next=same[j+1];
+  $('#app').innerHTML=`<div class="grid">${a.fields.map(f=>`<div class="box${f[0]==='DESCRIPTION'?' full':''}"><b>${esc(f[0])}</b>${f[1].map(p=>`<p>${esc(p)}</p>`).join('')}</div>`).join('')}</div>
+   <div class="nav"><button ${prev?`data-id="${prev.id}"`:'disabled'}>← Previous</button><button ${next?`data-id="${next.id}"`:'disabled'}>Next →</button></div>
+   <p class="foot">Source: PSIA-AASI National Snowboard Activities List, Version 1.0.</p>`;
+  $('#app').querySelectorAll('.nav button[data-id]').forEach(b=>b.onclick=()=>location.replace('#a/'+b.dataset.id));
+  scrollTo(0,0);
+}
+function page(title,sub,body){$('#hd').innerHTML=`<button class="back" id="bk">← All activities</button><h1>${title}</h1>${sub?`<div class="sub">${sub}</div>`:''}`;backBtn();$('#app').innerHTML=body;scrollTo(0,0)}
+function ma(){
+  page('Movement Analysis (MA) Core Activities','Quick-reference list from the workbook\'s MA Core Activities tab.',
+   D.ma.map(g=>`<h2>${esc(g.level)}</h2>`+g.items.map(it=>`<div class="card ma"><h3 style="margin-top:0">${esc(it.name)}</h3><ul>${it.parts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul></div>`).join('')).join(''));
+}
+function ds(){
+  page('Snowboard Descriptors','Definitions transcribed from the Descriptions tab.',
+   D.ds.map(d=>`<div class="card ds"><h3 style="margin-top:0">${esc(d.name)}</h3>${d.paras.map(p=>`<p>${esc(p)}</p>`).join('')}</div>`).join(''));
+}
+function about(){
+  const c=D.cover,p=D.p2;
+  page('About this list','',`<img class="logo" src="${D.logo}" alt="American Association of Snowboard Instructors logo">
+   <h2>${esc(c[0])} ${esc(c[1])}</h2><p><b>${esc(c[2])}</b></p><ul>${c.slice(3,6).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p>${esc(c[6])}</p>
+   <h2>${esc(p[10])}</h2><p>${esc(p[11]+' '+p[12])}</p><p>${esc(p[13]+' '+p[14])}</p>`+installCard(false));
+}
+function route(){
+  if(!D)return;const h=location.hash,m=h.match(/^#a\/(.+)$/);
+  if(m)detail(m[1]);else if(h==='#ma')ma();else if(h==='#ds')ds();else if(h==='#about')about();
+  else{home();const y=sessionStorage.getItem('sb-y');if(y){scrollTo(0,+y);sessionStorage.removeItem('sb-y')}}
+}
+addEventListener('hashchange',route);
+(async()=>{const c=get('sb-code');if(c){try{await unlock(c);return route()}catch(e){}}lock()})();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+}
+</script></body></html>
