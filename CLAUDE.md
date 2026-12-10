@@ -7,6 +7,7 @@ Owner: Mark, PSIA alpine instructor (Breckenridge). Static PWA on GitHub Pages: 
 - `app/sw.js` – offline cache. **Bump the `ski-coach-app-vN` cache name on every change** or phones keep the old copy.
 - `app/supabase.js` – vendored @supabase/supabase-js UMD.
 - `demo/` – standalone demo (no login). Keep in sync with app UI changes; bump `ski-coach-demo-vN`.
+- `schuss/` – **Schuss Club**: copy of Club Groups for the Schuss Ski Club. Passcode screen first (SHA-256 of code in `PASS`), 3 preset regular-club groups, no resort. Same login; data in `schuss_state` table. Cache `schuss-club-vN`.
 - `activities/` – PSIA activities reference app (in use; text encrypted in `activities.enc.json`).
 - `index.html`, `club/` (root) – retired original apps. Don't delete without asking.
 
