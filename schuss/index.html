@@ -364,7 +364,8 @@ function rStudent(){
   head(s.name,g?g.name:'',['group',g?g.name:'Group']);
   let body='';
   if(tab==='log'){
-    body=`<div class="stat"><div><b>${days.length}</b><span>ski days</span></div><div><b>${L.length}</b><span>notes</span></div><div><b>${s.plan.length}</b><span>drills</span></div></div>
+    body=`<div class="card"><label style="margin-top:0">Ski level</label><div style="display:grid;grid-template-columns:repeat(9,1fr);gap:4px">${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="chip ${s.level===n?'on':''}" style="padding:0" data-slv="${n}">${n}</button>`).join('')}</div></div>
+    <div class="stat"><div><b>${days.length}</b><span>ski days</span></div><div><b>${L.length}</b><span>notes</span></div><div><b>${s.plan.length}</b><span>drills</span></div></div>
     <h2>Season</h2>${strip(s.id)}
     ${days.length?days.map(dt=>`<h3 style="margin-top:16px">${esc(fmt(dt))}</h3><div class="card">${L.filter(l=>l.date===dt).reverse().map(l=>entryRow(l,false)).join('')}</div>`).join(''):'<div class="card"><p class="meta">Nothing logged yet. Log from the Today tab.</p></div>'}
     <div class="card"><h3>Share progress with the student</h3><p class="meta">Sends a short summary by text or email.</p><button class="primary" data-act="share">Share progress report</button></div>`;
@@ -454,6 +455,7 @@ document.addEventListener('click',e=>{
   if(d.drill)return go('drill',()=>{drill=d.drill});
   if(d.dopen)return go('today',()=>{S.day.date=d.dopen;S.day.gid=gcur;save('')});
   if(d.tab){tab=d.tab;render();return}
+  if(d.slv){const s=stu(cur);if(s){s.level=s.level===+d.slv?undefined:+d.slv;if(!s.level)delete s.level;save('')}const y=scrollY;render();scrollTo(0,y);return}
   if(d.lv){F.lv=d.lv;rDrills();return}
   if(d.imp){const n=importOld(JSON.parse(mget(d.imp)||'null'));save(n<0?'Nothing to import':'Imported '+n+' items');render();return}
   if(d.sd){const s=stu(cur);if(s&&!s.plan.some(p=>p.drill===d.sd)){s.plan.push({id:uid(),goal:s.goals[+d.sg]||'',drill:d.sd});save('Added '+d.sd)}const y=scrollY;render();scrollTo(0,y);return}
