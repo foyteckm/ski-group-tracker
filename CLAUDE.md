@@ -13,6 +13,7 @@ Owner: Mark, PSIA alpine instructor (Breckenridge). Static PWA on GitHub Pages: 
 
 ## Data model (app)
 One JSON doc per user in Supabase `app_state.data`: `groups` (type `season` = Custom club, `dropin` = Regular club), `students` (custom club: goals[], plan[{goal,drill}]), `logs` (custom club entries: date, resort, conds, note), `drop` (regular club days: skiers[{name,goals,comment}], day comment), `cues`, `profile`. `accounts` table holds plan (trial|season|comp|demo).
+- **Regular clubs are shared** (Club Groups, Tele Club, Schuss): tables `clubs` (app alpine|tele|schuss, join code), `club_members`, `club_students` (name, goals, level), `club_notes` (one per skier per day per instructor). RLS: members see the club; notes editable only by their author. SQL: `supabase/shared-regular-clubs.sql`. In the app: `R` + offline queue (`rPut`/`rPull`). Personal doc keeps `dnote` (whole-group day comments) and the old `drop` as backup. Custom clubs are not shared.
 
 ## Rules from Mark
 - KISS. Don't add fields/features he didn't ask for.
