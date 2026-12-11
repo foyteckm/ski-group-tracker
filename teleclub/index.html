@@ -150,7 +150,7 @@ const myName=()=>String((S&&S.profile.name)||'').trim();
 const val0=id=>(document.getElementById(id)||{}).value||'';
 const editing=()=>{const a=document.activeElement;return a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)};
 const rOk=()=>rSetup!==false&&rAccess!==false;
-const rWarn=()=>rSetup===false?'<div class="warn">Shared skiers are not set up yet. Run the Supabase SQL file, then reopen the app.</div>':rAccess===false?'<div class="warn">Ask Mark for access</div>':'';
+const rWarn=()=>rSetup===false?'<div class="warn">Shared skiers are not set up yet. Run the Supabase SQL file, then reopen the app.</div>':rAccess===false?'<div class="warn">Ask Mark for the instructor access code, then enter it in Settings.</div>':'';
 function rEmpty(){return {skiers:[],notes:[],out:[]}}
 function rLoad(){let x=null;try{x=JSON.parse(mget(KEY+'.sk')||'null')}catch(e){}R=x&&Array.isArray(x.skiers)&&Array.isArray(x.notes)&&Array.isArray(x.out)?x:rEmpty()}
 function rSave(){mset(KEY+'.sk',JSON.stringify(R))}
