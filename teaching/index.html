@@ -65,6 +65,9 @@ mark{background:#ffe58a;color:#111;border-radius:2px}
 .nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:8px max(16px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
 .nav .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .nav button{padding:0 4px;font-size:14px}
+.pg{font-size:13px;font-weight:600;color:var(--blue);white-space:nowrap}
+.ln ul{margin:4px 0 0;padding-left:20px}.ln li{margin:3px 0}
+.pic{font-size:13px;color:var(--mut);font-style:italic}
 .nav button.on{background:var(--sign);color:#fff;border-color:var(--sign)}
 </style>
 <header class="sign"><div class="wrap" id="hdr"></div></header>
@@ -98,14 +101,14 @@ const ICON={g:'<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1
 b:'<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="1.5" fill="#0b4f9c"/></svg>',
 k:'<svg class="ico" viewBox="0 0 24 24"><rect x="5.5" y="5.5" width="13" height="13" transform="rotate(45 12 12)" fill="currentColor"/></svg>',
 kk:'<svg class="ico" viewBox="0 0 36 24" style="width:38px"><rect x="5" y="5.5" width="13" height="13" transform="rotate(45 11.5 12)" fill="currentColor"/><rect x="17" y="5.5" width="13" height="13" transform="rotate(45 23.5 12)" fill="currentColor"/></svg>'};
-let L=[],G=[];
+let L=[],G=[],Z=[],A=null,GI=null;
 async function unlock(code){
   const r=await fetch('teaching.enc.json',{cache:'no-cache'}).catch(()=>caches.match('teaching.enc.json'));
   const j=await r.json();const u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));const en=new TextEncoder();
   const base=await crypto.subtle.importKey('raw',en.encode(code.trim().toLowerCase()),'PBKDF2',false,['deriveKey']);
   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:u(j.salt),iterations:200000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
   const d=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u(j.iv)},key,u(j.ct))));
-  L=d.L;G=d.G;
+  L=d.L;G=d.G;Z=d.Z||[];A=d.A||null;GI=d.GI||null;
 }
 const KEY='teachLevels49.v1';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -122,30 +125,45 @@ const warn=()=>storeOk?'':'<div class="warn">This browser is not saving (private
 const head=(t,sub,back)=>hdr.innerHTML=(back?'<button class="back" data-act="back">‹ Levels</button>':'')+`<h1>${esc(t)}</h1><div class="sub">${esc(sub)}</div>`;
 const oid=(l,k)=>l.id+':'+k;
 
-function obCard(l,o,k,showLv){const id=oid(l,k),isO=open[id]||q,st=S.star[id],nt=S.notes[id];
- const r=(t,v)=>v&&v!=='—'?`<div class="ln"><span class="tag">${t}</span>${hi(v)}</div>`:'';
- return `<div class="card ob"><button class="hd" data-act="tog" data-id="${id}" aria-expanded="${!!isO}"><span class="n">${k+1}</span><span class="tt">${hi(o.t)}<small>${showLv?'Level '+l.n+' · ':''}${hi(o.ter)}</small></span><span class="star${st?' on':''}" aria-label="${st?'Starred':'Not starred'}">${st?'★':'☆'}</span></button>
- ${isO?`<div class="bd">${r('Priorities',o.pri)}${r('Static',o.st)}${r('Simple',o.si)}${r('Complex',o.cx)}<div class="key">${hi(o.key)}</div>
+const BK='https://www.mydigitalpublication.com/publication/?i=551420&view=issueViewer&p=';
+const pl=(p,pg)=>`<a class="pg" href="${BK}${(+p)+4}" target="_blank" rel="noopener">Handbook p. ${esc(pg||p)} ↗</a>`;
+const txt=o=>[o.t,o.intro,o.ter,o.saf,o.note,o.cog,o.aff,o.phys,o.pic,...(o.pri||[]),...(o.st||[]),...(o.si||[]),...(o.cx||[]),...(o.more||[]),...(o.act||[])].join(' ').toLowerCase();
+function obCard(id,o,num,label){const isO=open[id]||q,st=S.star[id],nt=S.notes[id];
+ const r=(t,v)=>v?`<div class="ln"><span class="tag">${t}</span>${hi(v)}</div>`:'';
+ const ls=(t,a)=>a&&a.length?`<div class="ln"><span class="tag">${t}</span><ul>${a.map(x=>`<li>${hi(x)}</li>`).join('')}</ul></div>`:'';
+ return `<div class="card ob"><button class="hd" data-act="tog" data-id="${id}" aria-expanded="${!!isO}"><span class="n">${num}</span><span class="tt">${hi(o.t)}<small>${label?esc(label)+' · ':''}p. ${esc(o.pg)}</small></span><span class="star${st?' on':''}" aria-label="${st?'Starred':'Not starred'}">${st?'★':'☆'}</span></button>
+ ${isO?`<div class="bd"><div class="ln">${pl(o.p,o.pg)}</div>${r('About',o.intro)}${r('Terrain',o.ter)}${r('Safety',o.saf)}${ls('Movement priorities',o.pri)}${r('Teaching note',o.note)}${ls('Static',o.st)}${ls('Simple',o.si)}${ls('Complex',o.cx)}${ls('Activities',o.act)}${ls(o.morel||'More activities',o.more)}
+ <div class="key"><b>Keys to learning</b>${r('Cognitive',o.cog)}${r('Affective',o.aff)}${r('Physical',o.phys)}</div>${o.pic?`<div class="ln pic">${hi(o.pic)}</div>`:''}
  ${editing===id?`<textarea id="nt" aria-label="My note">${esc(nt||'')}</textarea><div class="acts"><button class="primary" data-act="savenote" data-id="${id}">Save note</button><button data-act="cancel">Cancel</button></div>`:(nt?`<div class="note">${esc(nt)}</div>`:'')}
  <div class="acts"><button data-act="star" data-id="${id}">${st?'★ Unstar':'☆ Star'}</button>${editing===id?'':`<button data-act="edit" data-id="${id}">${nt?'Edit note':'Add note'}</button>`}</div></div>`:''}</div>`}
+const allObs=()=>[...L.flatMap(l=>[...l.o.map((o,k)=>[oid(l,k),o,k+1,'Level '+l.n]),...l.f.map((o,k)=>[l.id+':f'+k,o,'F'+(k+1),'Level '+l.n+' freestyle'])]),...(A?A.o.map((o,k)=>[`app:${k}`,o,k+1,'Special environments']):[])];
+const secCard=x=>`<div class="card"><div class="row" style="justify-content:space-between"><b>${hi(x.h)}</b>${pl(x.p)}</div><ul style="margin:6px 0 0;padding-left:20px">${x.items.map(i=>`<li>${hi(i)}</li>`).join('')}</ul>${x.pic?`<div class="ln pic">${esc(x.pic)}</div>`:''}</div>`;
 
 function rLevels(){
+ const m=o=>!q||txt(o).includes(q.toLowerCase());
+ const sb=()=>`<div class="row" style="margin-top:14px"><input id="q" type="search" placeholder="Search this page" value="${esc(q)}" aria-label="Search this page"></div>`;
  if(!lv){head('Teaching Levels 4–9','Adult Alpine Teaching Handbook · my notes');
-  app.innerHTML=warn()+installCard(false)+`<h2>Intermediate Zone</h2>`+L.filter(l=>l.zone==='Intermediate').map(lb).join('')+`<h2>Advanced Zone</h2>`+L.filter(l=>l.zone==='Advanced').map(lb).join('');return}
+  const zb=z=>`<button class="card lvbtn" data-act="lv" data-id="zone-${z}"><span>About the ${z} Zone<small>Who it's for, checklist, tactics, objectives at a glance</small></span></button>`;
+  app.innerHTML=warn()+installCard(false)+`<h2>Intermediate Zone</h2>`+zb('Intermediate')+L.filter(l=>l.zone==='Intermediate').map(lb).join('')+`<h2>Advanced Zone</h2>`+zb('Advanced')+L.filter(l=>l.zone==='Advanced').map(lb).join('')
+   +(A?`<h2>Special environments</h2><button class="card lvbtn" data-act="lv" data-id="appendix"><span>Powder, ice and gates<small>Readiness cues · ${A.o.length} sections</small></span></button>`:'');return}
+ if(lv.startsWith('zone-')){const z=Z.find(x=>'zone-'+x.zone===lv);head(z.zone+' Zone','Handbook p. '+z.p,true);
+  app.innerHTML=warn()+z.secs.map(secCard).join('');return}
+ if(lv==='appendix'){head('Special environments','Powder, ice and gates · handbook p. '+A.p,true);
+  app.innerHTML=warn()+sb()+`<div class="card">${A.intro.map(i=>`<p style="margin:4px 0">${hi(i)}</p>`).join('')}<div class="ln">${pl(A.p)}</div></div>`
+   +secCard({h:'Visual cues for readiness',p:A.cues.p,items:[A.cues.lead,...A.cues.items]})
+   +`<h2>Sections</h2>${A.o.map((o,k)=>m(o)?obCard('app:'+k,o,k+1):'').join('')||'<p class="meta">No matches.</p>'}<div class="saved">${esc(flash)}</div>`;flash='';return}
  const l=L.find(x=>x.id===lv);head('Level '+l.n+': '+l.t,l.zone+' Zone · handbook p. '+l.p,true);
- const m=o=>!q||[o.t,o.ter,o.pri,o.st,o.si,o.cx,o.key].join(' ').toLowerCase().includes(q.toLowerCase());
- app.innerHTML=warn()+`<div class="row" style="margin-top:14px"><input id="q" type="search" placeholder="Search this level" value="${esc(q)}" aria-label="Search this level"></div>
- <div class="card"><div class="ln"><span class="tag">Who</span>${esc(l.who)}</div><div class="ln"><span class="tag">Goal</span>${esc(l.goal)}</div></div>
- <h2>Objectives</h2>${l.o.map((o,k)=>m(o)?obCard(l,o,k):'').join('')||'<p class="meta">No matches.</p>'}
- ${l.f.length?`<h2>Freestyle</h2>${l.f.filter(f=>!q||f.join(' ').toLowerCase().includes(q.toLowerCase())).map(f=>`<div class="card"><b>${hi(f[0])}</b><div style="margin-top:6px">${hi(f[1])}</div></div>`).join('')}`:''}
+ app.innerHTML=warn()+sb()+`<div class="card"><div class="ln"><span class="tag">Who</span>${esc(l.who)}</div><div class="ln"><span class="tag">Goal</span>${esc(l.goal)}</div><div class="ln">${pl(l.p)}</div>${l.pic?`<div class="ln pic">${esc(l.pic)}</div>`:''}</div>
+ <h2>Objectives</h2>${l.o.map((o,k)=>m(o)?obCard(oid(l,k),o,k+1):'').join('')||'<p class="meta">No matches.</p>'}
+ ${l.f.length?`<h2>Freestyle</h2>${l.f.map((o,k)=>m(o)?obCard(l.id+':f'+k,o,'F'+(k+1)):'').join('')}`:''}
  <div class="saved">${esc(flash)}</div>`;flash=''}
 const lb=l=>{const n=Object.keys(S.star).filter(k=>k.startsWith(l.id+':')).length;return `<button class="card lvbtn" data-act="lv" data-id="${l.id}">${ICON[l.i]}<b>${l.n}</b><span>${esc(l.t)}<small>${l.o.length} objectives${l.f.length?' · '+l.f.length+' freestyle':''}${n?' · ★ '+n:''}</small></span></button>`};
 
 function rGloss(){head('Glossary','Teaching exercises and terms');
- const foci=['All',...new Set(G.map(g=>g[1]))];
+ const foci=['All',...[...new Set(G.map(g=>g[1]))].filter(Boolean).sort()];
  const rows=G.filter(g=>(cfilter==='all'||cfilter==='All'||g[1]===cfilter)&&(!q||g.join(' ').toLowerCase().includes(q.toLowerCase())));
- app.innerHTML=`<div class="row" style="margin-top:14px"><input id="q" type="search" placeholder="Search terms" value="${esc(q)}" aria-label="Search terms" style="flex:1 1 200px"><select id="fo" aria-label="Skill focus" style="flex:1 1 150px">${foci.map(f=>`<option${f===cfilter?' selected':''}>${esc(f)}</option>`).join('')}</select></div>
- <p class="meta">${rows.length} terms</p><div class="card">${rows.map(g=>`<div class="gt"><b>${hi(g[0])}</b><span class="meta">${hi(g[1])}</span> — ${hi(g[2])}</div>`).join('')||'<p class="meta">No matches.</p>'}</div>`}
+ app.innerHTML=(GI?`<details class="card"><summary>About the glossary</summary><ul style="margin:6px 0 0;padding-left:20px">${GI.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul><div class="ln">${pl(GI.p,GI.pg)}</div></details>`:'')+`<div class="row" style="margin-top:14px"><input id="q" type="search" placeholder="Search terms" value="${esc(q)}" aria-label="Search terms" style="flex:1 1 200px"><select id="fo" aria-label="Skill focus" style="flex:1 1 150px">${foci.map(f=>`<option${f===cfilter?' selected':''}>${esc(f)}</option>`).join('')}</select></div>
+ <p class="meta">${rows.length} terms</p><div class="card">${rows.map(g=>`<div class="gt"><b>${hi(g[0])}${g[4]?' <span class="tag">extra</span>':''}</b>${g[1]?`<span class="meta">${hi(g[1])}</span> — `:''}${hi(g[2])} ${g[3]?pl(g[3]):''}</div>`).join('')||'<p class="meta">No matches.</p>'}</div>`}
 
 function rCards(){const known=Object.keys(S.known).length;head('Flashcards',known+' of '+G.length+' marked known');
  if(!deck.length){deck=G.map((g,i)=>i).filter(i=>cfilter!=='review'||!S.known[G[i][0]]).sort(()=>Math.random()-.5);di=0;flip=false}
@@ -158,7 +176,7 @@ function rCards(){const known=Object.keys(S.known).length;head('Flashcards',know
 
 function rMine(){head('My notes','Starred objectives, notes and backup');
  const ids=[...new Set([...Object.keys(S.star),...Object.keys(S.notes)])];
- const items=L.flatMap(l=>l.o.map((o,k)=>ids.includes(oid(l,k))?obCard(l,o,k,true):''));
+ const items=allObs().map(([id,o,n,lab])=>ids.includes(id)?obCard(id,o,n,lab):'');
  app.innerHTML=warn()+`<h2>Starred and noted</h2>${items.join('')||'<p class="meta">Star an objective or add a note on a level page and it shows here.</p>'}
  <h2>Backup</h2><p class="meta">Notes, stars and flashcard progress save on this device only. Copy the backup to move them to another phone or computer.</p>
  <textarea id="bk" aria-label="Backup data">${esc(JSON.stringify(S))}</textarea>
