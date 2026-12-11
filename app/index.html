@@ -123,6 +123,45 @@ const SUGG=[
 /* Split a goal into its parts: building blocks for each part first (taking turns), then activities that combine the parts (e.g. dynamic + short radius -> Dynamic Short Radius Turns). */
 const suggest=(goal,have,k=5)=>{const g=low(goal),M=SUGG.filter(([re])=>re.test(g));const ok=d=>!have.includes(d);const combo=M.length>1?[...new Set(M.flatMap(([,l])=>l))].filter(d=>ok(d)&&M.filter(([re])=>re.test(low(d))).length>1).slice(0,2):[];const blocks=[],L=M.map(([,l])=>l.filter(d=>ok(d)&&!combo.includes(d)));for(let i=0;L.some(l=>i<l.length);i++)L.forEach(l=>{if(l[i]&&!blocks.includes(l[i]))blocks.push(l[i])});const c=combo.slice(0,k);return blocks.slice(0,k-c.length).concat(c)};
 
+/* Level drills: drill names only (no PSIA text) from the Teach app (PSIA Teaching Guide), club levels 4-9, by objective */
+const LVD={
+4:[['Turn the feet and legs to control the skis',['Bow ties','Thumpers / tail taps','Hourglass and funnel shapes','Target skiing']],
+ ['Edge engagement and release in a traverse',['Ankle and knee tipping','Sideslip to stop','Forward sideslip traverse']],
+ ['Turn the legs at different rates',['Sideslips','Forward sideslips','Edged traverse','Follow-me','Pivot slips']],
+ ['Adjust turn shape and size as terrain changes',['Foot arcs','Garlands','Quick pivoted turns']],
+ ['Stance changes and the skis',['Sideslip with ankle tipping','Falling leaf']],
+ ['Add a release move to the christie',['Sidestep onto a platform','One turn to a stop','Step, point and go']],
+ ['Learn the hockey stop',['Bullfighter rotation','Sideslips to stops','J-turns']]],
+5:[['Skating for balance and edge feel',['Scissor step','V-skate','Narrow V-skate','Skating into turns']],
+ ['Upper/lower body independence',['Bow ties','Bullfighter turns','Garlands','Hockey stop','J-turns','Hockey slips']],
+ ['Simultaneous edge release for parallel turns',['Forward sideslips','Step and turn','Slinky','Garlands with mini leapers','Commitment turn','Long leg/short leg','Shadow slalom','Cowboy turns']],
+ ['Tipping and turning for speed control',['Reach for sky and snow','Boot corners','Uphill arcs','Parallel garlands','Stem turns','Clock face','Cadence turns','J-turns and fishhooks','Funnel/hourglass']],
+ ['Use ski poles effectively',['Bicycle handlebars','Pole swings in a traverse','Double pole touch','Garland with downhill pole']],
+ ['Ski a green line in the bumps',['Glass-ceiling traverse','Narrow the corridor','Linked hockey stops','Hockey slips with pole touch']]],
+6:[['Linked parallel turns',['Corridor sideslip','Hockey slips','Target skiing','Tuck turns','Boot corners','Garlands','Clock-face turns','Patience turns','Parentheses']],
+ ['Carved uphill arcs',['Boot cuffs','Big toe/little toe','Sidestepping','J-turns','Uphill arcs','Carve-sideslip-carve garlands']],
+ ['More dynamic tipping',['Hockey slips with pole swing','Steepening traverses','Railroad tracks','Pole pulls','Stem-step short turns','Aim the spray','Follow the leader','Hourglass','Uphill christies']],
+ ['Earlier edge engagement',['Corridor sideslips','Synchronized short turns','Power open wedge','Power track turns','Leapers','Converging step turns']],
+ ['Skidded and carved short turns',['Pole pulls','Railroad tracks','Stem-step short turns','Imaginary corridor','Hourglass']],
+ ['Powder, crud and cut-up snow',['Bouncing traverse','Bounce into garland','Powder 8s','Spooning tracks','Porpoise drill','Slow bounce']],
+ ['Ski a blue line in blue bumps',['Pivot slips with blocking pole plant','Retraction turns','Glass-ceiling traverse','Narrow the corridor']]],
+7:[['Carve groomed blue and black',['Uphill arcs','Railroad tracks','Slow carving']],
+ ['Short turns with leg turning',['Sideslips','Linked pivot slips','Pivot slips to short turns','Leapers','Parentheses','Pole drags']],
+ ['Turn-shape variety',['Blocking pole plant','Retraction pivot slips','Retraction turns','Hourglass','Boot chasers','DIRT']],
+ ['Bigger bumps on blue, smaller on black',['Sideslip down the bump side','Bump rail slides','Leapers in bumps','Medium leapers','Big round fall-line turns']]],
+8:[['Carve medium-to-long turns',['Uphill arc progression','Railroad tracks','White Pass turns']],
+ ['Adapt to terrain and snow',['Leapers','Paired pivot slips','Drift turns']],
+ ['Ski the black line in bumps',['Pivot slips in a corridor','Shallow bump traverse','Leapers in bumps','Follow the leader','Zipper line vs round line']],
+ ['Short turns in variable conditions',['Hockey slips to short turns','Tuck turns','Leapers','Corridors','Funnel skiing']]],
+9:[['Confidence in movement and speed',['Joystick progression','Power wedge','One-ski turns','White Pass turns']],
+ ['Refine flexion and extension',['Retraction pivot slips','Advanced falling leaf','Retraction turns','Flat-spin 360','Hourglass']],
+ ['Timing and tempo',['Thigh tips','Cowboy turns','Long leg/short leg']],
+ ['Short-turn options',['Spiess turns','Synchronized skiing','Short-radius retraction turns']],
+ ['Blends for variable conditions',['Leapers','Rebound turns','Stance spectrum','Stem turns','Step, point and go','Check turns']]]};
+const LVS=[4,5,6,7,8,9];
+const lvPick=(lv,attr)=>`<label>Ski level</label><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:4px">${LVS.map(n=>`<button class="chip ${lv===n?'on':''}" style="padding:0" data-${attr}="${n}">${n}</button>`).join('')}</div>`;
+const lvDrills=lv=>LVD[lv]?`<h2>Level ${lv} drills</h2>`+LVD[lv].map(([o,l])=>`<h3 style="margin-top:12px">${esc(o)}</h3><ul class="drills">${l.map(d=>`<li>${esc(d)}</li>`).join('')}</ul>`).join(''):`<h2>Level drills</h2><p class="meta">Pick a ski level (4–9) to see level drills.</p>`;
+
 const SNOW=['Groomed','Variable','Powder','Crud','Moguls'],TERR=['Green','Blue','Black','Expert'];
 const MARK={Green:'<b style="color:#1d8a3e">●</b> ',Blue:'<b style="color:#0b5cad">■</b> ',Black:'<b>◆</b> ',Expert:'<b>◆◆</b> '};
 const RATES=['','Struggled','Working on it','Steady','Improving','Breakthrough'];
@@ -399,8 +438,9 @@ function rPerson(){
   const N=R.notes.filter(n=>n.skier_id===s.id).sort((a,b)=>b.date.localeCompare(a.date)||String(b.created_at||'').localeCompare(String(a.created_at||'')));
   head(s.name,plural(new Set(N.map(n=>n.date)).size,'day'),g?['group',g.name]:['groups','Groups']);
   app.innerHTML=warn()+rWarn()+`<div class="card"><label for="pg" style="margin-top:0">Goals</label><input id="pg" data-sgoal="${s.id}" value="${esc(s.goals)}" placeholder="e.g. parallel turns">
-   <label>Ski level</label><div style="display:grid;grid-template-columns:repeat(9,1fr);gap:4px">${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="chip ${s.level===n?'on':''}" style="padding:0" data-rlv="${n}">${n}</button>`).join('')}</div>
-   <p class="meta" style="margin:8px 0 0">Goals and ski level are shared with every instructor.</p></div>`+
+   ${lvPick(s.level,'rlv')}
+   <p class="meta" style="margin:8px 0 0">Goals and ski level are shared with every instructor.</p></div>`+lvDrills(s.level)+
+   `<h2>Goal drills</h2>${(()=>{const G=s.goals?suggest(s.goals,[]):[];return G.length?`<ul class="drills">${G.map(d=>`<li><button class="linkish" style="font-size:18px;font-weight:500" data-drill="${esc(d)}">${esc(d)}</button></li>`).join('')}</ul>`:`<p class="meta">${s.goals?'No PSIA activities match these goals.':'Add goals to see goal drills.'}</p>`})()}<h2>Notes</h2>`+
    (N.map(n=>`<div class="card"><div class="row between" style="flex-wrap:nowrap"><h3>${esc(fmt(n.date))} · ${esc(who(n))}</h3>${n.author_id===ME()?`<button class="danger small" data-ndel="${n.id}">${armed===n.id?'Tap again to delete':'Delete'}</button>`:''}</div>${(n.conds||[]).length?`<div class="meta">${esc(n.conds.join(' · '))}</div>`:''}${n.note?`<div>${esc(n.note)}</div>`:''}</div>`).join('')||'<p class="meta" style="margin-top:16px">No notes yet.</p>')+flashEl();
 }
 
@@ -417,7 +457,7 @@ function rStudent(){
   head(s.name,g?g.name:'',['group',g?g.name:'Group']);
   let body='';
   if(tab==='log'){
-    body=`<div class="card"><label style="margin-top:0">Ski level</label><div style="display:grid;grid-template-columns:repeat(9,1fr);gap:4px">${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="chip ${s.level===n?'on':''}" style="padding:0" data-slv="${n}">${n}</button>`).join('')}</div></div>
+    body=`<div class="card">${lvPick(s.level,'slv').replace('<label>','<label style="margin-top:0">')}</div>
     <div class="stat"><div><b>${days.length}</b><span>ski days</span></div><div><b>${L.length}</b><span>notes</span></div><div><b>${s.plan.length}</b><span>drills</span></div></div>
     <h2>Season</h2>${strip(s.id)}
     ${days.length?days.map(dt=>`<h3 style="margin-top:16px">${esc(fmt(dt))}</h3><div class="card">${L.filter(l=>l.date===dt).reverse().map(l=>entryRow(l,false)).join('')}</div>`).join(''):'<div class="card"><p class="meta">Nothing logged yet. Log from the Today tab.</p></div>'}
@@ -429,7 +469,7 @@ function rStudent(){
     <div class="card"><button class="danger" data-act="del-stu">${armed==='stu'?'Tap again: remove student and notes':'Remove student'}</button></div>`;
   }else{
     const gs=[...new Set(s.plan.map(p=>p.goal))];
-    body=(s.plan.length?gs.map(x=>`<h2>${esc(x||'General')}</h2><ul class="drills">`+s.plan.filter(p=>p.goal===x).map(p=>`<li><button class="linkish" style="font-size:18px;font-weight:500" data-drill="${esc(p.drill)}">${esc(p.drill)}</button></li>`).join('')+'</ul>').join(''):'<p class="meta" style="margin-top:16px">No plan yet.</p>')+
+    body=lvDrills(s.level)+`<h2>Goal drills</h2>`+(s.plan.length?gs.map(x=>`<h3 style="margin-top:12px">${esc(x||'General')}</h3><ul class="drills">`+s.plan.filter(p=>p.goal===x).map(p=>`<li><button class="linkish" style="font-size:18px;font-weight:500" data-drill="${esc(p.drill)}">${esc(p.drill)}</button></li>`).join('')+'</ul>').join(''):'<p class="meta">No plan yet.</p>')+
     `<details class="card" ${s.plan.length?'':'open'}><summary>Edit plan</summary>
     ${s.plan.map(p=>`<div class="row between" style="flex-wrap:nowrap;border-top:1px solid var(--line);padding:6px 0"><span>${esc(p.drill)}</span><button class="danger small" data-pdel="${p.id}">${armed===p.id?'Tap again':'Remove'}</button></div>`).join('')}
     <label for="pd-goal">For goal</label><select id="pd-goal">${[...new Set([...s.goals,...gs])].map(x=>`<option>${esc(x)}</option>`).join('')||'<option value="">General</option>'}</select>
