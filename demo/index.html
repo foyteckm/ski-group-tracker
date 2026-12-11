@@ -93,7 +93,7 @@ ul.ticks{margin:8px 0 0;padding-left:20px}
 <button data-v="more">Settings</button>
 </div></nav>
 <script>
-const VENMO='cap6consulting',PRICE=20;
+const VENMO='mark-foyteck',TIP=20;// Optional tip only. Nothing is locked.
 {
 const KEY='skiCoachDemo.v1';
 // PSIA-AASI National Alpine Activities List: names, level, type only (no PSIA text)
@@ -376,9 +376,8 @@ function rMore(){
    <label for="pf-name">Your name</label><input id="pf-name" value="${esc(S.profile.name)}">
    <label for="pf-res">Resorts you teach at (comma separated)</label><input id="pf-res" value="${esc(S.profile.resorts.join(', '))}">
    <div class="row" style="margin-top:10px"><button class="primary" data-act="save-profile">Save</button></div></div>
-  <div class="card price"><h3>Season Pass</h3><p style="margin:6px 0">One payment covers the whole ski season (6 months).</p>
-   <ul class="ticks"><li>Unlimited groups and students</li><li>Custom club and regular club groups</li><li>Goals, PSIA activity plans, notes</li><li>Your own cues for every activity</li><li>Share progress reports with students</li><li>Works offline on the hill</li><li>Coming: sign-in and sync across phone, tablet and laptop</li></ul>
-   <div class="row" style="margin-top:12px"><button class="primary" data-act="buy">Pay $${PRICE} with Venmo</button></div><p class="meta" style="margin:8px 0 0">Pays @${VENMO}. Your account email goes in the note. Your pass is turned on within a day.</p><div class="saved" id="buy-msg"></div></div>
+  <div class="card price"><h3>Tip the developer</h3><p style="margin:6px 0">This app is free. If it helps your teaching, a tip is welcome but completely optional. Nothing is locked.</p>
+   <div class="row" style="margin-top:12px"><button class="primary" data-act="buy">Tip with Venmo</button></div><p class="meta" style="margin:8px 0 0">Goes to @${VENMO}. Suggested $${TIP}, change it to anything.</p><div class="saved" id="buy-msg"></div></div>
   <div class="card"><h3>Backup</h3><p class="meta">In this demo, data lives only on this phone.</p>
    <div class="row"><button data-act="copy-json">Copy full backup</button><button data-act="copy-csv">Copy as spreadsheet (CSV)</button></div><div class="saved" id="bk-msg"></div>
    <textarea id="bk-out" readonly style="min-height:70px;font-size:12px;margin-top:8px">${esc(JSON.stringify(S))}</textarea>
@@ -435,7 +434,7 @@ document.addEventListener('click',e=>{
     case 'share':{const t=report(s);if(navigator.share){navigator.share({title:s.name+' progress',text:t}).catch(()=>{})}else{navigator.clipboard.writeText(t).then(()=>{flash='Report copied. Paste it into a text or email.';render()},()=>{flash='Sharing not available here.';render()})}break}
     case 'save-cue':{const t=val('cue').trim();if(t)S.cues[drill]=t;else delete S.cues[drill];save('Cues saved');render();break}
     case 'save-profile':S.profile.name=val('pf-name').trim()||'Instructor';S.profile.resorts=val('pf-res').split(',').map(x=>x.trim()).filter(Boolean);if(!S.profile.resorts.length)S.profile.resorts=['Home mountain'];if(!S.profile.resorts.includes(S.day.resort))S.day.resort=S.profile.resorts[0];save('Profile saved');render();break;
-    case 'buy':document.getElementById('buy-msg').textContent='Create an account first, then pay from Settings.';break;
+    case 'buy':location.href='https://venmo.com/?txn=pay&recipients='+VENMO+'&amount='+TIP+'&note='+encodeURIComponent('Tip');break;
     case 'copy-json':copyTxt(JSON.stringify(S));break;
     case 'copy-csv':copyTxt(csv());break;
     case 'restore':{const t=val('bk-in').trim(),m=document.getElementById('rs-msg');if(!t){m.textContent='Paste a backup first.';break}if(prev!=='restore'){armed='restore';render();document.getElementById('bk-in').value=t;break}
