@@ -134,58 +134,55 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const fmt=d=>{try{return new Date(d+'T12:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}catch(e){return d}};
 const low=s=>String(s).trim().toLowerCase();
 
-/* ---------- shared Regular clubs: Supabase tables, offline queue. Custom clubs stay in the personal doc. ---------- */
+/* ---------- shared Regular club skiers: one list per app (Supabase). Groups stay personal; Custom clubs unchanged. ---------- */
 const APP='alpine';
-let R={clubs:[],members:[],students:[],notes:[],out:[]},rSetup=null,rBusy=false,rT=null;
+let R={skiers:[],notes:[],out:[]},rSetup=null,rAccess=null,rBusy=false,rT=null;
 const uuid=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
 const ME=()=>USER?USER.id:'me';
-const RT={students:'club_students',notes:'club_notes'};
-const G=()=>[...((S&&S.groups)||[]).filter(g=>g.type!=='dropin'),...R.clubs.map(c=>({id:c.id,name:c.name,type:'dropin',code:c.code,by:c.created_by}))];
-const rStu=id=>R.students.find(s=>s.id===id);
-const rIn=gid=>R.students.filter(s=>s.club_id===gid);
-const rNotes=gid=>R.notes.filter(n=>n.club_id===gid);
-const myDay=(gid,dt)=>R.notes.filter(n=>n.club_id===gid&&n.date===dt&&n.author_id===ME()).sort((a,b)=>String(a.created_at||'').localeCompare(String(b.created_at||'')));
-const who=n=>(R.members.find(m=>m.club_id===n.club_id&&m.user_id===n.author_id)||{}).name||n.author_name||'Instructor';
+const RT={skiers:'skiers',notes:'skier_notes'};
+const rStu=id=>R.skiers.find(s=>s.id===id);
+const rMine=gid=>R.notes.filter(n=>n.group_id===gid&&n.author_id===ME());
+const myDay=(gid,dt)=>rMine(gid).filter(n=>n.date===dt).sort((a,b)=>String(a.created_at||'').localeCompare(String(b.created_at||'')));
+const who=n=>n.author_name||'Instructor';
 const myName=()=>String((S&&S.profile.name)||'').trim();
 const val0=id=>(document.getElementById(id)||{}).value||'';
 const editing=()=>{const a=document.activeElement;return a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)};
-const rWarn=()=>rSetup===false?'<div class="warn">Shared Regular clubs are not set up yet. Run the Supabase SQL file, then reopen the app.</div>':'';
-function rEmpty(){return {clubs:[],members:[],students:[],notes:[],out:[]}}
-function rLoad(){let x=null;try{x=JSON.parse(mget(KEY+'.reg')||'null')}catch(e){}R=x&&Array.isArray(x.notes)&&Array.isArray(x.out)?x:rEmpty()}
-function rSave(){mset(KEY+'.reg',JSON.stringify(R))}
+const rOk=()=>rSetup!==false&&rAccess!==false;
+const rWarn=()=>rSetup===false?'<div class="warn">Shared skiers are not set up yet. Run the Supabase SQL file, then reopen the app.</div>':rAccess===false?'<div class="warn">Ask Mark for the instructor access code, then enter it in Settings.</div>':'';
+function rEmpty(){return {skiers:[],notes:[],out:[]}}
+function rLoad(){let x=null;try{x=JSON.parse(mget(KEY+'.sk')||'null')}catch(e){}R=x&&Array.isArray(x.skiers)&&Array.isArray(x.notes)&&Array.isArray(x.out)?x:rEmpty()}
+function rSave(){mset(KEY+'.sk',JSON.stringify(R))}
 function rApply(o){if(o.del){R[o.t]=R[o.t].filter(x=>x.id!==o.del);return}const a=R[o.t],i=a.findIndex(x=>x.id===o.row.id);if(i<0)a.push({...o.row});else a[i]={...a[i],...o.row}}
 // Queue a change: applied here at once, sent when online. A newer change to the same row replaces a queued one.
 function rPut(t,row){R.out=R.out.filter((o,i)=>(i===0&&rBusy)||o.t!==t||(o.del||o.row.id)!==row.id);const o={t,row:{...row}};rApply(o);R.out.push(o);rSave();rFlush()}
 function rDel(t,id){R.out=R.out.filter((o,i)=>(i===0&&rBusy)||o.t!==t||(o.del||o.row.id)!==id);const o={t,del:id};rApply(o);R.out.push(o);rSave();rFlush()}
 function rFlush(){clearTimeout(rT);rT=setTimeout(rGo,600)}
-async function rGo(){if(!USER||!sb||rBusy||rSetup===false)return;rBusy=true;let bad=false;
+async function rGo(){if(!USER||!sb||rBusy||!rOk())return;rBusy=true;let bad=false;
   try{while(R.out.length){const o=R.out[0],q=sb.from(RT[o.t]);const{error}=await(o.del?q.delete().eq('id',o.del):q.upsert(o.row));
     if(error&&!error.code){setSync(navigator.onLine?'Sync error':'Offline · will sync');break}// no code = network problem: keep it, retry later
     if(error){syncErr=error.message;bad=true}R.out.shift();rSave()}}catch(e){}
-  rBusy=false;if(bad)rPull()}// refused by the server: reload the club's real data
-async function rAll(t,ids,ord){let out=[],i=0;for(;;){let q=sb.from(t).select('*').in('club_id',ids);ord.forEach(c=>{q=q.order(c)});const{data,error}=await q.range(i,i+999);if(error)throw error;out=out.concat(data);if(data.length<1000)return out;i+=1000}}
+  rBusy=false;if(bad)rPull()}// refused by the server: reload the real data
+async function rAll(t){let out=[],i=0;for(;;){const{data,error}=await sb.from(t).select('*').eq('app',APP).order('id').range(i,i+999);if(error)throw error;out=out.concat(data);if(data.length<1000)return out;i+=1000}}
 async function rPull(){if(!USER||!sb)return;try{
-  const c=await sb.from('clubs').select('*').eq('app',APP);if(c.error)throw c.error;rSetup=true;
-  const ids=c.data.map(x=>x.id),[m,s,n]=ids.length?await Promise.all([rAll('club_members',ids,['club_id','user_id']),rAll('club_students',ids,['id']),rAll('club_notes',ids,['id'])]):[[],[],[]];
-  R={clubs:c.data,members:m,students:s,notes:n,out:R.out};R.out.forEach(rApply);rSave();rGo();
- }catch(e){if(/PGRST205|42P01/.test((e&&e.code)||''))rSetup=false;else syncErr=(e&&(e.message||e.code))||String(e)}
+  const a=await sb.rpc('has_skier_access');if(a.error)throw a.error;rSetup=true;rAccess=!!a.data;
+  if(!rAccess){R=rEmpty();rSave()}else{const[s,n]=await Promise.all([rAll('skiers'),rAll('skier_notes')]);R={skiers:s,notes:n,out:R.out};R.out.forEach(rApply);rSave();rGo()}
+ }catch(e){if(/PGRST20[25]|42P01|42883/.test((e&&e.code)||''))rSetup=false;else syncErr=(e&&(e.message||e.code))||String(e)}
  if(S&&MODE&&!editing())render()}
-function rRename(){R.members.forEach(m=>{if(m.user_id===ME())m.name=myName()});rSave();if(USER&&sb&&myName())sb.from('club_members').update({name:myName()}).eq('user_id',ME()).then(()=>{})}
-// Demo / old data: turn Regular club days (groups type dropin + drop) into shared-club students and notes.
-function fromDrop(x){const r=rEmpty();x.dnote=x.dnote||{};const me=x.profile.name||'Instructor',add=[];
-  (x.groups||[]).filter(g=>g.type==='dropin').forEach((g,i)=>{r.clubs.push({id:g.id,name:g.name,app:APP,code:'DEMO'+(i+1),created_by:'me'});r.members.push({club_id:g.id,user_id:'me',name:me},{club_id:g.id,user_id:'u2',name:'Jordan Lee'})});
-  let k=0;(x.drop||[]).slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(d=>{if(!r.clubs.some(c=>c.id===d.gid))return;if(d.comment)x.dnote[d.gid+'|'+d.date]=d.comment;
-    (d.skiers||[]).forEach(s=>{let st=r.students.find(t=>t.club_id===d.gid&&low(t.name)===low(s.name));if(!st){st={id:uuid(),club_id:d.gid,name:s.name,goals:'',level:null};r.students.push(st)}if(s.goals)st.goals=s.goals;
-      const o=k++%3===1;r.notes.push({id:uuid(),student_id:st.id,club_id:d.gid,author_id:o?'u2':'me',author_name:o?'Jordan Lee':me,date:d.date,conds:[...(d.conds||[])],note:s.comment||'',created_at:new Date(Date.now()+k).toISOString()})})});
-  x.groups=(x.groups||[]).filter(g=>g.type!=='dropin');if(x.day&&!x.groups.some(g=>g.id===x.day.gid)&&!r.clubs.some(c=>c.id===x.day.gid))x.day.gid=(x.groups[0]||r.clubs[0]||{}).id;x.drop=[];return r}
-function demoData(){let x=loadLocal();rLoad();if(!x)x=sample();if((x.groups||[]).some(g=>g.type==='dropin')){R=fromDrop(x);rSave()}return x}
-function addToDay(sid){const day=S.day,s=rStu(sid);if(!s)return;if(myDay(day.gid,day.date).some(n=>n.student_id===sid)){flash=s.name+' is already on today\'s list';render();return}
-  rPut('notes',{id:uuid(),student_id:sid,club_id:day.gid,author_id:ME(),author_name:myName()||'Instructor',date:day.date,conds:[...day.conds],note:'',created_at:new Date().toISOString()});flash='Added '+s.name;render()}
-function addNew(n){n=n.trim();if(!n)return;const ex=rIn(S.day.gid).find(s=>low(s.name)===low(n));if(ex)return addToDay(ex.id);
-  const s={id:uuid(),club_id:S.day.gid,name:n,goals:'',level:null};rPut('students',s);addToDay(s.id)}
-// Type-ahead under "Add a skier": matching club skiers to pick, or add a new one.
+function rRename(){R.notes.forEach(n=>{if(n.author_id===ME())n.author_name=myName()});rSave();if(USER&&sb&&myName()&&rOk())sb.from('skier_notes').update({author_name:myName()}).eq('author_id',ME()).then(()=>{})}
+// Demo / old data: turn Regular club days (drop) into shared skiers and notes. Groups stay.
+function fromDrop(x){const r=rEmpty();x.dnote=x.dnote||{};const me=x.profile.name||'Instructor',reg=new Set((x.groups||[]).filter(g=>g.type==='dropin').map(g=>g.id));
+  let k=0;(x.drop||[]).slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(d=>{if(!reg.has(d.gid))return;if(d.comment)x.dnote[d.gid+'|'+d.date]=d.comment;
+    (d.skiers||[]).forEach(s=>{let st=r.skiers.find(t=>low(t.name)===low(s.name));if(!st){st={id:uuid(),app:APP,name:s.name,goals:'',level:null};r.skiers.push(st)}if(s.goals)st.goals=s.goals;
+      const o=k++%3===1;r.notes.push({id:uuid(),skier_id:st.id,app:APP,group_id:d.gid,author_id:o?'u2':'me',author_name:o?'Jordan Lee':me,date:d.date,conds:[...(d.conds||[])],note:s.comment||'',created_at:new Date(Date.now()+k).toISOString()})})});
+  x.drop=[];return r}
+function demoData(){let x=loadLocal();rLoad();if(!x)x=sample();if((x.drop||[]).length){R=fromDrop(x);rSave()}return x}
+function addToDay(sid){const day=S.day,s=rStu(sid);if(!s)return;if(myDay(day.gid,day.date).some(n=>n.skier_id===sid)){flash=s.name+' is already on today\'s list';render();return}
+  rPut('notes',{id:uuid(),skier_id:sid,app:APP,group_id:day.gid,author_id:ME(),author_name:myName()||'Instructor',date:day.date,conds:[...day.conds],note:'',created_at:new Date().toISOString()});flash='Added '+s.name;render()}
+function addNew(n){n=n.trim();if(!n)return;const ex=R.skiers.find(s=>low(s.name)===low(n));if(ex)return addToDay(ex.id);
+  const s={id:uuid(),app:APP,name:n,goals:'',level:null};rPut('skiers',s);addToDay(s.id)}
+// Type-ahead under "Add a skier": matches from the shared list, or add a new one.
 function taRender(){const el=document.getElementById('ta'),inp=document.getElementById('new-drop');if(!el||!inp)return;const q=low(inp.value);if(!q){el.innerHTML='';return}
-  const on=new Set(myDay(S.day.gid,S.day.date).map(n=>n.student_id)),M=rIn(S.day.gid).filter(s=>low(s.name).includes(q)).sort((a,b)=>a.name.localeCompare(b.name)).slice(0,8);
+  const on=new Set(myDay(S.day.gid,S.day.date).map(n=>n.skier_id)),M=R.skiers.filter(s=>low(s.name).includes(q)).sort((a,b)=>a.name.localeCompare(b.name)).slice(0,8);
   el.innerHTML=M.map(s=>`<button class="item" data-pick="${s.id}" ${on.has(s.id)?'disabled':''}>${esc(s.name)}${on.has(s.id)?' <span class="meta">· on your list</span>':s.goals?` <span class="meta">· ${esc(s.goals)}</span>`:''}</button>`).join('')+
    (M.some(s=>low(s.name)===q)?'':`<button class="item" data-addnew="1">Add new: <b>${esc(inp.value.trim())}</b></button>`)}
 
@@ -234,7 +231,7 @@ function sample(){
   return {v:1,demo:1,profile:{name:'Alex Morgan',resorts:R},day:{date:today(),resort:'Breckenridge',conds:['Groomed','Blue'],gid:'g1'},groups:[g1,g2,g3],students,logs,drop,cues:{'Railroad Track Turns':'Hands forward, tip both skis together. Look for two clean lines.','Pivot Slips':'Stay in the fall line. Upper body quiet, legs turn underneath.'}};
 }
 
-function blank(p){return {v:1,profile:p||{name:'',resorts:['Breckenridge','Vail','Keystone','Beaver Creek']},day:{date:today(),resort:'Breckenridge',conds:[],gid:'g1'},groups:[{id:'g1',name:'My Custom Club',type:'season'}],students:[],logs:[],drop:[],cues:{}}}
+function blank(p){return {v:1,profile:p||{name:'',resorts:['Breckenridge','Vail','Keystone','Beaver Creek']},day:{date:today(),resort:'Breckenridge',conds:[],gid:'g1'},groups:[{id:'g1',name:'My Custom Club',type:'season'},{id:'g2',name:'My Regular Club',type:'dropin'}],students:[],logs:[],drop:[],cues:{}}}
 let S=null,storeOk=true,flash='';
 function loadLocal(){let x=null;try{const raw=localStorage.getItem(KEY);x=raw?JSON.parse(raw):null}catch(e){storeOk=false}return x&&Array.isArray(x.students)?x:null}
 function setSync(t){syncMsg=t;const el=document.getElementById('sync');if(el)el.textContent=t}
@@ -262,9 +259,9 @@ async function pull(){if(!USER)return;try{const{data,error}=await sb.from('app_s
     else if(!dirty){S=data.data;fixDay();save('',true);setBase(data.updated_at,data.data);render();setSync('✓ Synced')}
     else await push()}else{dirty=true;await push()}
   const a=await sb.from('accounts').select('plan,season_end,email').eq('user_id',USER.id).maybeSingle();ACCT=a.data||null;if(view==='more')render()}catch(e){syncErr=(e&&(e.message||e.code))||String(e);setSync(navigator.onLine?'Sync error':'Offline')}}
-function fixDay(){if(!S.day)S.day={date:today(),conds:[],gid:(G()[0]||{}).id};if(S.day.date!==today()){S.day.date=today();S.day.conds=[]}if(!S.cues)S.cues={};if(!S.drop)S.drop=[]}
+function fixDay(){if(!S.day)S.day={date:today(),conds:[],gid:(S.groups[0]||{}).id};if(S.day.date!==today()){S.day.date=today();S.day.conds=[]}if(!S.cues)S.cues={};if(!S.drop)S.drop=[]}
 function startDemo(){MODE='demo';USER=null;KEY='skiCoach.demo';mset('skiCoach.mode','demo');S=demoData();fixDay();save('',true);document.getElementById('pill').hidden=false;setSync('');shell(true);view='today';render()}
-function startUser(u){MODE='user';USER=u;KEY='skiCoach.u.'+u.id;mset('skiCoach.mode','user');rLoad();S=loadLocal()||blank({name:'',resorts:['Breckenridge','Vail','Keystone','Beaver Creek']});dirty=!!mget(KEY+'.dirty');fixDay();save('',true);document.getElementById('pill').hidden=true;shell(true);view=G().length?'today':'more';render();pull();rPull()}
+function startUser(u){MODE='user';USER=u;KEY='skiCoach.u.'+u.id;mset('skiCoach.mode','user');rLoad();S=loadLocal()||blank({name:'',resorts:['Breckenridge','Vail','Keystone','Beaver Creek']});dirty=!!mget(KEY+'.dirty');fixDay();save('',true);document.getElementById('pill').hidden=true;shell(true);view=(S.students.length||S.drop.length)?'today':'more';render();pull();rPull()}
 function shell(on){document.querySelector('.nav').style.display=on?'':'none'}
 let BIP=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();BIP=e;document.querySelectorAll('.inst-btn').forEach(b=>b.style.display='')});
 addEventListener('appinstalled',()=>document.querySelectorAll('.inst-card').forEach(c=>c.remove()));
@@ -301,17 +298,17 @@ function importOld(o){let n=0;
   if(o&&Array.isArray(o.students)&&Array.isArray(o.logs)&&!o.groups){let g=S.groups.find(x=>x.type==='season');if(!g){g={id:uid(),name:'My Custom Club',type:'season'};S.groups.push(g)}
     o.students.forEach(st=>{if(S.students.some(x=>x.id===st.id))return;S.students.push({id:st.id,gid:g.id,name:st.name,goals:st.goals||[],plan:(st.plan||[]).map(p=>({id:p.id||uid(),goal:p.goal||'',drill:p.drill}))});n++});
     o.logs.forEach(l=>{if(S.logs.some(x=>x.id===l.id))return;S.logs.push({id:l.id,sid:l.sid,date:l.date,resort:l.resort||'Breckenridge',conds:l.conds||[],rating:l.rating||0,note:l.note||'',ts:l.ts||0});n++});return n}
-  if(o&&Array.isArray(o.days)){const c=R.clubs[0];if(!c)return 0;S.dnote=S.dnote||{};
-    o.days.forEach(d=>{if(d.comment&&!S.dnote[c.id+'|'+d.date])S.dnote[c.id+'|'+d.date]=d.comment;
-      (d.skiers||[]).forEach(k=>{if(!String(k.name||'').trim())return;let s=rIn(c.id).find(x=>low(x.name)===low(k.name));if(!s){s={id:uuid(),club_id:c.id,name:k.name.trim(),goals:k.goals||'',level:null};rPut('students',s);n++}else if(k.goals&&!s.goals)rPut('students',{...s,goals:k.goals});
-        if(!R.notes.some(x=>x.student_id===s.id&&x.date===d.date&&x.author_id===ME())){rPut('notes',{id:uuid(),student_id:s.id,club_id:c.id,author_id:ME(),author_name:myName()||'Instructor',date:d.date,conds:d.conds||[],note:k.comment||'',created_at:new Date().toISOString()});n++}})});return n}
+  if(o&&Array.isArray(o.days)){let g=S.groups.find(x=>x.type==='dropin');if(!g){g={id:uid(),name:'My Regular Club',type:'dropin'};S.groups.push(g)}S.dnote=S.dnote||{};
+    o.days.forEach(d=>{if(d.comment&&!S.dnote[g.id+'|'+d.date])S.dnote[g.id+'|'+d.date]=d.comment;
+      (d.skiers||[]).forEach(k=>{if(!String(k.name||'').trim())return;let s=R.skiers.find(x=>low(x.name)===low(k.name));if(!s){s={id:uuid(),app:APP,name:k.name.trim(),goals:k.goals||'',level:null};rPut('skiers',s);n++}else if(k.goals&&!s.goals)rPut('skiers',{...s,goals:k.goals});
+        if(!R.notes.some(x=>x.skier_id===s.id&&x.date===d.date&&x.author_id===ME())){rPut('notes',{id:uuid(),skier_id:s.id,app:APP,group_id:g.id,author_id:ME(),author_name:myName()||'Instructor',date:d.date,conds:d.conds||[],note:k.comment||'',created_at:new Date().toISOString()});n++}})});return n}
   return -1}
 
 let view='today',cur=null,gcur=null,person=null,drill=null,tab='log',armed='';
 const F={q:'',lv:'all'};
 const DR={};const draft=id=>DR[id]||(DR[id]={rating:0,note:''});
 const app=document.getElementById('app'),hdr=document.getElementById('hdr');
-const grp=id=>G().find(g=>g.id===id);
+const grp=id=>S.groups.find(g=>g.id===id);
 const stu=id=>S&&S.students.find(s=>s.id===id);
 const inGroup=gid=>S.students.filter(s=>s.gid===gid);
 const logsFor=id=>S.logs.filter(l=>l.sid===id).sort((a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0));
@@ -340,10 +337,10 @@ function render(){
 
 /* ---------- Today ---------- */
 function rToday(){
-  const d=S.day;let g=grp(d.gid)||G()[0];if(!g){head('Today','Add a group first');app.innerHTML='<p>Go to Groups and add one.</p>';return}d.gid=g.id;
+  const d=S.day;let g=grp(d.gid)||S.groups[0];if(!g){head('Today','Add a group first');app.innerHTML='<p>Go to Groups and add one.</p>';return}d.gid=g.id;
   head('Ski day',fmt(d.date)+' · '+g.name);
   let h=warn()+`<div class="card quick">
-   <label style="margin-top:0">Group</label><div class="chips">${G().map(x=>`<button class="chip ${x.id===g.id?'on':''}" data-dg="${x.id}">${esc(x.name)}</button>`).join('')}</div>
+   <label style="margin-top:0">Group</label><div class="chips">${S.groups.map(x=>`<button class="chip ${x.id===g.id?'on':''}" data-dg="${x.id}">${esc(x.name)}</button>`).join('')}</div>
    <label for="day-date">Date</label><input type="date" id="day-date" value="${esc(d.date)}">
    ${g.type==='season'?`<label>Resort</label><div class="chips">${S.profile.resorts.map(r=>`<button class="chip ${d.resort===r?'on':''}" data-resort="${esc(r)}">${esc(r)}</button>`).join('')}</div>`:''}
    <label>${g.type==='season'?'Conditions now (change as the day goes)':'Conditions (pick all that apply)'}</label>${condPick(d.conds,'data-cond','',false)}</div>`;
@@ -357,11 +354,11 @@ function rToday(){
      <div class="newe"><div class="meta" style="font-weight:600">New entry</div>
      <textarea id="qn-${s.id}" data-qn="${s.id}" placeholder="What did you see? What's next?" style="margin-top:8px">${esc(dr.note)}</textarea>
      <div class="row" style="margin-top:8px"><button class="primary" data-save="${s.id}">Save entry</button></div></div></div>`}).join('')||'<p class="meta">No students in this group yet. Add them under Groups.</p>';
-  }else if(rSetup===false){h+=rWarn()}else{
+  }else if(!rOk()){h+=rWarn()}else{
     const mine=myDay(g.id,d.date),dn=(S.dnote||{})[g.id+'|'+d.date]||'';
     h+=`<div class="card"><h3>Add a skier</h3><div class="row" style="margin-top:8px"><input id="new-drop" placeholder="Type a name" autocomplete="off" autocorrect="off" style="flex:1 1 180px"><button class="primary" data-act="add-drop">Add</button></div>
-     <div id="ta"></div><div class="meta" style="margin-top:6px">Pick a club skier or add a new one. Goals and ski level are shared with your club.</div></div>
-     ${mine.map(n=>{const s=rStu(n.student_id)||{id:'',name:'?',goals:''};return `<div class="card"><div class="row between" style="flex-wrap:nowrap"><button class="linkish" data-person="${s.id}"><h3>${esc(s.name)}</h3></button><button class="danger small" data-rmd="${n.id}">${armed===n.id?'Tap again to remove':'Remove'}</button></div>
+     <div id="ta"></div><div class="meta" style="margin-top:6px">Pick a skier from the shared list or add a new one. Goals and ski level are shared.</div></div>
+     ${mine.map(n=>{const s=rStu(n.skier_id)||{id:'',name:'?',goals:''};return `<div class="card"><div class="row between" style="flex-wrap:nowrap"><button class="linkish" data-person="${s.id}"><h3>${esc(s.name)}</h3></button><button class="danger small" data-rmd="${n.id}">${armed===n.id?'Tap again to remove':'Remove'}</button></div>
       <label for="g-${n.id}">Goals</label><input id="g-${n.id}" data-sgoal="${s.id}" value="${esc(s.goals)}" placeholder="e.g. parallel turns">
       <label for="c-${n.id}">Comments</label><textarea id="c-${n.id}" data-ncom="${n.id}" placeholder="What you saw today">${esc(n.note)}</textarea></div>`}).join('')}
      <div class="card"><label for="day-note" style="margin-top:0">Day comments (whole group)</label><textarea id="day-note" data-dnote="1" placeholder="How the day went">${esc(dn)}</textarea></div>`;
@@ -371,14 +368,13 @@ function rToday(){
 
 /* ---------- Groups ---------- */
 function rGroups(){
-  head('Groups',plural(G().length,'group')+' · '+plural(S.students.length,'season student'));
-  app.innerHTML=warn()+rWarn()+G().map(g=>{const sub=g.type==='season'?plural(inGroup(g.id).length,'student')+' · custom club':plural(new Set(rNotes(g.id).map(n=>n.date)).size,'day')+' · '+plural(rIn(g.id).length,'skier')+' · regular club';
+  head('Groups',plural(S.groups.length,'group')+' · '+plural(S.students.length,'season student'));
+  app.innerHTML=warn()+S.groups.map(g=>{const sub=g.type==='season'?plural(inGroup(g.id).length,'student')+' · custom club':plural(new Set(rMine(g.id).map(n=>n.date)).size,'day')+' · '+plural(new Set(rMine(g.id).map(n=>n.skier_id)).size,'skier')+' · regular club';
     return `<button class="card open" data-grp="${g.id}"><div class="row between"><h3>${esc(g.name)}</h3><span class="meta">${sub}</span></div>
-    ${g.type==='season'?'<div class="goals">'+inGroup(g.id).map(s=>esc(s.name.split(' ')[0])).join(', ')+'</div>':'<div class="goals">Shared club · code '+esc(g.code)+'</div>'}</button>`}).join('')+
+    ${g.type==='season'?'<div class="goals">'+inGroup(g.id).map(s=>esc(s.name.split(' ')[0])).join(', ')+'</div>':'<div class="goals">Names added per day. Short goals and comments.</div>'}</button>`}).join('')+
   `<details class="card"><summary>Add a group</summary><label for="ng-name">Name</label><input id="ng-name" placeholder="e.g. Tuesday Custom Club">
-   <label>Type</label><div class="chips"><button class="chip on" data-ngt="season">Custom club (same students all season)</button><button class="chip" data-ngt="dropin">Regular club (shared with other instructors by code)</button></div>
-   <div class="row" style="margin-top:10px"><button class="primary" data-act="add-group">Add group</button></div></details>
-  <details class="card"><summary>Join a Regular club with a code</summary><label for="jc-code">Club code</label><div class="row"><input id="jc-code" autocapitalize="characters" autocomplete="off" autocorrect="off" style="flex:1 1 160px"><button class="primary" data-act="join-club">Join</button></div></details>`+flashEl();
+   <label>Type</label><div class="chips"><button class="chip on" data-ngt="season">Custom club (same students all season)</button><button class="chip" data-ngt="dropin">Regular club (names added each day)</button></div>
+   <div class="row" style="margin-top:10px"><button class="primary" data-act="add-group">Add group</button></div></details>`+flashEl();
 }
 function rGroup(){
   const g=grp(gcur);if(!g){view='groups';return render()}
@@ -389,23 +385,22 @@ function rGroup(){
       <div class="goals">${s.goals.length?s.goals.map(esc).join(' · '):'No goals yet. Tap to add.'}</div>${strip(s.id)}</button>`}).join('')+
     `<details class="card"><summary>Add a student</summary><div class="row" style="margin-top:8px"><input id="new-name" placeholder="Full name" style="flex:1 1 200px"><button class="primary" data-act="add-stu">Add</button></div></details>`;
   }else{
-    const N=rNotes(g.id),dates=[...new Set(N.map(n=>n.date))].sort((a,b)=>b.localeCompare(a));
-    head(g.name,'Regular club · '+plural(dates.length,'day')+' · '+plural(rIn(g.id).length,'skier'),['groups','Groups']);
+    const N=rMine(g.id),dates=[...new Set(N.map(n=>n.date))].sort((a,b)=>b.localeCompare(a));
+    head(g.name,'Regular club · '+plural(dates.length,'day')+' · '+plural(new Set(N.map(n=>n.skier_id)).size,'skier'),['groups','Groups']);
     app.innerHTML=warn()+rWarn()+(dates.map(dt=>{const c=(S.dnote||{})[g.id+'|'+dt];return `<div class="card"><h3>${esc(fmt(dt))}</h3>${c?`<p style="margin:6px 0">${esc(c)}</p>`:''}
-     ${N.filter(n=>n.date===dt).sort((a,b)=>String(a.created_at||'').localeCompare(String(b.created_at||''))).map(n=>{const s=rStu(n.student_id)||{};return `<div class="log"><button class="linkish" data-person="${n.student_id}">${esc(s.name||'?')}</button> <span class="meta">· ${esc(who(n))}${(n.conds||[]).length?' · '+esc(n.conds.join(' · ')):''}</span>${s.goals?`<div class="meta">Goals: ${esc(s.goals)}</div>`:''}${n.note?`<div>${esc(n.note)}</div>`:''}</div>`}).join('')}
+     ${N.filter(n=>n.date===dt).sort((a,b)=>String(a.created_at||'').localeCompare(String(b.created_at||''))).map(n=>{const s=rStu(n.skier_id)||{};return `<div class="log"><button class="linkish" data-person="${n.skier_id}">${esc(s.name||'?')}</button> <span class="meta">· ${esc(who(n))}${(n.conds||[]).length?' · '+esc(n.conds.join(' · ')):''}</span>${s.goals?`<div class="meta">Goals: ${esc(s.goals)}</div>`:''}${n.note?`<div>${esc(n.note)}</div>`:''}</div>`}).join('')}
      <div class="row" style="margin-top:8px"><button class="small" data-dopen="${dt}">Open this day</button></div></div>`}).join('')||'<p class="meta" style="margin-top:16px">Nothing yet. Add skiers on the Today tab.</p>');
   }
-  const reg=g.type==='dropin',mine=!reg||g.by===ME();
-  app.innerHTML+=`<details class="card"><summary>Group settings</summary>${reg?`<p style="margin:8px 0 0">Club code: <b style="font-size:20px;letter-spacing:.08em">${esc(g.code)}</b></p><p class="meta" style="margin:2px 0 0">Other instructors join with this code under Groups.</p><p class="meta">Instructors: ${R.members.filter(m=>m.club_id===g.id).map(m=>esc(m.name||'?')).join(', ')}</p>`:''}<label for="gname">Name</label><div class="row"><input id="gname" value="${esc(g.name)}" style="flex:1 1 200px"><button data-act="ren-group">Rename</button></div>
-   <div class="row" style="margin-top:10px"><button class="danger" data-act="${mine?'del-group':'leave-club'}">${armed==='grp'?(mine?(reg?'Tap again: delete club and all notes, for everyone':'Tap again: delete group and all its notes'):'Tap again: leave this club'):(mine?(reg?'Delete club':'Delete group'):'Leave club')}</button></div></details>`+flashEl();
+  app.innerHTML+=`<details class="card"><summary>Group settings</summary><label for="gname">Name</label><div class="row"><input id="gname" value="${esc(g.name)}" style="flex:1 1 200px"><button data-act="ren-group">Rename</button></div>
+   <div class="row" style="margin-top:10px"><button class="danger" data-act="del-group">${armed==='grp'?'Tap again: delete group and all its notes':'Delete group'}</button></div></details>`+flashEl();
 }
 function rPerson(){
-  const s=rStu(person);if(!s){view='groups';return render()}const g=grp(s.club_id);gcur=s.club_id;
-  const N=R.notes.filter(n=>n.student_id===s.id).sort((a,b)=>b.date.localeCompare(a.date)||String(b.created_at||'').localeCompare(String(a.created_at||'')));
-  head(s.name,plural(new Set(N.map(n=>n.date)).size,'day')+' · '+(g?g.name:''),['group',g?g.name:'Group']);
+  const s=rStu(person);if(!s){view='groups';return render()}const g=grp(gcur);
+  const N=R.notes.filter(n=>n.skier_id===s.id).sort((a,b)=>b.date.localeCompare(a.date)||String(b.created_at||'').localeCompare(String(a.created_at||'')));
+  head(s.name,plural(new Set(N.map(n=>n.date)).size,'day'),g?['group',g.name]:['groups','Groups']);
   app.innerHTML=warn()+rWarn()+`<div class="card"><label for="pg" style="margin-top:0">Goals</label><input id="pg" data-sgoal="${s.id}" value="${esc(s.goals)}" placeholder="e.g. parallel turns">
    <label>Ski level</label><div style="display:grid;grid-template-columns:repeat(9,1fr);gap:4px">${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="chip ${s.level===n?'on':''}" style="padding:0" data-rlv="${n}">${n}</button>`).join('')}</div>
-   <p class="meta" style="margin:8px 0 0">Goals and ski level are shared with every instructor in the club.</p></div>`+
+   <p class="meta" style="margin:8px 0 0">Goals and ski level are shared with every instructor.</p></div>`+
    (N.map(n=>`<div class="card"><div class="row between" style="flex-wrap:nowrap"><h3>${esc(fmt(n.date))} · ${esc(who(n))}</h3>${n.author_id===ME()?`<button class="danger small" data-ndel="${n.id}">${armed===n.id?'Tap again to delete':'Delete'}</button>`:''}</div>${(n.conds||[]).length?`<div class="meta">${esc(n.conds.join(' · '))}</div>`:''}${n.note?`<div>${esc(n.note)}</div>`:''}</div>`).join('')||'<p class="meta" style="margin-top:16px">No notes yet.</p>')+flashEl();
 }
 
@@ -473,7 +468,7 @@ function rDrill(){
 /* ---------- More ---------- */
 function csv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const r=[['Date','Group','Resort','Skier','Conditions','Goals','Note']];
   S.logs.forEach(l=>{const s=stu(l.sid);r.push([l.date,(grp(s&&s.gid)||{}).name,l.resort,s?s.name:'?',(l.conds||[]).join('; '),s?s.goals.join('; '):'',l.note])});
-  R.notes.forEach(n=>{const s=rStu(n.student_id)||{};r.push([n.date,(grp(n.club_id)||{}).name,'',s.name||'?',(n.conds||[]).join('; '),s.goals||'',who(n)+': '+n.note])});
+  R.notes.filter(n=>n.author_id===ME()).forEach(n=>{const s=rStu(n.skier_id)||{};r.push([n.date,(grp(n.group_id)||{}).name,'',s.name||'?',(n.conds||[]).join('; '),s.goals||'',n.note])});
   return [r[0],...r.slice(1).sort((a,b)=>String(a[0]).localeCompare(b[0]))].map(x=>x.map(q).join(',')).join('\n')}
 function planTxt(){if(!ACCT)return 'Checking…';if(ACCT.plan==='comp')return 'Free account (owner)';if(ACCT.plan==='season')return 'Season Pass'+(ACCT.season_end?' · active until '+fmt(ACCT.season_end):'');if(ACCT.plan==='demo')return 'Demo account';return 'Free account'}
 function rMore(){
@@ -491,6 +486,8 @@ function rMore(){
    <label for="pf-name">Your name</label><input id="pf-name" value="${esc(S.profile.name)}">
    <label for="pf-res">Resorts you teach at (comma separated)</label><input id="pf-res" value="${esc(S.profile.resorts.join(', '))}">
    <div class="row" style="margin-top:10px"><button class="primary" data-act="save-profile">Save</button></div></div>
+  <div class="card"><h3>Instructor access code</h3>${rAccess===true&&MODE!=='demo'?'<p class="meta" style="margin:4px 0 0">This account has access to the shared skier list.</p>':`<p class="meta" style="margin:4px 0 0">Enter the code to see and add to the shared Regular club skier list.</p>
+   <div class="row" style="margin-top:8px"><input id="ac-code" autocomplete="off" autocapitalize="none" autocorrect="off" style="flex:1 1 160px"><button class="primary" data-act="ac-code">Unlock</button></div><div class="saved" id="ac-msg"></div>`}</div>
   ${pass}${installCard()}<div class="card"><h3>Backup</h3><p class="meta">${MODE==='demo'?'Demo data lives only on this phone.':'Your data syncs to your account. Copy a spreadsheet any time.'}</p>
    <div class="row"><button data-act="copy-json">Copy full backup</button><button data-act="copy-csv">Copy as spreadsheet (CSV)</button></div><div class="saved" id="bk-msg"></div>
    <textarea id="bk-out" readonly style="min-height:70px;font-size:12px;margin-top:8px">${esc(JSON.stringify(S))}</textarea>
@@ -508,7 +505,7 @@ const keep=fn=>{const y=scrollY,o=[...document.querySelectorAll('#app details')]
 const go=(v,fn)=>{if(fn)fn();view=v;render();scrollTo(0,0)};
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset,prev=armed;
-  if(!d.del&&!d.pdel&&!d.rmd&&!d.ndel&&!['del-stu','del-group','leave-club','restore','reset','blank'].includes(d.act))armed='';
+  if(!d.del&&!d.pdel&&!d.rmd&&!d.ndel&&!['del-stu','del-group','restore','reset','blank'].includes(d.act))armed='';
   if(d.v)return go(d.v);
   if(d.back)return go(d.back);
   if(d.grp)return go('group',()=>{gcur=d.grp});
@@ -532,28 +529,16 @@ document.addEventListener('click',e=>{
     S.logs.push({id:uid(),sid:id,date:day.date,resort:day.resort,ts:Date.now(),conds:[...day.conds],rating:dr.rating,note:note.trim()});delete DR[id];save('Saved for '+stu(id).name)});
   if(d.del)return keep(()=>{if(prev!==d.del)armed=d.del;else{S.logs=S.logs.filter(l=>l.id!==d.del);armed='';save('Deleted')}});
   if(d.rmd||d.ndel)return keep(()=>{const id=d.rmd||d.ndel;if(prev!==id)armed=id;else{rDel('notes',id);armed='';flash='Removed'}});
-  if(d.rlv){const s=rStu(person);if(s)rPut('students',{...s,level:s.level===+d.rlv?null:+d.rlv});const y=scrollY;render();scrollTo(0,y);return}
+  if(d.rlv){const s=rStu(person);if(s)rPut('skiers',{...s,level:s.level===+d.rlv?null:+d.rlv});const y=scrollY;render();scrollTo(0,y);return}
   if(d.pick)return addToDay(d.pick);
   if(d.addnew)return addNew(val0('new-drop'));
   if(d.pdel)return keep(()=>{const s=stu(cur);if(prev!==d.pdel)armed=d.pdel;else{s.plan=s.plan.filter(p=>p.id!==d.pdel);armed='';save('Removed')}});
   const s=stu(cur),val=id=>(document.getElementById(id)||{}).value||'';
   switch(d.act){
     case 'add-drop':{const n=val('new-drop').trim();if(n)addNew(n);break}
-    case 'add-group':{const n=val('ng-name').trim();if(!n)break;if(newType==='dropin'){if(!myName()){flash='Add your name in Settings first. Other instructors see it on your notes.';render();break}
-      if(MODE==='demo'){const id=uuid();R.clubs.push({id,name:n,app:APP,code:'DEMO'+(R.clubs.length+1),created_by:'me'});R.members.push({club_id:id,user_id:'me',name:myName()});rSave();flash='Added '+n;go('group',()=>{gcur=id});break}
-      sb.rpc('create_club',{p_app:APP,p_name:n,p_member_name:myName()}).then(async({data,error})=>{if(error||!data||!data.id){flash=error&&error.code?'Could not create the club: '+error.message:'Could not create the club. Check your connection.';render();return}await rPull();flash='Added '+n;go('group',()=>{gcur=data.id})});break}
-      const g={id:uid(),name:n,type:newType};S.groups.push(g);save('Added '+n);go('group',()=>{gcur=g.id});break}
-    case 'join-club':{const c=val('jc-code').trim();if(!c)break;if(!myName()){flash='Add your name in Settings first. Other instructors see it on your notes.';render();break}if(MODE==='demo'){flash='Sign in to join a club.';render();break}
-      sb.rpc('join_club',{p_app:APP,p_code:c,p_member_name:myName()}).then(async({data,error})=>{if(error){flash=error.code?'Could not join: '+error.message:'Could not join. Check your connection.';render();return}if(!data||!data.id){flash='No club with that code.';render();return}await rPull();flash='Joined '+data.name;go('group',()=>{gcur=data.id})});break}
-    case 'ren-group':{const n=val('gname').trim(),g=grp(gcur);if(!n||!g)break;if(g.type!=='dropin'){g.name=n;save('Renamed');render();break}
-      const c=R.clubs.find(x=>x.id===gcur);if(MODE==='demo'){c.name=n;rSave();flash='Renamed';render();break}
-      sb.from('clubs').update({name:n}).eq('id',gcur).then(async({error})=>{if(!error)await rPull();flash=error?'Could not rename. Check your connection.':'Renamed';render()});break}
-    case 'leave-club':{if(prev!=='grp'){armed='grp';render();break}armed='';
-      if(MODE==='demo'){R.members=R.members.filter(m=>!(m.club_id===gcur&&m.user_id===ME()));R.clubs=R.clubs.filter(c=>c.id!==gcur);rSave();flash='Left the club';go('groups');break}
-      sb.from('club_members').delete().eq('club_id',gcur).eq('user_id',ME()).then(async({error})=>{if(error){flash='Could not leave. Check your connection.';render();return}await rPull();flash='Left the club';go('groups')});break}
-    case 'del-group':{if(prev!=='grp'){armed='grp';render();break}if((grp(gcur)||{}).type==='dropin'){armed='';const id=gcur;
-      if(MODE==='demo'){R.clubs=R.clubs.filter(c=>c.id!==id);R.members=R.members.filter(m=>m.club_id!==id);R.students=R.students.filter(s=>s.club_id!==id);R.notes=R.notes.filter(n=>n.club_id!==id);rSave();flash='Club deleted';go('groups');break}
-      sb.from('clubs').delete().eq('id',id).then(async({error})=>{if(error){flash='Could not delete. Check your connection.';render();return}await rPull();flash='Club deleted';go('groups')});break}const ids=inGroup(gcur).map(x=>x.id);S.logs=S.logs.filter(l=>!ids.includes(l.sid));S.students=S.students.filter(x=>x.gid!==gcur);S.drop=S.drop.filter(x=>x.gid!==gcur);S.groups=S.groups.filter(x=>x.id!==gcur);armed='';save('Group deleted');go('groups');break}
+    case 'add-group':{const n=val('ng-name').trim();if(!n)break;const g={id:uid(),name:n,type:newType};S.groups.push(g);save('Added '+n);go('group',()=>{gcur=g.id});break}
+    case 'ren-group':{const n=val('gname').trim();if(n){grp(gcur).name=n;save('Renamed');render()}break}
+    case 'del-group':{if(prev!=='grp'){armed='grp';render();break}const ids=inGroup(gcur).map(x=>x.id);S.logs=S.logs.filter(l=>!ids.includes(l.sid));S.students=S.students.filter(x=>x.gid!==gcur);S.drop=S.drop.filter(x=>x.gid!==gcur);rMine(gcur).forEach(n=>rDel('notes',n.id));S.groups=S.groups.filter(x=>x.id!==gcur);armed='';save('Group deleted');go('groups');break}
     case 'add-stu':{const n=val('new-name').trim();if(n){S.students.push({id:uid(),gid:gcur,name:n,goals:[],plan:[]});save('Added '+n);render()}break}
     case 'save-goals':{s.goals=val('goals-ta').split('\n').map(x=>x.trim()).filter(Boolean);s.plan=s.plan.filter((p,i,a)=>(!p.goal||s.goals.includes(p.goal))&&a.findIndex(q=>q.drill===p.drill&&q.goal===p.goal)===i);s.goals.forEach(g=>{const n=s.plan.filter(p=>p.goal===g).length;if(n<5)suggest(g,s.plan.map(p=>p.drill),5-n).forEach(d=>s.plan.push({id:uid(),goal:g,drill:d}))});save('Goals saved');render();break}
     case 'save-name':{const n=val('name-in').trim();if(n){s.name=n;save('Renamed');render()}break}
@@ -561,6 +546,8 @@ document.addEventListener('click',e=>{
     case 'add-plan':{const dr=val('pd-drill');if(!dr||s.plan.some(p=>p.drill===dr&&p.goal===val('pd-goal')))break;s.plan.push({id:uid(),goal:val('pd-goal'),drill:dr});save('Added '+dr);render();break}
     case 'share':{const t=report(s);if(navigator.share){navigator.share({title:s.name+' progress',text:t}).catch(()=>{})}else{navigator.clipboard.writeText(t).then(()=>{flash='Report copied. Paste it into a text or email.';render()},()=>{flash='Sharing not available here.';render()})}break}
     case 'save-cue':{const t=val('cue').trim();if(t)S.cues[drill]=t;else delete S.cues[drill];save('Cues saved');render();break}
+    case 'ac-code':{const c=val('ac-code').trim(),m=document.getElementById('ac-msg');if(!c)break;if(MODE==='demo'){m.textContent='The demo already shows the shared list. Use the code in the real app.';break}
+      m.style.color='var(--mut)';m.textContent='Checking…';sb.rpc('redeem_access_code',{p_code:c}).then(async({data,error})=>{m.style.color='var(--red)';if(error){m.textContent=error.code?'Not set up yet.':'Check your connection.';return}if(data!==true){m.textContent='Wrong code.';return}await pull();await rPull();flash='Access granted';render()});break}
     case 'save-profile':S.profile.name=val('pf-name').trim()||'Instructor';S.profile.resorts=val('pf-res').split(',').map(x=>x.trim()).filter(Boolean);if(!S.profile.resorts.length)S.profile.resorts=['Home mountain'];if(!S.profile.resorts.includes(S.day.resort))S.day.resort=S.profile.resorts[0];rRename();save('Profile saved');render();break;
     case 'buy':location.href='https://venmo.com/?txn=pay&recipients='+VENMO+'&amount='+TIP+'&note='+encodeURIComponent('Tip');break;
     case 'copy-json':copyTxt(JSON.stringify(S));break;
@@ -586,7 +573,7 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
   if(d.qn)draft(d.qn).note=t.value;
   if(t.id==='dq'){F.q=t.value;dres()}
   if(d.dnote){S.dnote=S.dnote||{};S.dnote[S.day.gid+'|'+S.day.date]=t.value;save('')}
-  if(d.sgoal){const s=rStu(d.sgoal);if(s)rPut('students',{...s,goals:t.value})}
+  if(d.sgoal){const s=rStu(d.sgoal);if(s)rPut('skiers',{...s,goals:t.value})}
   if(d.ncom){const n=R.notes.find(x=>x.id===d.ncom);if(n&&n.author_id===ME())rPut('notes',{...n,note:t.value})}
   if(t.id==='new-drop')taRender();
 });
