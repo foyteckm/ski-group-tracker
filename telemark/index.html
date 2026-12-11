@@ -3,10 +3,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="TELE">
+<meta name="apple-mobile-web-app-title" content="TELE PG">
 <meta name="theme-color" content="#7a2335">
 <meta name="color-scheme" content="light">
-<title>Telemark Performance Guide</title>
+<title>TELE PG</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="tele-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -117,7 +117,7 @@ async function unlock(code){
 }
 
 function lock(){
-  $('#hd').innerHTML='<h1>Telemark Performance Guide</h1><div class="sub">PSIA Telemark Skiing Technical Skills · Level 1, 2, 3</div>';
+  $('#hd').innerHTML='<h1>TELE PG</h1><div class="sub">PSIA Telemark Skiing Technical Skills · Level 1, 2, 3</div>';
   $('#app').innerHTML=`<h2 style="font-size:26px;margin:22px 0 8px">Enter code</h2><p>Type your code once. After that the app opens straight in, even with no signal.</p>
   <form id="f"><input id="c" autocomplete="off" autocapitalize="none" placeholder="Code" aria-label="Code"><div class="msg" id="m"></div><button class="primary" style="width:100%">Unlock</button></form>${installCard(true)}`;
   $('#f').onsubmit=async e=>{e.preventDefault();const c=$('#c').value;$('#m').textContent='Unlocking…';
@@ -125,7 +125,7 @@ function lock(){
 }
 
 function home(){
-  $('#hd').innerHTML='<h1>Telemark Performance Guide</h1><div class="sub">PSIA Telemark Skiing Technical Skills · Version 2.0</div>';
+  $('#hd').innerHTML='<h1>TELE PG</h1><div class="sub">PSIA Telemark Skiing Technical Skills · Version 2.0</div>';
   $('#app').innerHTML=installCard(false)+`<div style="margin-top:14px"><input id="q" type="search" placeholder="Search the whole guide" value="${esc(q)}" aria-label="Search the whole guide"></div><div id="res"></div>`;
   $('#q').oninput=e=>{q=e.target.value;results()};
   results();
