@@ -431,6 +431,8 @@ function rMore(){
    <label for="pf-name">Your name</label><input id="pf-name" value="${esc(S.profile.name)}">
    <label for="pf-res">Resorts you teach at (comma separated)</label><input id="pf-res" value="${esc(S.profile.resorts.join(', '))}">
    <div class="row" style="margin-top:10px"><button class="primary" data-act="save-profile">Save</button></div></div>
+  <div class="card"><h3>Instructor access code</h3>${rAccess===true&&MODE!=='demo'?'<p class="meta" style="margin:4px 0 0">This account has access to the shared skier list.</p>':`<p class="meta" style="margin:4px 0 0">Enter the code to see and add to the shared Regular club skier list.</p>
+   <div class="row" style="margin-top:8px"><input id="ac-code" autocomplete="off" autocapitalize="none" autocorrect="off" style="flex:1 1 160px"><button class="primary" data-act="ac-code">Unlock</button></div><div class="saved" id="ac-msg"></div>`}</div>
   <div class="card price"><h3>Tip the developer</h3><p style="margin:6px 0">This app is free. If it helps your teaching, a tip is welcome but completely optional. Nothing is locked.</p>
    <div class="row" style="margin-top:12px"><button class="primary" data-act="buy">Tip with Venmo</button></div><p class="meta" style="margin:8px 0 0">Goes to @${VENMO}. Suggested $${TIP}, change it to anything.</p><div class="saved" id="buy-msg"></div></div>
   <div class="card"><h3>Backup</h3><p class="meta">In this demo, data lives only on this phone.</p>
@@ -490,6 +492,8 @@ document.addEventListener('click',e=>{
     case 'add-plan':{const dr=val('pd-drill');if(!dr||s.plan.some(p=>p.drill===dr&&p.goal===val('pd-goal')))break;s.plan.push({id:uid(),goal:val('pd-goal'),drill:dr});save('Added '+dr);render();break}
     case 'share':{const t=report(s);if(navigator.share){navigator.share({title:s.name+' progress',text:t}).catch(()=>{})}else{navigator.clipboard.writeText(t).then(()=>{flash='Report copied. Paste it into a text or email.';render()},()=>{flash='Sharing not available here.';render()})}break}
     case 'save-cue':{const t=val('cue').trim();if(t)S.cues[drill]=t;else delete S.cues[drill];save('Cues saved');render();break}
+    case 'ac-code':{const c=val('ac-code').trim(),m=document.getElementById('ac-msg');if(!c)break;if(MODE==='demo'){m.textContent='The demo already shows the shared list. Use the code in the real app.';break}
+      m.style.color='var(--mut)';m.textContent='Checking…';sb.rpc('redeem_access_code',{p_code:c}).then(async({data,error})=>{m.style.color='var(--red)';if(error){m.textContent=error.code?'Not set up yet.':'Check your connection.';return}if(data!==true){m.textContent='Wrong code.';return}await rPull();flash='Access granted';render()});break}
     case 'save-profile':S.profile.name=val('pf-name').trim()||'Instructor';S.profile.resorts=val('pf-res').split(',').map(x=>x.trim()).filter(Boolean);if(!S.profile.resorts.length)S.profile.resorts=['Home mountain'];if(!S.profile.resorts.includes(S.day.resort))S.day.resort=S.profile.resorts[0];rRename();save('Profile saved');render();break;
     case 'buy':location.href='https://venmo.com/?txn=pay&recipients='+VENMO+'&amount='+TIP+'&note='+encodeURIComponent('Tip');break;
     case 'copy-json':copyTxt(JSON.stringify(S));break;

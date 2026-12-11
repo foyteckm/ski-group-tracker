@@ -3,9 +3,7 @@
 -- Only accounts with plan 'comp' or 'season' can see or write shared skiers and notes.
 -- Custom clubs are not touched. Schuss Club is not shared: its notes go back into schuss_state.
 -- The old club tables (clubs, club_members, club_students, club_notes) are left as a backup.
---
--- Give an instructor access (change the email):
---   insert into public.accounts(user_id, email, plan) select id, email, 'comp' from auth.users where lower(email) = lower('instructor@example.com') on conflict (user_id) do update set plan = 'comp';
+-- Instructors get access by entering the instructor access code in Settings (redeem_access_code below).
 
 -- ---------- tables ----------
 create table if not exists public.skiers(
@@ -39,6 +37,25 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke all on function public.has_skier_access() from public, anon;
 grant execute on function public.has_skier_access() to authenticated;
+
+-- Instructor access code, entered in Settings. Only its SHA-256 hash is stored here (this repo is public).
+-- The right code gives the signed-in account plan 'comp' for good (a 'season' plan is kept as it is).
+-- To change the code: put the hash of the new code (lowercase) below and run this file again.
+create or replace function public.redeem_access_code(p_code text) returns boolean
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then return false; end if;
+  if encode(sha256(convert_to(lower(trim(coalesce(p_code, ''))), 'UTF8')), 'hex')
+     <> 'accae9b5f2517eea6cf3947c18f84cea33b5bd7a3d4884f1a0924f211f7729ca' then
+    return false;
+  end if;
+  insert into accounts(user_id, email, plan)
+    select id, email, 'comp' from auth.users where id = auth.uid()
+    on conflict (user_id) do update set plan = case when accounts.plan in ('comp','season') then accounts.plan else 'comp' end;
+  return true;
+end $$;
+revoke all on function public.redeem_access_code(text) from public, anon;
+grant execute on function public.redeem_access_code(text) to authenticated;
 
 -- ---------- row level security ----------
 alter table public.skiers enable row level security;
