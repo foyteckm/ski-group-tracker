@@ -493,8 +493,8 @@ function rMore(){
    ${found.map(([k,v])=>`<div class="row" style="margin-top:6px"><button class="primary" data-imp="${v}">Import ${k==='season'?'Ski Group (custom club)':'Club Group (regular club)'} found on this phone</button></div>`).join('')}
    <label for="imp-in">Or paste a backup from an old app (its Backup tab → Copy full backup)</label><textarea id="imp-in" placeholder="Paste backup here"></textarea>
    <div class="row" style="margin-top:8px"><button data-act="imp-paste">Import pasted backup</button></div><div class="saved" id="imp-msg"></div></div>`;
-  const pass=(MODE==='demo'||(ACCT&&ACCT.plan!=='comp'&&ACCT.plan!=='season'))?`<div class="card price"><h3>Tip the developer</h3><p style="margin:6px 0">This app is free. If it helps your teaching, a tip is welcome but completely optional. Nothing is locked.</p>
-   <div class="row" style="margin-top:12px"><button class="primary" data-act="buy">Tip with Venmo</button></div><p class="meta" style="margin:8px 0 0">Goes to @${VENMO}. Suggested $${TIP}, change it to anything.</p><div class="saved" id="buy-msg"></div></div>`:'';
+  const pass=`<div class="card price"><h3>Tip the developer</h3><p style="margin:6px 0">This app is free. If it helps your teaching, a tip is welcome but completely optional. Nothing is locked.</p>
+   <div class="row" style="margin-top:12px"><button class="primary" data-act="buy">Tip with Venmo</button></div><p class="meta" style="margin:8px 0 0">Goes to @${VENMO}. Suggested $${TIP}, change it to anything.</p><div class="saved" id="buy-msg"></div></div>`;
   app.innerHTML=warn()+acct+`<div class="card"><h3>Instructor</h3>
    <label for="pf-name">Your name</label><input id="pf-name" value="${esc(S.profile.name)}">
    <label for="pf-res">Resorts you teach at (comma separated)</label><input id="pf-res" value="${esc(S.profile.resorts.join(', '))}">
