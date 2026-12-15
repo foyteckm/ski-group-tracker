@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Alpine Tech">
+<meta name="theme-color" content="#1f5f7a">
+<title>Alpine Tech</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="tech-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday field tool, used on the chairlift with gloves half off
+   IDEA trail signage: blue-square band, white condensed lettering, green/blue/black marks
+   PICTURE the level picker of trail signs; each objective a card you can star and annotate
+   COLOUR snow white, ink #0d1b2a, trail blue #0b4f9c, green #1d8a3e, accent red #d7263d
+   LAYOUT blue sign header, content max 720px, fixed bottom tab bar; same on laptop */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1320);--ink:light-dark(#0d1b2a,#e8eef6);--mut:light-dark(#5a6878,#9aa8b8);--line:light-dark(#dbe2ea,#25324a);--card:light-dark(#f4f7fb,#131d2e);--blue:light-dark(#1f5f7a,#5bb3d0);--sign:#1f5f7a;--green:light-dark(#1d8a3e,#3fbf68);--red:light-dark(#d7263d,#ff5a6e);--k:light-dark(#0d1b2a,#e8eef6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.wrap{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.sign{background:var(--sign);color:#fff;padding-top:calc(env(safe-area-inset-top,0px) + 16px);padding-bottom:14px}
+.sign h1{font-size:34px}.sub{font-size:14px;opacity:.85}
+.back{color:#fff;background:none;border:0;font:600 15px Inter,sans-serif;padding:0 0 6px;cursor:pointer;min-height:32px}
+button,.btn{font:600 15px Inter,system-ui,sans-serif;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px;padding:0 14px;cursor:pointer}
+button:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+input,textarea,select{font:16px Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+textarea{min-height:70px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.lvbtn{display:flex;width:100%;text-align:left;align-items:center;gap:14px;padding:12px 14px;height:auto;margin:8px 0}
+.lvbtn b{font:700 30px "Barlow Condensed",sans-serif;width:1.1em}
+.lvbtn span{display:block;font-weight:600}.lvbtn small{display:block;font:400 13px Inter,sans-serif;color:var(--mut)}
+.ico{width:26px;height:26px;flex:none;color:var(--k)}
+.meta{font-size:13px;color:var(--mut)}
+h2{font-size:26px;margin:20px 0 8px}
+.ob{padding:0;overflow:hidden}
+.ob>button.hd{display:flex;width:100%;text-align:left;gap:10px;align-items:flex-start;border:0;border-radius:0;background:none;padding:14px;height:auto;font-weight:600}
+.ob .n{font:700 22px "Barlow Condensed",sans-serif;color:var(--red);width:1.2em;flex:none;line-height:1.1}
+.ob .tt{flex:1}.ob .tt small{display:block;font:400 13px Inter,sans-serif;color:var(--mut);margin-top:2px}
+.star{flex:none;font-size:22px;line-height:1;color:var(--mut)}.star.on{color:#e8a400}
+.bd{padding:0 14px 14px 46px}
+.ln{margin:8px 0}.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;margin-right:6px;background:var(--bg);border:1px solid var(--line)}
+.key{margin-top:10px;padding:10px 12px;border-left:4px solid var(--blue);background:var(--bg);border-radius:0 8px 8px 0}
+.acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.acts button{min-height:38px;font-size:14px}
+.note{margin-top:10px;padding:10px 12px;background:var(--bg);border:1px dashed var(--line);border-radius:10px;font-size:15px;white-space:pre-wrap}
+mark{background:#ffe58a;color:#111;border-radius:2px}
+.gt{border-top:1px solid var(--line);padding:10px 0}.gt:first-child{border-top:0}
+.gt b{display:block}.gt .meta{display:inline}
+.fc{min-height:230px;display:grid;place-items:center;text-align:center;cursor:pointer;border:2px solid var(--ink);box-shadow:0 5px 0 var(--ink)}
+.fc h3{font-size:clamp(28px,8vw,40px)}.fc p{font-size:18px;margin:10px 0 0}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--green)}
+.saved{font-size:13px;color:var(--green);min-height:20px}
+.warn{background:var(--red);color:#fff;padding:8px 12px;border-radius:10px;font-size:14px;margin-top:12px}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:8px max(16px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
+.nav .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.nav button{padding:0 4px;font-size:14px}
+.pg{font-size:13px;font-weight:600;color:var(--blue);white-space:nowrap}
+.ln ul{margin:4px 0 0;padding-left:20px}.ln li{margin:3px 0}
+.pic{font-size:13px;color:var(--mut);font-style:italic}
+.nav button.on{background:var(--sign);color:#fff;border-color:var(--sign)}
+.dg{display:block;width:100%;max-width:520px;height:auto;margin:6px auto 2px;color:var(--ink)}
+.dgc{font-size:12px;color:var(--mut);text-align:center;margin-bottom:6px}
+.it{margin:7px 0}.it .pg{font-size:12px;margin-left:4px}
+.fig{margin:8px 0;padding:8px 10px;border-left:3px solid var(--line);font-size:14px;color:var(--mut)}
+.sh{font:600 16px Inter,sans-serif}
+</style>
+<header class="sign"><div class="wrap" id="hdr"></div></header>
+<main class="wrap" id="app"><p>Loading…</p></main>
+<nav class="nav" aria-label="Sections"><div class="in">
+<button data-v="ch">Chapters</button><button data-v="glossary">Glossary</button><button data-v="cards">Cards</button><button data-v="mine">My notes</button>
+</div></nav>
+<script>
+let BIP=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();BIP=e;document.querySelectorAll('.inst-btn').forEach(b=>b.style.display='')});
+addEventListener('appinstalled',()=>document.querySelectorAll('.inst-card').forEach(c=>c.remove()));
+document.addEventListener('click',e=>{if(e.target.closest('.inst-btn')&&BIP){BIP.prompt();BIP.userChoice.then(()=>{BIP=null})}});
+function installCard(open){if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)return '';
+ const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),and=/Android/.test(ua),
+  inapp=/FBAN|FBAV|Instagram|Line\/|Twitter|LinkedInApp|Snapchat|GSA\/|; wv\)/.test(ua);let s;
+ if(ios&&inapp)s=['You opened this inside another app, which can\'t install it.','Tap ⋯ or the compass icon and choose Open in Safari.','Then follow the steps shown there.'];
+ else if(ios&&/CriOS|EdgiOS|FxiOS/.test(ua))s=['Tap Share (square with an arrow) in the address bar or menu.','Tap Add to Home Screen.','Tap Add.','Not there? Open this page in Safari instead.'];
+ else if(ios)s=['Tap Share (square with an arrow). On iOS 26, tap ⋯ first, then Share.','Tap Add to Home Screen. Scroll down or tap View More if you don\'t see it.','Make sure Open as Web App is on (green), then tap Add.'];
+ else if(and&&inapp)s=['You opened this inside another app, which can\'t install it.','Tap ⋮ and choose Open in Chrome (or Open in browser).','Then follow the steps shown there.'];
+ else if(and&&/SamsungBrowser/.test(ua))s=['Tap ≡ at the bottom right.','Tap Add page to, then Home screen.'];
+ else if(and&&/Firefox/.test(ua))s=['Tap ⋮.','Tap Add to Home screen (or Install).'];
+ else if(and)s=['Tap ⋮ at the top right.','Tap Add to Home screen or Install app.'];
+ else if(/Edg\/|Chrome\//.test(ua))s=['Click the install icon at the right end of the address bar.'];
+ else if(/Safari/.test(ua))s=['Click File, then Add to Dock.'];
+ else s=['Bookmark this page.'];
+ return `<details class="card inst-card" style="margin-top:20px" ${open?'open':''}><summary>Add this app to your Home Screen</summary>
+   <button class="primary inst-btn" style="margin:8px 0;${BIP?'':'display:none'}">Install app</button>
+   <ol style="margin:8px 0 0;padding-left:20px">${s.map(x=>`<li>${x}</li>`).join('')}</ol>
+   <p class="meta" style="margin-top:8px">No install needed to use it: a bookmark works too.</p></details>`}
+{
+let C=[],G=[],GI=null,DG={};
+async function unlock(code){
+  const r=await fetch('technical.enc.json',{cache:'no-cache'}).catch(()=>caches.match('technical.enc.json'));
+  const j=await r.json();const u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));const en=new TextEncoder();
+  const base=await crypto.subtle.importKey('raw',en.encode(code.trim().toLowerCase()),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:u(j.salt),iterations:200000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const d=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u(j.iv)},key,u(j.ct))));
+  C=d.C;G=d.G;GI=d.GI;DG=d.D||{};
+}
+const KEY='alpineTech.v1';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S,storeOk=true;
+try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){storeOk=false}
+if(!S||typeof S!=='object')S={};
+S.star=S.star||{};S.notes=S.notes||{};S.known=S.known||{};
+let flash='';
+const save=m=>{try{localStorage.setItem(KEY,JSON.stringify(S));storeOk=true;flash=m||'Saved on this phone'}catch(e){storeOk=false;flash=''}};
+let view='ch',ch=null,open={},q='',editing=null,deck=[],di=0,flip=false,cfilter='all';
+const app=document.getElementById('app'),hdr=document.getElementById('hdr');
+const hi=s=>{s=esc(s);if(!q)return s;const r=new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig');return s.replace(r,'<mark>$1</mark>')};
+const warn=()=>storeOk?'':'<div class="warn">This browser is not saving (private mode or storage blocked). Use Backup before closing.</div>';
+const head=(t,sub,back)=>hdr.innerHTML=(back?'<button class="back" data-act="back">‹ Chapters</button>':'')+`<h1>${esc(t)}</h1><div class="sub">${esc(sub)}</div>`;
+const BK='https://www.mydigitalpublication.com/publication/?i=550669&view=issueViewer&p=';
+const pl=(pg,short)=>{const n=parseInt(pg,10);return `<a class="pg" href="${BK}${n+2}" target="_blank" rel="noopener">${short?'p. ':'Manual p. '}${esc(pg)} ↗</a>`};
+const sid=(ci,si)=>ci+':'+si;
+const stxt=s=>(s.h+' '+s.b.filter(b=>b[0]!=='d').map(b=>b[1]).join(' ')).toLowerCase();
+function block(b){
+ if(b[0]==='i')return `<li class="it">${hi(b[1])} ${pl(b[2],1)}</li>`;
+ if(b[0]==='f')return `</ul><div class="fig">${/^(Photo|Figure|Table)/.test(b[1])?'':'Photo: '}${hi(b[1])} ${pl(b[2],1)}</div><ul style="margin:0;padding-left:20px">`;
+ return `</ul>${DG[b[1]]||''}<div class="dgc">Diagram drawn for this app · see ${pl(b[2],1)}</div><ul style="margin:0;padding-left:20px">`}
+function secCard(ci,si,label,force){const c=C[ci],s=c.s[si],id=sid(ci,si),isO=force||open[id],st=S.star[id],nt=S.notes[id];
+ return `<div class="card ob"><button class="hd" data-act="tog" data-id="${id}" aria-expanded="${!!isO}"><span class="tt"><span class="sh">${hi(s.h)}</span><small>${label?esc(label)+' · ':''}p. ${esc(s.p)} · ${s.b.filter(b=>b[0]==='i').length} points${s.b.some(b=>b[0]==='d')?' · diagram':''}</small></span><span class="star${st?' on':''}" aria-label="${st?'Starred':'Not starred'}">${st?'★':'☆'}</span></button>
+ ${isO?`<div class="bd" style="padding-left:14px"><ul style="margin:0;padding-left:20px">${s.b.map(block).join('')}</ul>
+ ${editing===id?`<textarea id="nt" aria-label="My note">${esc(nt||'')}</textarea><div class="acts"><button class="primary" data-act="savenote" data-id="${id}">Save note</button><button data-act="cancel">Cancel</button></div>`:(nt?`<div class="note">${esc(nt)}</div>`:'')}
+ <div class="acts"><button data-act="star" data-id="${id}">${st?'★ Unstar':'☆ Star'}</button>${editing===id?'':`<button data-act="edit" data-id="${id}">${nt?'Edit note':'Add note'}</button>`}</div></div>`:''}</div>`}
+const allSecs=()=>C.flatMap((c,ci)=>c.s.map((s,si)=>[ci,si,c.t]));
+function rCh(){
+ const sb=()=>`<div class="row" style="margin-top:14px"><input id="q" type="search" placeholder="${ch===null?'Search the whole manual':'Search this chapter'}" value="${esc(q)}" aria-label="Search"></div>`;
+ const m=(ci,si)=>!q||stxt(C[ci].s[si]).includes(q.toLowerCase());
+ if(ch===null){head('Alpine Tech','PSIA Alpine Technical Manual · my notes');
+  if(q){const hits=allSecs().filter(([ci,si])=>m(ci,si));app.innerHTML=warn()+sb()+`<p class="meta">${hits.length} sections match</p>`+(hits.map(([ci,si,t])=>secCard(ci,si,t,1)).join('')||'<p class="meta">No matches.</p>')+`<div class="saved">${esc(flash)}</div>`;flash='';return}
+  app.innerHTML=warn()+installCard(false)+sb()+`<h2>Chapters</h2>`+C.map((c,ci)=>{const n=Object.keys(S.star).filter(k=>k.startsWith(ci+':')).length;
+   return `<button class="card lvbtn" data-act="ch" data-id="${ci}"><span>${esc(c.t)}<small>p. ${esc(c.p)} · ${c.s.length} sections${n?' · ★ '+n:''}</small></span></button>`}).join('')
+   +`<p class="meta" style="margin-top:14px">Notes are in my own words, in book order, with a page link on every point. Photos stay in the book: tap a page link to see them. Diagrams are drawn for this app.</p>`;return}
+ const c=C[ch];head(c.t,'Manual p. '+c.p,true);
+ app.innerHTML=warn()+sb()+`<div class="row" style="margin:10px 0"><button data-act="all">Open all</button><button data-act="none">Close all</button>${pl(c.p)}</div>`
+  +(c.s.map((s,si)=>m(ch,si)?secCard(ch,si,'',!!q):'').join('')||'<p class="meta">No matches.</p>')+`<div class="saved">${esc(flash)}</div>`;flash=''}
+function rGloss(){head('Glossary',G.length+' terms');
+ const rows=G.filter(g=>!q||(g[0]+' '+g[1]).toLowerCase().includes(q.toLowerCase()));
+ app.innerHTML=(GI?`<details class="card"><summary>About the glossary</summary><ul style="margin:6px 0 0;padding-left:20px">${GI.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul><div class="ln">${pl(GI.p)}</div></details>`:'')+`<div class="row" style="margin-top:14px"><input id="q" type="search" placeholder="Search terms" value="${esc(q)}" aria-label="Search terms"></div>
+ <p class="meta">${rows.length} terms · <span class="tag">extra</span> = not used in the manual's text</p><div class="card">${rows.map(g=>`<div class="gt"><b>${hi(g[0])}${g[3]?' <span class="tag">extra</span>':''}</b>${hi(g[1])} ${pl(g[2],1)}</div>`).join('')||'<p class="meta">No matches.</p>'}</div>`}
+function rCards(){const known=Object.keys(S.known).length;head('Flashcards',known+' of '+G.length+' marked known');
+ if(!deck.length){deck=G.map((g,i)=>i).filter(i=>cfilter!=='review'||!S.known[G[i][0]]).sort(()=>Math.random()-.5);di=0;flip=false}
+ const top=`<div class="row" style="margin-top:14px"><button class="${cfilter!=='review'?'primary':''}" data-act="cf" data-f="all">All terms</button><button class="${cfilter==='review'?'primary':''}" data-act="cf" data-f="review">Still learning</button></div><div class="bar"><i style="width:${Math.round(known/G.length*100)}%"></i></div>`;
+ if(!deck.length){app.innerHTML=top+'<p>All terms marked known. Switch to All terms or reset in My notes.</p>';return}
+ const g=G[deck[di]];
+ app.innerHTML=top+`<div class="card fc" data-act="flip" role="button" tabindex="0" aria-label="Flip card"><div><h3>${esc(g[0])}</h3>${flip?`<p>${esc(g[1])}</p>`:'<p class="meta">Tap to reveal</p>'}</div></div>
+ <p class="meta" style="text-align:center">${di+1} of ${deck.length}</p>
+ <div class="row" style="justify-content:center"><button data-act="mv" data-d="-1">Previous</button><button class="${S.known[g[0]]?'':'primary'}" data-act="know">${S.known[g[0]]?'Known ✓':'I know it'}</button><button data-act="mv" data-d="1">Next</button></div>`}
+function rMine(){head('My notes','Starred sections, notes and backup');
+ const ids=new Set([...Object.keys(S.star),...Object.keys(S.notes)]);
+ const items=allSecs().map(([ci,si,t])=>ids.has(sid(ci,si))?secCard(ci,si,t):'');
+ app.innerHTML=warn()+`<h2>Starred and noted</h2>${items.join('')||'<p class="meta">Star a section or add a note in a chapter and it shows here.</p>'}
+ <h2>Backup</h2><p class="meta">Notes, stars and flashcard progress save on this device only. Copy the backup to move them to another phone or computer.</p>
+ <textarea id="bk" aria-label="Backup data">${esc(JSON.stringify(S))}</textarea>
+ <div class="acts"><button data-act="copy">Copy backup</button><button data-act="restore">Restore from box</button><button data-act="resetcards">Reset flashcards</button></div><div class="saved">${esc(flash)}</div>`;flash=''}
+function render(){document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
+ if(view==='ch')rCh();else if(view==='glossary')rGloss();else if(view==='cards')rCards();else rMine()}
+const go=v=>{view=v;q='';editing=null;ch=null;open={};if(v==='cards'){deck=[];cfilter='all'}render();scrollTo(0,0)};
+document.querySelector('.nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)});
+hdr.addEventListener('click',e=>{if(e.target.closest('[data-act=back]')){ch=null;q='';render();scrollTo(0,0)}});
+let t;
+app.addEventListener('input',e=>{if(e.target.id!=='q')return;q=e.target.value;clearTimeout(t);t=setTimeout(()=>{const p=e.target.selectionStart;render();const n=document.getElementById('q');n.focus();n.setSelectionRange(p,p)},200)});
+app.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
+ if(a==='ch'){ch=+id;open={};q='';render();scrollTo(0,0)}
+ else if(a==='tog'){open[id]=!open[id];render()}
+ else if(a==='all'){C[ch].s.forEach((s,si)=>open[sid(ch,si)]=1);render()}
+ else if(a==='none'){open={};render()}
+ else if(a==='star'){if(S.star[id])delete S.star[id];else S.star[id]=1;save(S.star[id]?'Starred':'Unstarred');render()}
+ else if(a==='edit'){editing=id;render();document.getElementById('nt')?.focus()}
+ else if(a==='cancel'){editing=null;render()}
+ else if(a==='savenote'){const v=document.getElementById('nt').value.trim();if(v)S.notes[id]=v;else delete S.notes[id];editing=null;save('Note saved');render()}
+ else if(a==='flip'){flip=!flip;render()}
+ else if(a==='mv'){di=(di+ +b.dataset.d+deck.length)%deck.length;flip=false;render()}
+ else if(a==='know'){const k=G[deck[di]][0];if(S.known[k])delete S.known[k];else S.known[k]=1;save();render()}
+ else if(a==='cf'){cfilter=b.dataset.f;deck=[];render()}
+ else if(a==='copy'){const v=document.getElementById('bk').value;try{await navigator.clipboard.writeText(v);flash='Backup copied'}catch(x){document.getElementById('bk').select();flash='Select all and copy the box'}render()}
+ else if(a==='restore'){try{const d=JSON.parse(document.getElementById('bk').value);if(!d||typeof d!=='object')throw 0;S={star:d.star||{},notes:d.notes||{},known:d.known||{}};save('Restored')}catch(x){flash='That backup text is not valid'}render()}
+ else if(a==='resetcards'){S.known={};save('Flashcards reset');render()}});
+document.addEventListener('keydown',e=>{if(view!=='cards'||e.target.matches('input,textarea'))return;
+ if(e.key==='ArrowRight'&&deck.length){di=(di+1)%deck.length;flip=false;render()}
+ else if(e.key==='ArrowLeft'&&deck.length){di=(di-1+deck.length)%deck.length;flip=false;render()}
+ else if((e.key===' '||e.key==='Enter')&&e.target.closest('.fc')){e.preventDefault();flip=!flip;render();document.querySelector('.fc')?.focus()}});
+function lock(){document.querySelector('.nav').style.display='none';
+ hdr.innerHTML='<h1>Alpine Tech</h1><div class="sub">PSIA Alpine Technical Manual · my notes</div>';
+ app.innerHTML=`<h2>Enter code</h2><p>Type your code once. After that the app opens straight in, even with no signal.</p>
+ <form id="f"><input id="c" autocomplete="off" autocapitalize="none" placeholder="Code" aria-label="Code"><p class="meta" id="m"></p><button class="primary" style="width:100%">Unlock</button></form>${installCard(true)}`;
+ document.getElementById('f').onsubmit=async e=>{e.preventDefault();const c=document.getElementById('c').value;document.getElementById('m').textContent='Unlocking…';
+  try{await unlock(c);try{localStorage.setItem('tech-code',c.trim().toLowerCase())}catch(x){}document.querySelector('.nav').style.display='';render()}catch(err){document.getElementById('m').textContent='Wrong code, or no signal. Try again.'}}}
+(async()=>{let c=null;try{c=localStorage.getItem('tech-code')}catch(e){}
+ if(c){try{await unlock(c);render();return}catch(e){}}lock()})();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body></html>
