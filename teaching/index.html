@@ -128,7 +128,7 @@ const oid=(l,k)=>l.id+':'+k;
 const BK='https://www.mydigitalpublication.com/publication/?i=551420&view=issueViewer&p=';
 const pl=(p,pg)=>`<a class="pg" href="${BK}${(+p)+4}" target="_blank" rel="noopener">Handbook p. ${esc(pg||p)} ↗</a>`;
 const txt=o=>[o.t,o.intro,o.ter,o.saf,o.note,o.cog,o.aff,o.phys,o.pic,...(o.pri||[]),...(o.st||[]),...(o.si||[]),...(o.cx||[]),...(o.more||[]),...(o.act||[])].join(' ').toLowerCase();
-function obCard(id,o,num,label){const isO=open[id]||q,st=S.star[id],nt=S.notes[id];
+function obCard(id,o,num,label,col){const isO=open[id]||(q&&!col),st=S.star[id],nt=S.notes[id];
  const r=(t,v)=>v?`<div class="ln"><span class="tag">${t}</span>${hi(v)}</div>`:'';
  const ls=(t,a)=>a&&a.length?`<div class="ln"><span class="tag">${t}</span><ul>${a.map(x=>`<li>${hi(x)}</li>`).join('')}</ul></div>`:'';
  return `<div class="card ob"><button class="hd" data-act="tog" data-id="${id}" aria-expanded="${!!isO}"><span class="n">${num}</span><span class="tt">${hi(o.t)}<small>${label?esc(label)+' · ':''}p. ${esc(o.pg)}</small></span><span class="star${st?' on':''}" aria-label="${st?'Starred':'Not starred'}">${st?'★':'☆'}</span></button>
@@ -141,10 +141,11 @@ const secCard=x=>`<div class="card"><div class="row" style="justify-content:spac
 
 function rLevels(){
  const m=o=>!q||txt(o).includes(q.toLowerCase());
- const sb=()=>`<div class="row" style="margin-top:14px"><input id="q" type="search" placeholder="Search this page" value="${esc(q)}" aria-label="Search this page"></div>`;
+ const sb=()=>`<div class="row" style="margin-top:14px"><input id="q" type="search" placeholder="${lv?'Search this page':'Search all levels'}" value="${esc(q)}" aria-label="Search"></div>`;
  if(!lv){head('Teaching Levels 4–9','Adult Alpine Teaching Handbook · my notes');
   const zb=z=>`<button class="card lvbtn" data-act="lv" data-id="zone-${z}"><span>About the ${z} Zone<small>Who it's for, checklist, tactics, objectives at a glance</small></span></button>`;
-  app.innerHTML=warn()+installCard(false)+`<h2>Intermediate Zone</h2>`+zb('Intermediate')+L.filter(l=>l.zone==='Intermediate').map(lb).join('')+`<h2>Advanced Zone</h2>`+zb('Advanced')+L.filter(l=>l.zone==='Advanced').map(lb).join('')
+  if(q){const hits=allObs().filter(([,o])=>m(o));app.innerHTML=warn()+sb()+`<p class="meta">${hits.length} matches</p>`+(hits.map(([id,o,n,lab])=>obCard(id,o,n,lab,1)).join('')||'<p class="meta">No matches.</p>')+`<div class="saved">${esc(flash)}</div>`;flash='';return}
+  app.innerHTML=warn()+installCard(false)+sb()+`<h2>Intermediate Zone</h2>`+zb('Intermediate')+L.filter(l=>l.zone==='Intermediate').map(lb).join('')+`<h2>Advanced Zone</h2>`+zb('Advanced')+L.filter(l=>l.zone==='Advanced').map(lb).join('')
    +(A?`<h2>Special environments</h2><button class="card lvbtn" data-act="lv" data-id="appendix"><span>Powder, ice and gates<small>Readiness cues · ${A.o.length} sections</small></span></button>`:'');return}
  if(lv.startsWith('zone-')){const z=Z.find(x=>'zone-'+x.zone===lv);head(z.zone+' Zone','Handbook p. '+z.p,true);
   app.innerHTML=warn()+z.secs.map(secCard).join('');return}
