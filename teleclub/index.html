@@ -110,13 +110,13 @@ const SUGG=[
  [/dynamic|athletic|aggressive|energ|powerful/,["Dynamic Telemark", "Dynamic Parallel", "Telemark Medium Turn Leapers", "Telemark Short Turn Leapers", "Telemark and Alpine Dynamic Large Radius Turns", "Telemark and Alpine Dynamic Short Radius Turns"]],
  [/short|quick|tight|narrow/,["Telemark and Alpine Short Radius Turns, Groomed Snow", "Telemark Short-Medium-Short Radius Turns, Groomed and/or Ungroomed Snow", "Telemark Short Radius Turns with a Lane Change, Groomed and/or Ungroomed Snow", "Telemark Short Swing Turns", "Telemark and Alpine Dynamic Short Radius Turns", "Telemark Short Turn Leapers"]],
  [/medium/,["Telemark Medium Turn Leapers", "Telemark Short-Medium-Short Radius Turns, Groomed and/or Ungroomed Snow", "Telemark Medium-Short-Medium Radius Turns, Groomed and/or Ungroomed Snow"]],
- [/long|large|big|\\bgs\\b|giant|cruis/,["Large Radius Telemark and Alpine Parallel Turn, Groomed and Ungroomed Snow", "Telemark and Alpine Dynamic Large Radius Turns", "Telemark Medium-Short-Medium Radius Turns, Groomed and/or Ungroomed Snow", "Telemark Large Radius Turns in Ungroomed Snow"]],
- [/tele|lunge|drop.?knee|lead.?change|free.?heel|\\bknees?\\b/,["Basic Telemark Turns", "Telemark Shuffle Traverse", "Telemark Shuffle Turns", "Monomark", "Dynamic Telemark"]],
+ [/\blong\b|large|big|\bgs\b|giant|cruis/,["Large Radius Telemark and Alpine Parallel Turn, Groomed and Ungroomed Snow", "Telemark and Alpine Dynamic Large Radius Turns", "Telemark Medium-Short-Medium Radius Turns, Groomed and/or Ungroomed Snow", "Telemark Large Radius Turns in Ungroomed Snow"]],
+ [/tele|lunge|drop.?knee|lead.?change|free.?heel|\bknees?\b/,["Basic Telemark Turns", "Telemark Shuffle Traverse", "Telemark Shuffle Turns", "Monomark", "Dynamic Telemark"]],
  [/parallel|wedge|pizza|match|christie|stem|alpine/,["Wedge Christie Turns", "Basic Parallel Turns", "Dynamic Parallel", "Wedge Turns"]],
- [/balanc|stance|center|centre|back.?seat|\\bfore\\b|\\baft\\b|posture|\\blean|back foot|rear foot|trail/,["Telemark Straight Run Leaper", "Monomark", "Telemark Shuffle Traverse", "Telemark Inside Ski Turns (Whitepass)", "Telemark Outside Ski Turns"]],
+ [/balanc|stance|center|centre|back.?seat|\bfore\b|\baft\b|posture|\blean|back foot|rear foot|trail/,["Telemark Straight Run Leaper", "Monomark", "Telemark Shuffle Traverse", "Telemark Inside Ski Turns (Whitepass)", "Telemark Outside Ski Turns"]],
  [/speed|stop|control|steep|black|confiden|scared|fear|nerv/,["Telemark Hockey Stop", "Sideslip with Edge Set", "Telemark Diagonal Sideslip", "Telemark Funnel, Groomed and/or Ungroomed Snow", "Telemark Pivot Slips"]],
  [/pole|timing|rhythm|flow/,["Telemark Short Swing Turns", "Telemark Short Radius Turns with a Lane Change, Groomed and/or Ungroomed Snow", "Telemark Short-Medium-Short Radius Turns, Groomed and/or Ungroomed Snow", "Telemark Shuffle Turns"]],
- [/upper|rotat|separat|counter|shoulder|\\bhips?\\b|quiet/,["Telemark Pivot Slips", "Telemark Short Swing Turns", "Telemark Diagonal Sideslip"]],
+ [/upper|rotat|separat|counter|shoulder|\bhips?\b|quiet/,["Telemark Pivot Slips", "Telemark Short Swing Turns", "Telemark Diagonal Sideslip"]],
  [/steer|pivot|skid|rotary|turn shape|round/,["Telemark Pivot Slips", "Telemark Diagonal Sideslip", "Telemark Funnel, Groomed and/or Ungroomed Snow", "Telemark Hockey Stop"]],
  [/skat|flat|cat.?track/,["Skating – Flat Terrain", "Skating Down the Hill", "Skating"]],
  [/beginner|first|basic|green|new to/,["Wedge Turns", "Wedge Christie Turns", "Basic Telemark Turns", "Telemark Shuffle Traverse"]]
@@ -349,6 +349,7 @@ function rPerson(){
   app.innerHTML=warn()+rWarn()+`<div class="card"><label for="pg" style="margin-top:0">Goals</label><input id="pg" data-sgoal="${s.id}" value="${esc(s.goals)}" placeholder="e.g. parallel turns">
    <label>Ski level</label><div style="display:grid;grid-template-columns:repeat(9,1fr);gap:4px">${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="chip ${s.level===n?'on':''}" style="padding:0" data-rlv="${n}">${n}</button>`).join('')}</div>
    <p class="meta" style="margin:8px 0 0">Goals and ski level are shared with every instructor.</p></div>`+
+   `<h2>Goal drills</h2>${(()=>{const G=s.goals?suggest(s.goals,[]):[];return G.length?`<ul class="drills">${G.map(d=>`<li><button class="linkish" style="font-size:18px;font-weight:500" data-drill="${esc(d)}">${esc(d)}</button></li>`).join('')}</ul>`:`<p class="meta">${s.goals?'No PSIA telemark activities match these goals.':'Add goals to see goal drills.'}</p>`})()}<h2>Notes</h2>`+
    (N.map(n=>`<div class="card"><div class="row between" style="flex-wrap:nowrap"><h3>${esc(fmt(n.date))} · ${esc(who(n))}</h3>${n.author_id===ME()?`<button class="danger small" data-ndel="${n.id}">${armed===n.id?'Tap again to delete':'Delete'}</button>`:''}</div>${(n.conds||[]).length?`<div class="meta">${esc(n.conds.join(' · '))}</div>`:''}${n.note?`<div>${esc(n.note)}</div>`:''}</div>`).join('')||'<p class="meta" style="margin-top:16px">No notes yet.</p>')+flashEl();
 }
 
