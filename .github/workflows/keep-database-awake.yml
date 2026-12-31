@@ -1,0 +1,34 @@
+# Supabase pauses a free project after a week with too little database use.
+# This reads from the database a few times a day so the project stays active.
+name: Keep database awake
+
+on:
+  schedule:
+    - cron: '17 */6 * * *' # every 6 hours, UTC
+  workflow_dispatch: # "Run workflow" button
+  push: # test run whenever this file changes
+    paths: ['.github/workflows/keep-database-awake.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  contact:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: Read from the database
+        run: |
+          url=$(grep -oE "SB_URL='[^']+" app/index.html | cut -d"'" -f2)
+          key=$(grep -oE "SB_KEY='[^']+" app/index.html | cut -d"'" -f2)
+          bad=0
+          for path in 'storage/v1/bucket' 'rest/v1/app_state?select=user_id&limit=1' 'rest/v1/tele_state?select=user_id&limit=1' 'rest/v1/accounts?select=user_id&limit=1'; do
+            code=$(curl -sS --max-time 60 --retry 2 -o body -w '%{http_code}' -H "apikey: $key" "$url/$path") || code=000
+            # 200 = the read ran; the public key sees no rows. 42501 = Postgres itself refused the read.
+            # Both answers come from the database. Anything else means it was not reached.
+            if [ "$code" = 200 ]; then echo "${path%%\?*}: reached, HTTP 200, $(jq length body) rows"
+            elif grep -q '"42501"' body; then echo "${path%%\?*}: reached, read refused by Postgres (42501)"
+            else echo "::error::${path%%\?*}: not reached, HTTP $code $(head -c 300 body)"; bad=1; fi
+          done
+          exit $bad
